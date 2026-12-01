@@ -1,4 +1,4 @@
-//! pflow-cel's conformance vectors (v4) as Foundry tests of the generated
+//! pflow-cel's conformance vectors (v5) as Foundry tests of the generated
 //! contracts.
 //!
 //! Each vector of a `pflow/*` net becomes one test: deploy the harness with
@@ -48,7 +48,7 @@ use serde_json::Value;
 use super::plan::{keys_and_leaf, prefixed, ActionPlan};
 use super::{addr_lit, bytes32_lit, Contract};
 
-/// pflow-cel's conformance vectors (v4).
+/// pflow-cel's conformance vectors (v5).
 pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/conformance.json");
 
 /// The suite the vectors come from, as a manifest names it, before its
@@ -57,7 +57,7 @@ pub const SUITE_NAME: &str = "pflow-cel/conformance.json";
 
 /// The suite label every manifest gives a vector of [`CONFORMANCE_JSON`]:
 /// [`SUITE_NAME`] `@` the file's own top-level `version`
-/// (`pflow-cel/conformance.json@4`). Read off the pinned file, so it moves
+/// (`pflow-cel/conformance.json@5`). Read off the pinned file, so it moves
 /// with it; pflow-solidity's and pflow-cel's manifests both use it.
 pub fn suite() -> &'static str {
     static SUITE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
@@ -69,9 +69,9 @@ pub fn suite() -> &'static str {
     })
 }
 
-/// The sha256 conformance v4 pins.
+/// The sha256 conformance v5 pins.
 pub const CONFORMANCE_SHA256: &str =
-    "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4";
+    "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379";
 
 /// Vectors whose outcome differs on the contract, with the reason: a
 /// vector whose `view` binding is not what the contract computes from its
@@ -82,7 +82,7 @@ pub const CONFORMANCE_SHA256: &str =
 /// or one not here disagrees.
 pub const KNOWN_DISAGREEMENTS: &[(&str, &str)] = &[];
 
-/// The "not a call" classes (conformance v4 `not_a_call`, described in the
+/// The "not a call" classes (conformance v4+ `not_a_call`, described in the
 /// file's `not_a_call_classes`) a Solidity call cannot express: an ABI call
 /// carries every argument and the contract computes or is handed each
 /// declared binding (`missing_binding`); a `uint256` argument is never
@@ -123,10 +123,23 @@ impl Outcome {
         }
     }
 
+    /// The same outcome: the same output marking, or the same violation
+    /// and, for `guard_false`, the same failing clause (so the same
+    /// custom error). Comparing the kind alone let a contract name a later
+    /// clause than the net's first failing one (conformance v5, E7).
     fn same(&self, other: &Outcome) -> bool {
         match (self, other) {
             (Outcome::Valid(a), Outcome::Valid(b)) => a == b,
-            (Outcome::Invalid { kind: a, .. }, Outcome::Invalid { kind: b, .. }) => a == b,
+            (
+                Outcome::Invalid {
+                    kind: a,
+                    clause: ca,
+                },
+                Outcome::Invalid {
+                    kind: b,
+                    clause: cb,
+                },
+            ) => a == b && (*a != Kind::GuardFalse || ca == cb),
             _ => false,
         }
     }
@@ -305,7 +318,7 @@ fn plan_one(contract: &Contract, net: &Net, x: &Value) -> VectorPlan {
     }
     out.bindings = bc.clone();
 
-    let reference = outcome_of(firing::propose_firing(net, &m_in, &t, &b, &Native));
+    let reference = net_outcome(net, &m_in, &t, &b);
     out.contract = contract_model(net, p, &m_in, &t, &bc);
     out.class = if out.contract.same(&reference) {
         Class::Agree
@@ -319,6 +332,24 @@ fn plan_one(contract: &Contract, net: &Net, x: &Value) -> VectorPlan {
     out
 }
 
+/// What the net says, with the failing clause of a `guard_false`.
+fn net_outcome(net: &Net, m: &Marking, t: &str, b: &Bindings) -> Outcome {
+    let r = firing::propose_firing(net, m, t, b, &Native);
+    let gf = matches!(&r, Err(v) if v.kind == Kind::GuardFalse);
+    let mut o = outcome_of(r);
+    if gf {
+        let s = &net.schema;
+        let n = s
+            .action_by_id(t)
+            .and_then(|a| acl::action_guard(s, a).ok().flatten())
+            .and_then(|g| firing::failing_clause(s, &g, &firing::canonical(s, m), b, &Native));
+        if let Outcome::Invalid { clause, .. } = &mut o {
+            *clause = n;
+        }
+    }
+    o
+}
+
 fn outcome_of(r: Result<Marking, firing::Violation>) -> Outcome {
     match r {
         Ok(m) => Outcome::Valid(m),
@@ -330,8 +361,12 @@ fn outcome_of(r: Result<Marking, firing::Violation>) -> Outcome {
 }
 
 /// What the generated contract does: the firing rule's checks, with the
-/// guard clause by clause in order (a Solidity `if` per clause) and the
-/// clauses that read a callback after the effect.
+/// guard clause by clause in order (a Solidity `if` per clause). In a
+/// transition whose clauses read a receiver hook's answer, `_pflow_<t>`
+/// reverts at a failing clause before the hook's; a failing clause after
+/// it, or a failing effect, is handed to `_pflow_<t>_after`, which checks
+/// the hook's clauses first (the hook is asked after `_pflow_<t>`
+/// returns), so the error is the net's first failing clause.
 pub fn contract_model(net: &Net, p: &ActionPlan, m: &Marking, t: &str, b: &Bindings) -> Outcome {
     let s = &net.schema;
     let mut forced = b.clone();
@@ -355,37 +390,75 @@ pub fn contract_model(net: &Net, p: &ActionPlan, m: &Marking, t: &str, b: &Bindi
         let d = acl::desugar(&c.node, s).map_err(|e| e.to_string())?;
         eval::eval_guard(&d, s, m, b)
     };
+    // The hook's first clause: the clauses from it on are named in
+    // `_pflow_<t>_after`.
+    let hook = p
+        .clauses
+        .iter()
+        .filter(|c| c.deferred)
+        .map(|c| c.index)
+        .min();
+    let mut late: Option<Outcome> = None;
     for c in p.clauses.iter().filter(|c| !c.deferred) {
-        match clause(c, &forced) {
-            Ok(true) => {}
-            Ok(false) => {
-                return Outcome::Invalid {
-                    kind: Kind::GuardFalse,
-                    clause: Some(c.index),
-                }
-            }
+        let o = match clause(c, &forced) {
+            Ok(true) => continue,
+            Ok(false) => Outcome::Invalid {
+                kind: Kind::GuardFalse,
+                clause: Some(c.index),
+            },
+            // A clause that errs reverts where it is evaluated.
             Err(_) => {
                 return Outcome::Invalid {
                     kind: Kind::GuardError,
                     clause: Some(c.index),
                 }
             }
+        };
+        if hook.is_some_and(|h| c.index > h) {
+            late = Some(o);
+            break;
+        }
+        return o;
+    }
+    let mut after = None;
+    if late.is_none() {
+        match r {
+            Ok(m) => after = Some(Outcome::Valid(m)),
+            Err(v) if matches!(v.kind, Kind::Underflow | Kind::Overflow) => {
+                if hook.is_none() {
+                    return outcome_of(Err(v));
+                }
+                late = Some(outcome_of(Err(v)));
+            }
+            Err(v) => panic!("{t}: every clause holds clause by clause, yet the net says {v}"),
         }
     }
-    let after = match r {
-        Ok(m) => Outcome::Valid(m),
-        Err(v) if matches!(v.kind, Kind::Underflow | Kind::Overflow) => return outcome_of(Err(v)),
-        Err(v) => panic!("{t}: every clause holds clause by clause, yet the net says {v}"),
-    };
-    for c in p.clauses.iter().filter(|c| c.deferred) {
-        if clause(c, b) != Ok(true) {
-            return Outcome::Invalid {
-                kind: Kind::GuardFalse,
-                clause: Some(c.index),
-            };
+    // `_pflow_<t>_after`: from the hook's clause on, in guard order.
+    for c in p
+        .clauses
+        .iter()
+        .filter(|c| hook.is_some_and(|h| c.index >= h))
+    {
+        if c.deferred {
+            if clause(c, b) != Ok(true) {
+                return Outcome::Invalid {
+                    kind: Kind::GuardFalse,
+                    clause: Some(c.index),
+                };
+            }
+        } else if let Some(Outcome::Invalid {
+            clause: Some(i), ..
+        }) = &late
+        {
+            if *i == c.index {
+                return late.unwrap();
+            }
         }
     }
-    after
+    match late {
+        Some(o) => o,
+        None => after.expect("valid"),
+    }
 }
 
 // ------------------------------------------------------------- Solidity
@@ -594,7 +667,7 @@ fn expected_revert(
 
 /// The Foundry test file for `contract`'s vectors, and the plans.
 pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
-    let source = format!("v3, sha256 {CONFORMANCE_SHA256}");
+    let source = format!("v5, sha256 {CONFORMANCE_SHA256}");
     test_file_in(contract, &doc(), &source)
 }
 

@@ -158,13 +158,13 @@ to special-case.
 `crates/pflow-cel/testdata/conformance.json` here and
 `cel/testdata/conformance.json` in go-pflow are the same bytes; each repo's
 test suite pins its sha256, so a change in one fails both until the copies
-and both pins agree. Version 4 (sha256 `aa494f68…`) holds the nets (every `erc::all()` schema,
+and both pins agree. Version 5 (sha256 `cc41a9b3…`) holds the nets (every `erc::all()` schema,
 every canonical standard `standards::all()` instantiated with the walk's
 genesis arguments, a token net with weights, a read arc, an inhibitor and
 capacities, and a data net with arithmetic, comparison, string and bool
 guards), the CEL text of every guard and access conjunct (which both
 implementations must write byte for byte), every net's initial marking, and
-600 proposed firings, each naming the element id of its transition
+666 proposed firings, each naming the element id of its transition
 (`transition_id`), and, for a refusal the standard maps to a custom error,
 that error (`expect.error`; 25 distinct errors across the vectors). Version 1's
 74 hand-written firings are kept (one,
@@ -174,7 +174,10 @@ transition, owner/member/stranger callers for every access-guarded one,
 missing and adverse declared bindings, one refusal of each kind and of each
 custom error the walks met, one refusal per clause with a custom error that
 fails first at that clause (E6; the eight clauses no signable transaction
-reaches are listed in `docs/standards.md`), a tampered output, and int64 boundary cases (mint 2^63-1, then
+reaches are listed in `docs/standards.md`), for each transition with a
+receiver hook the hook refusing together with each other clause and with
+the effect (E7, version 5: the error is the first failing clause in guard
+order, the guard before the effect), a tampered output, and int64 boundary cases (mint 2^63-1, then
 `overflow`; a guard whose arithmetic leaves int64, `guard_error`). Each is
 checked against the native evaluator and CEL when generated, error name
 included. A `view` binding (ERC-4626 `maxWithdraw`/`maxRedeem`, ERC-5725

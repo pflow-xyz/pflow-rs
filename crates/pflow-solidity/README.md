@@ -48,16 +48,16 @@ for (standard, contract) in pflow_solidity::standard::emit_all() {
 | 2 | `pflow/AccessControl` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
 | 3 | `pflow/AccessControlEnumerable` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
 | 4 | `pflow/ERC20` | 8/8 · 30/30 | pending | pending | 8/8 · 30/30 |
-| 5 | `pflow/ERC721` | 9/9 · 38/40 (2 n/a) | pending | pending | 9/9 · 40/40 |
-| 6 | `pflow/ERC1155` | 10/10 · 42/46 (4 n/a) | pending | pending | 10/10 · 46/46 |
+| 5 | `pflow/ERC721` | 9/9 · 44/46 (2 n/a) | pending | pending | 9/9 · 46/46 |
+| 6 | `pflow/ERC1155` | 10/10 · 57/61 (4 n/a) | pending | pending | 10/10 · 61/61 |
 | 7 | `pflow/ERC2612` | 9/9 · 33/35 (2 n/a) | pending | pending | 9/9 · 35/35 |
-| 8 | `pflow/ERC1363` | 11/11 · 42/45 (3 n/a) | pending | pending | 11/11 · 45/45 |
+| 8 | `pflow/ERC1363` | 11/11 · 50/53 (3 n/a) | pending | pending | 11/11 · 53/53 |
 | 9 | `pflow/ERC4626` | 11/11 · 41/43 (2 n/a) | pending | pending | 11/11 · 43/43 |
-| 10 | `pflow/ERC4907` | 10/10 · 37/39 (2 n/a) | pending | pending | 10/10 · 39/39 |
-| 11 | `pflow/ERC5192` | 9/9 · 37/39 (2 n/a) | pending | pending | 9/9 · 39/39 |
-| 12 | `pflow/ERC5725` | 11/11 · 35/39 (4 n/a) | pending | pending | 11/11 · 39/39 |
+| 10 | `pflow/ERC4907` | 10/10 · 44/46 (2 n/a) | pending | pending | 10/10 · 46/46 |
+| 11 | `pflow/ERC5192` | 9/9 · 44/46 (2 n/a) | pending | pending | 9/9 · 46/46 |
+| 12 | `pflow/ERC5725` | 11/11 · 39/43 (4 n/a) | pending | pending | 11/11 · 43/43 |
 | 13 | `pflow/ZKPoll` | 6/6 · 23/24 (1 n/a) | pending | pending | 6/6 · 24/24 |
-| 14 | `pflow/Combined` | 31/31 · 104/114 (10 n/a) | pending | pending | 31/31 · 114/114 |
+| 14 | `pflow/Combined` | 31/31 · 123/133 (10 n/a) | pending | pending | 31/31 · 133/133 |
 
 <!-- end parity table -->
 

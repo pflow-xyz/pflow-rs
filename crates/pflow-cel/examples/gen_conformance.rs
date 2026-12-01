@@ -6,6 +6,16 @@
 //! cargo run --release -p pflow-cel --example gen_conformance > crates/pflow-cel/testdata/conformance.json
 //! ```
 //!
+//! Version 5 (version 4 plus E7): for every transition with a callback
+//! binding, refusals where the receiver's clause and another clause, or
+//! the effect, both fail ([`hook_vectors`]); the expected error is the
+//! net's, the first failing clause in guard order, the guard before the
+//! effect. And a binding turned against a transition (a flipped clock)
+//! has its view bindings computed again, as everywhere else since v3: two
+//! version 4 vectors move (`ERC5725/revoke/now-1000000000000`,
+//! `Combined/vestRevoke/now-1000000000000`, `vestedAmount` at the flipped
+//! time); the other 598 are unchanged.
+//!
 //! Version 4 (version 3, each refusal's `error`, plus standards v2.2):
 //! a callback's receiver is never the caller (B7), every clause with a
 //! custom error has a refusal that fails there first unless
@@ -24,7 +34,9 @@
 //!   stranger, the admin and the minter; for one with declared bindings,
 //!   each missing and each bool or clock binding turned against it; one
 //!   refusal of each kind the walks met; one refusal per clause with a
-//!   custom error, failing first there; one tampered output. Plus
+//!   custom error, failing first there; for a transition with a receiver
+//!   hook, the hook refusing together with each other clause and with the
+//!   effect; one tampered output. Plus
 //!   hand-built int64 boundary vectors.
 //!
 //! `guards` (the CEL text of every guard and access conjunct, which go-pflow
@@ -792,6 +804,9 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
             if let Some(x) = flipped {
                 let mut b2 = b.clone();
                 b2.insert(d.name.clone(), x.clone());
+                // v5: the view bindings follow, as the contract computes
+                // them (a flipped clock moves vestedPayout).
+                recompute_views(net, t, &m, &mut b2);
                 out.push(gen(format!("{n}/{t}/{}-{x}", d.name), &format!("{} = {x}", d.name), key, net, t, &m, &b2));
             }
         }
@@ -809,6 +824,17 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
         out.push(g);
     }
     clause_vectors(s, key, net, &mut out, clauses, &states);
+    let missed = hook_vectors(s, key, net, &mut out, &states);
+    for (t, k) in &missed {
+        if !UNREACHED_HOOK_PAIRS.iter().any(|u| u.0 == key && u.1 == t && u.2 == *k) {
+            panic!("{key} {t}: no refusal fails first at clause {k} with the receiver refusing; list it in UNREACHED_HOOK_PAIRS with why");
+        }
+    }
+    for u in UNREACHED_HOOK_PAIRS.iter().filter(|u| u.0 == key) {
+        if !missed.iter().any(|(t, k)| t == u.1 && *k == u.2) {
+            panic!("{key} {} clause {} is listed in UNREACHED_HOOK_PAIRS, yet a refusal reaches it", u.1, u.2);
+        }
+    }
     out
 }
 
@@ -907,6 +933,214 @@ fn clause_vectors(
         }
     }
 }
+
+/// The values an effect search tries in place of `v`: [`mutations`], plus
+/// for a number 2^63-1 (an output past int64), and for an array of
+/// numbers each element in turn replaced (a short batch).
+fn effect_mutations(v: &Value, roles: &[String], ints: &[i64]) -> Vec<Value> {
+    let mut out = mutations(v, roles, ints);
+    match v {
+        Value::Number(_) => out.push(json!(i64::MAX)),
+        Value::Array(xs) => {
+            for i in 0..xs.len() {
+                if !xs[i].is_number() {
+                    continue;
+                }
+                for x in ints.iter().copied().chain([i64::MAX]) {
+                    let mut ys = xs.clone();
+                    ys[i] = json!(x);
+                    if &ys != xs {
+                        out.push(Value::Array(ys));
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
+/// v5 (E7): the receiver's clause and another failure at once. For every
+/// transition with a callback binding (a receiver hook's answer), and for
+/// every other clause `k` of its guard: one refusal from a reachable
+/// marking and a signable caller where, with the hook accepting, clause
+/// `k` is the first that fails and, with it refusing, the hook's clause
+/// fails too; and, where the effect can fail with every clause holding
+/// (a short batch, an output past int64), that refusal with the hook
+/// refusing and with it accepting. The expected error is the net's: the
+/// first failing clause in guard order, and the guard before the effect.
+/// So a clause before the hook's is named over it, the hook's clause over
+/// any after it (ERC-4907/5192 `safeTransferFrom`) and over the effect's
+/// failure (a short ERC-1155 batch). Combinations no such transaction
+/// reaches are returned, with the clause, for the caller to check against
+/// [`UNREACHED_HOOK_PAIRS`].
+fn hook_vectors(
+    s: &Standard,
+    key: &str,
+    net: &Net,
+    out: &mut Vec<Gen>,
+    states: &BTreeMap<String, Vec<(Marking, Bindings)>>,
+) -> Vec<(String, usize)> {
+    let n = s.name();
+    let sc = &net.schema;
+    let roles: Vec<String> = sc.roles.iter().map(|r| r.id.clone()).collect();
+    let mut missed = Vec::new();
+    for a in &sc.actions {
+        let t = a.id.as_str();
+        let cbs: Vec<&str> = a
+            .bindings
+            .iter()
+            .filter(|d| d.source == BindingSource::Callback)
+            .map(|d| d.name.as_str())
+            .collect();
+        if cbs.is_empty() {
+            continue;
+        }
+        let Some(g) = acl::action_guard(sc, a).ok().flatten() else { continue };
+        let conj = g.conjuncts();
+        let reads_hook = |c: &Node| {
+            let mut r = false;
+            c.walk(&mut |x| {
+                if let Node::Identifier(i) = x {
+                    r |= cbs.contains(&i.as_str());
+                }
+            });
+            r
+        };
+        let hooks: Vec<usize> = (1..=conj.len()).filter(|i| reads_hook(conj[i - 1])).collect();
+        let answer = |b: &Bindings, yes: bool| -> Bindings {
+            let mut b2 = b.clone();
+            for c in &cbs {
+                b2.insert(c.to_string(), json!(yes));
+            }
+            b2
+        };
+        let holds = |m: &Marking, b: &Bindings, i: usize| {
+            let mk = firing::canonical(sc, m);
+            firing::GuardEvaluator::evaluate(&firing::Native, sc, conj[i - 1], &mk, b) == firing::GuardOutcome::True
+        };
+        // What a candidate is, with the hook accepting: Some(k) when clause
+        // k fails first, Some(0) when the guard holds and the effect fails.
+        let target_of = |m: &Marking, b: &Bindings| -> Option<usize> {
+            let yes = answer(b, true);
+            let no = answer(b, false);
+            if hooks.iter().any(|h| holds(m, &no, *h)) {
+                return None;
+            }
+            match firing::propose_firing(net, m, t, &yes, &firing::Native) {
+                Err(v) if v.kind == firing::Kind::GuardFalse => {
+                    let k = firing::failing_clause(sc, &g, &firing::canonical(sc, m), &yes, &firing::Native)?;
+                    (!hooks.contains(&k)).then_some(k)
+                }
+                Err(v) if matches!(v.kind, firing::Kind::Underflow | firing::Kind::Overflow) => Some(0),
+                _ => None,
+            }
+        };
+        let mut best: BTreeMap<usize, (Marking, Bindings)> = BTreeMap::new();
+        let mut consider = |m: &Marking, b: Bindings| {
+            if !signable(&b) || receiver_clash(net, t, &b) >= 2 {
+                return;
+            }
+            let Some(k) = target_of(m, &b) else { return };
+            let c = (m.clone(), answer(&b, false));
+            let better = match best.get(&k) {
+                None => true,
+                Some(bc) => (receiver_clash(net, t, &c.1), size(&c)) < (receiver_clash(net, t, &bc.1), size(bc)),
+            };
+            if better {
+                best.insert(k, c);
+            }
+        };
+        for (m, b) in states.get(t).map(Vec::as_slice).unwrap_or(&[]) {
+            consider(m, b.clone());
+            let mut ints: BTreeSet<i64> = [0, 1, 2, 3, 5, 10, 100].into_iter().collect();
+            for v in m.values() {
+                if let Some(i) = v.as_i64() {
+                    ints.insert(i);
+                }
+            }
+            let ints: Vec<i64> = ints.into_iter().collect();
+            for (name, v) in b {
+                let fixed = a.bindings.iter().any(|d| {
+                    &d.name == name && matches!(d.source, BindingSource::View | BindingSource::Callback)
+                });
+                if fixed {
+                    continue;
+                }
+                for x in effect_mutations(v, &roles, &ints) {
+                    let mut b2 = b.clone();
+                    b2.insert(name.clone(), x);
+                    recompute_views(net, t, m, &mut b2);
+                    consider(m, b2);
+                }
+            }
+        }
+        let h = hooks[0];
+        for k in (1..=conj.len()).filter(|k| !hooks.contains(k)) {
+            let Some((m, b)) = best.get(&k) else {
+                missed.push((t.to_string(), k));
+                continue;
+            };
+            let named = k.min(h);
+            let g = gen(
+                format!("{n}/{t}/receiver-refuses-clause-{k}"),
+                &format!(
+                    "clause {k} and the receiver's clause {h} both fail: the net names clause {named}, the first in guard order"
+                ),
+                key,
+                net,
+                t,
+                m,
+                b,
+            );
+            assert_eq!(first_clause(net, m, t, b).map(|c| c.0), Some(named), "{key} {t} clause {k}");
+            out.push(g);
+        }
+        if let Some((m, b)) = best.get(&0) {
+            let g = gen(
+                format!("{n}/{t}/receiver-refuses-effect"),
+                &format!(
+                    "every clause but the receiver's ({h}) holds and the effect fails: the net names clause {h}, the guard before the effect"
+                ),
+                key,
+                net,
+                t,
+                m,
+                b,
+            );
+            assert_eq!(first_clause(net, m, t, b).map(|c| c.0), Some(h), "{key} {t} effect");
+            out.push(g);
+            let yes = answer(b, true);
+            let g = gen(
+                format!("{n}/{t}/receiver-accepts-effect"),
+                "the same with the receiver accepting: every clause holds and the effect's failure is the refusal",
+                key,
+                net,
+                t,
+                m,
+                &yes,
+            );
+            assert!(
+                matches!(g.expect.as_ref().map(|e| e.0.as_str()), Some("underflow" | "overflow")),
+                "{key} {t}: {:?}",
+                g.expect
+            );
+            out.push(g);
+        }
+    }
+    missed
+}
+
+/// (net, transition, clause) pairs [`hook_vectors`] finds no refusal for,
+/// with why: the clause never fails first from a reachable marking and a
+/// signable caller ([`UNREACHED_CLAUSES`]). The generator stops if a pair
+/// is missed that is not listed, or a listed one is reached.
+const UNREACHED_HOOK_PAIRS: &[(&str, &str, usize, &str)] = &[
+    ("pflow/ERC1155", "safeTransferFrom", 3, SENDER_AFTER_APPROVAL),
+    ("pflow/ERC1155", "safeBatchTransferFrom", 3, SENDER_AFTER_APPROVAL),
+    ("pflow/Combined", "tokenSafeTransferFrom", 3, SENDER_AFTER_APPROVAL),
+    ("pflow/Combined", "tokenSafeBatchTransferFrom", 3, SENDER_AFTER_APPROVAL),
+];
 
 /// Hand-built vectors at the int64 boundary.
 fn boundary_vectors(nets: &BTreeMap<String, Net>) -> Vec<Gen> {
@@ -1039,7 +1273,7 @@ fn main() {
     let classes: Map<String, Value> = NOT_A_CALL.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
 
     let doc = json!({
-        "about": "pflow CEL validation conformance vectors, version 4. Committed byte for byte in pflow-rs \
+        "about": "pflow CEL validation conformance vectors, version 5. Committed byte for byte in pflow-rs \
                   (crates/pflow-cel/testdata) and go-pflow (cel/testdata); both test suites pin its \
                   sha256. Generated by pflow-rs: cargo run -p pflow-cel --example gen_conformance. \
                   A firing is valid iff (a) marking_in enables the transition, the caller passes its \
@@ -1060,8 +1294,12 @@ fn main() {
                   error has a refusal that fails there first, unless docs/standards.md lists it as \
                   unreachable; and a vector some backend cannot send as a contract call carries \
                   `not_a_call`, the classes of `not_a_call_classes` that apply (each backend skips the \
-                  ones it cannot express). See docs/standards.md.",
-        "version": 4,
+                  ones it cannot express). Version 5 adds, for every transition with a callback binding, \
+                  refusals where the receiver's clause and another clause (or the effect) both fail: \
+                  the error is still the first failing clause in guard order, and the guard comes \
+                  before the effect; a binding turned against a transition has its view bindings \
+                  computed again. See docs/standards.md.",
+        "version": 5,
         "not_a_call_classes": classes,
         "nets": net_map,
         "guards": guards,

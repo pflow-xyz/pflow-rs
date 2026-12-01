@@ -16,7 +16,8 @@
 pub struct Mutant {
     pub id: &'static str,
     /// `guard-off-by-one`, `dropped-clause`, `output-arc-value`,
-    /// `wrong-error` or `missing-event`.
+    /// `wrong-error`, `missing-event` or `hook-order` (a failure after the
+    /// receiver's clause named before the hook has answered).
     pub category: &'static str,
     pub contract: &'static str,
     pub function: &'static str,
@@ -66,6 +67,11 @@ pub const MUTANTS: &[Mutant] = &[
       "        emit Transfer(address(0), to, tokenId);\n", ""),
     m("erc1155-burn-no-event", "missing-event", "ERC1155", "_pflow_burn",
       "        emit TransferSingle(caller, account, address(0), id, value);\n", ""),
+    m("erc4907-late-clause-before-hook", "hook-order", "ERC4907", "_pflow_safeTransferFrom",
+      "if (!(currentExpires == userExpires[tokenId])) return 6;",
+      "if (!(currentExpires == userExpires[tokenId])) revert PflowGuardFalse(6);"),
+    m("erc1155-batch-underflow-before-hook", "hook-order", "ERC1155", "_pflow_safeBatchTransferFrom",
+      "            if (values[i] > balances[ids[i]][from]) return type(uint256).max;\n", ""),
 ];
 
 /// `source` with the mutant applied, or why it cannot be: the function is
@@ -118,6 +124,7 @@ mod tests {
             "output-arc-value",
             "wrong-error",
             "missing-event",
+            "hook-order",
         ] {
             assert!(MUTANTS.iter().any(|m| m.category == cat), "{cat}");
         }

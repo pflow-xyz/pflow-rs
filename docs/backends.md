@@ -5,7 +5,7 @@ Four backends implement `pflow_tokenmodel::standards::all()`
 [pflow-solana](https://github.com/pflow-xyz/pflow-solana) (Anchor),
 [pflow-cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) and pflow-cel
 (validation, in Rust here and in Go in go-pflow's `cel`). They are held to
-the same conformance vectors (pflow-cel's `conformance.json`, v4) and count
+the same conformance vectors (pflow-cel's `conformance.json`, v5) and count
 against the same denominator ([README](../README.md#one-denominator)).
 
 A survey of 60 divergences between the four (the reflection pass, December
@@ -16,6 +16,30 @@ here. A difference not in this table is a bug in one backend. The Solana
 column follows pflow-solana's README; the CosmWasm column records what the
 survey found, and pflow-cosmwasm's own docs are authoritative for its
 details.
+
+## The receiver hook: one rule
+
+Row 20 below is no longer a difference. On every backend:
+
+- **Success path:** the receiver hook (`onERC721Received`,
+  `onERC1155Received`/`BatchReceived`, `onTransferReceived`,
+  `onApprovalReceived`) is called after the effect and the event, as
+  OpenZeppelin calls it after its writes.
+- **Failure naming:** a refusal names the net's first failing clause, where
+  the hook's answer is a guard binding (`receiverAccepted`,
+  `spenderAccepted`): clauses in guard order, the whole guard before the
+  effect (`pflow_tokenmodel::firing`). A clause before the receiver's is
+  named without asking the hook. When a clause after the receiver's fails
+  (ERC-4907/5192 `safeTransferFrom` clause 6), or the effect fails (a short
+  ERC-1155 batch, a mint past `int64`), the backend asks the hook first
+  (the transaction reverts either way) and names the receiver's clause if
+  it refuses, the other failure if it accepts. That is the only path on
+  which the hook is asked before a complete effect.
+
+Conformance v5 holds it: for each transition with a hook, the hook refusing
+together with each other clause and with the effect (standards.md,
+*Conformance v5*). OpenZeppelin's own order differs in one such case, the
+ruled divergence `receiver-before-balance` (row 14).
 
 ## Inherent platform differences
 
@@ -34,13 +58,13 @@ details.
 | 11 | ERC-721 `setApprovalForAll`'s `approved` | required (`bool`) | required | optional in the message (`isApproved`), the value-less arc's default `true` when absent | `isApproved` bound, else `true` (the value-less-arc rule) |
 | 12 | strings (genesis metadata: `name`, `symbol`, `baseURI`) | any length | at most 128 bytes each, in the `Metadata` PDA | any length | any length |
 | 13 | where ACL state lives | contract storage, the net's places | ordinary PDAs like any place; no built-in authority | contract storage | the marking |
-| 14 | ruled OZ divergences | `noop-grant`, `noop-revoke`, `noop-renounce`, `infinite-allowance`, `zero-address-caller`, `batch-of-one-event`, `batch-balance-error` ([solidity.md](solidity.md#openzeppelin-differential)) | the same rules, where the instruction exists | the same rules | the net's rules (no OZ to compare) |
+| 14 | ruled OZ divergences | `noop-grant`, `noop-revoke`, `noop-renounce`, `infinite-allowance`, `zero-address-caller`, `batch-of-one-event`, `batch-balance-error`, `receiver-before-balance` ([solidity.md](solidity.md#openzeppelin-differential)) | the same rules, where the instruction exists | the same rules | the net's rules (no OZ to compare) |
 | 15 | the zero address as caller | `vm.prank(address(0))` runs (`zero-address-caller`) | `Pubkey::default()` has no private key: no call (`not_a_call: zero_caller`) | no signer for an empty address: no call | a binding like any other |
 | 16 | role id encoding | `bytes32`, `keccak256("MINTER_ROLE")` | `[u8; 32]`, the same bytes | a hex string of the same bytes | `0x` + 64 lowercase hex digits |
 | 17 | view bindings (`maxWithdraw`, `maxRedeem`, `vestedAmount`) | computed by the contract (`maxWithdraw(owner)`, `vestedPayout(tokenId)` at the block time) | computed in the instruction from the program's accounts | computed in `execute` (or a query) | handed in; the vectors carry `standards::reference`'s value |
 | 18 | a bad ERC-2612 signature | `ecrecover` gives `address(0)` (and so does a high-`s` signature), which fails `signer == owner` | no verified ed25519 instruction: `Pubkey::default()` | a failed `secp256k1_verify`: the zero signer | the `signer` binding as handed in |
 | 19 | a receiver that is a plain account | an EOA accepts for ERC-721/1155 and refuses for ERC-1363 (`code.length`) | the same rule for a non-program account | the same rule for an address that is not a contract | the `receiverAccepted` binding as handed in |
-| 20 | the receiver hook's timing | after the effect, as OZ | before the effect (the receiver sees the state before the transfer); a refusal is the same | a `SubMsg` after the effect, `reply_on_error` | not run |
+| 20 | the receiver hook's timing | on success after the effect and the event, as OZ; on a refusal whose named error the hook's answer decides (a clause after the receiver's, or the effect, fails), asked before `_pflow_t_after` names it (below) | the same: the CPI after every write and event, asked first on such a refusal (pflow-solana `b96dbcb`) | a `SubMsg` after the effect, `reply_on_error`; the same naming rule applies | not run: `receiverAccepted` is a binding, and the error is the first failing clause in guard order |
 | 21 | ZKPoll's verifier | `IPflowVerifier`, a stub contract in tests | `rt::stub_verify`: a proof is valid iff it is the byte `1` | a stub verifier query | the `proofValid` binding |
 | | | Three stubs, none of them Groth16: a deployment supplies a real verifier (on Solana the alt_bn128 syscalls). The net needs only the verdict. | | | |
 | 22 | refused legacy nets | the frozen `erc::` nets compile through `codegen`, not `standard` | refused at generation (`map[string]bool`, bitwrap's ZKPoll / ERC-4626 / ERC-5725) | refused at generation, as on Solana | validated like any net |

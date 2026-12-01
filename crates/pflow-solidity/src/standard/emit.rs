@@ -510,7 +510,11 @@ impl<'a> Gen<'a> {
             b.push_str("        pflowVerifier = IPflowVerifier(verifier);\n");
         }
         for (prm, _) in self.view_params() {
-            let _ = writeln!(b, "        _pflowGenesis_{prm} = {};", self.ctx().sol_name(&prm));
+            let _ = writeln!(
+                b,
+                "        _pflowGenesis_{prm} = {};",
+                self.ctx().sol_name(&prm)
+            );
         }
         for st in &s.states {
             if let Some(v) = &st.initial {
@@ -692,13 +696,30 @@ impl<'a> Gen<'a> {
         let args: Vec<String> = std::iter::once("msg.sender".to_string())
             .chain(p.net_params.iter().map(|v| v.sol.clone()))
             .collect();
-        let _ = writeln!(b, "        _pflow_{}({});", p.action, args.join(", "));
+        if hook_clause(p).is_some() {
+            // A clause after the hook's, or the effect, that fails is
+            // named after the hook's answer (`_pflow_<t>_after`).
+            let _ = writeln!(
+                b,
+                "        uint256 pflowLate = _pflow_{}({});",
+                p.action,
+                args.join(", ")
+            );
+        } else {
+            let _ = writeln!(b, "        _pflow_{}({});", p.action, args.join(", "));
+        }
         if !p.callbacks.is_empty() {
             for c in &p.callbacks {
                 b.push_str(&self.callback(p, c, &names)?);
             }
             let mut cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
-            cbs.extend(after_args(self.schema, p).0.iter().map(|v| names.name(&v.net)));
+            cbs.push("pflowLate".into());
+            cbs.extend(
+                after_args(self.schema, p)
+                    .0
+                    .iter()
+                    .map(|v| names.name(&v.net)),
+            );
             let _ = writeln!(b, "        _pflow_{}_after({});", p.action, cbs.join(", "));
         }
         if let Some((_, v)) = &p.returns {
@@ -884,16 +905,29 @@ impl<'a> Gen<'a> {
         let mut rs: Vec<Realization> = Vec::new();
         let mut params = vec!["address caller".to_string()];
         params.extend(p.net_params.iter().map(Var::decl));
+        let hook = hook_clause(p);
         let _ = writeln!(
             b,
             "    /// @dev Fires {}: enablement, access, guard, effect, event.",
             p.action
         );
+        if let Some(h) = hook {
+            let _ = writeln!(
+                b,
+                "    /// A clause after the receiver's ({h}) or the effect that fails is returned, not\n    /// reverted: `_pflow_{}_after` names it once the hook has answered\n    /// ({PFLOW_UNDERFLOW_CODE}: underflow, {PFLOW_OVERFLOW_CODE}: overflow).",
+                p.action
+            );
+        }
         let _ = writeln!(
             b,
-            "    function _pflow_{}({}) internal {{",
+            "    function _pflow_{}({}) internal {}{{",
             p.action,
-            params.join(", ")
+            params.join(", "),
+            if hook.is_some() {
+                "returns (uint256) "
+            } else {
+                ""
+            }
         );
         let sym = format!("{name}._pflow_{}", p.action);
         // Clauses that state an ACL rule: their revert line realizes the
@@ -988,11 +1022,15 @@ impl<'a> Gen<'a> {
         // (b) The guard, clause by clause.
         let mut guard_lines = Vec::new();
         for c in p.clauses.iter().filter(|c| !c.deferred) {
-            let line = format!(
-                "if (!{}) revert {};",
-                wrap(&pr.cond(&c.node)?),
-                revert_of(&pr, c)?
-            );
+            let line = if hook.is_some_and(|h| c.index > h) {
+                format!("if (!{}) return {};", wrap(&pr.cond(&c.node)?), c.index)
+            } else {
+                format!(
+                    "if (!{}) revert {};",
+                    wrap(&pr.cond(&c.node)?),
+                    revert_of(&pr, c)?
+                )
+            };
             let _ = writeln!(b, "        {line}");
             rs_push(
                 &mut rs,
@@ -1061,6 +1099,12 @@ impl<'a> Gen<'a> {
                     let _ = writeln!(b, "        {id} -= {};", -d);
                 }
                 std::cmp::Ordering::Greater => {
+                    if hook.is_some() {
+                        let _ = writeln!(
+                            b,
+                            "        if ({id} > PFLOW_MAX - {d}) return {PFLOW_OVERFLOW_CODE};"
+                        );
+                    }
                     let _ = writeln!(b, "        {id} = _pflowInc({id}, {d});");
                 }
                 _ => {}
@@ -1133,6 +1177,20 @@ impl<'a> Gen<'a> {
                 let numeric = class_of(s, t.leaf()).is_numeric();
                 let unsigned =
                     class_of(s, t.leaf()) == LeafClass::Unsigned || leaf.starts_with("uint");
+                // In a transition with a receiver hook, an effect that fails
+                // returns its code instead of reverting (`_pflow_<t>_after`).
+                let check = match (hook.is_some() && numeric, output, unsigned) {
+                    (true, true, _) if value.parse::<u64>().is_ok() => Some(format!(
+                        "if ({slot} > PFLOW_MAX - {value}) return {PFLOW_OVERFLOW_CODE};"
+                    )),
+                    (true, true, _) => Some(format!(
+                        "if ({value} > PFLOW_MAX || {slot} > PFLOW_MAX - {value}) return {PFLOW_OVERFLOW_CODE};"
+                    )),
+                    (true, false, true) => {
+                        Some(format!("if ({value} > {slot}) return {PFLOW_UNDERFLOW_CODE};"))
+                    }
+                    _ => None,
+                };
                 let stmt = if numeric {
                     if output {
                         format!("{slot} = _pflowInc({slot}, {value});")
@@ -1160,10 +1218,16 @@ impl<'a> Gen<'a> {
                             "        for (uint256 i = 0; i < {}.length; ++i) {{",
                             names.name(arr)
                         );
+                        if let Some(c) = &check {
+                            let _ = writeln!(b, "            {c}");
+                        }
                         let _ = writeln!(b, "            {stmt}");
                         b.push_str("        }\n");
                     }
                     None => {
+                        if let Some(c) = &check {
+                            let _ = writeln!(b, "        {c}");
+                        }
                         let _ = writeln!(b, "        {stmt}");
                     }
                 }
@@ -1227,16 +1291,25 @@ impl<'a> Gen<'a> {
             }
             let _ = k;
         }
+        if hook.is_some() {
+            b.push_str("        return 0;\n");
+        }
         b.push_str("    }\n\n");
-        let cut = b.find(") internal {").expect("signature");
+        let cut = b.find(") internal ").expect("signature");
         if !contains_word(&b[cut..], "caller") {
             let head = b[..cut].replacen("address caller", "address /* caller */", 1);
             b = head + &b[cut..];
         }
         if !p.clauses.is_empty() {
-            let deferred: Vec<&plan::Clause> = p.clauses.iter().filter(|c| c.deferred).collect();
-            if !deferred.is_empty() {
+            // From the hook's clause on, in guard order: the clauses that
+            // read its answer, and those after it (returned by the firing).
+            let named: Vec<&plan::Clause> = match hook {
+                Some(h) => p.clauses.iter().filter(|c| c.index >= h).collect(),
+                None => Vec::new(),
+            };
+            if !named.is_empty() {
                 let mut params: Vec<String> = p.callbacks.iter().map(|c| c.var.decl()).collect();
+                params.push("uint256 pflowLate".into());
                 let (extra, reads) = after_args(s, p);
                 params.extend(extra.iter().map(|v| {
                     if v.net == "caller" {
@@ -1247,7 +1320,7 @@ impl<'a> Gen<'a> {
                 }));
                 let _ = writeln!(
                     b,
-                    "    /// @dev The clauses of {} that read the receiver's answer.",
+                    "    /// @dev The clauses of {} from the receiver's on, in guard order: those that read\n    /// its answer, and the one the firing returned (`pflowLate`), then the effect's failure.",
                     p.action
                 );
                 let _ = writeln!(
@@ -1257,12 +1330,20 @@ impl<'a> Gen<'a> {
                     params.join(", "),
                     if reads { "view" } else { "pure" }
                 );
-                for c in deferred {
-                    let line = format!(
-                        "if (!{}) revert {};",
-                        wrap(&pr.cond(&c.node)?),
-                        revert_of(&pr, c)?
-                    );
+                for c in named {
+                    let line = if c.deferred {
+                        format!(
+                            "if (!{}) revert {};",
+                            wrap(&pr.cond(&c.node)?),
+                            revert_of(&pr, c)?
+                        )
+                    } else {
+                        format!(
+                            "if (pflowLate == {}) revert {};",
+                            c.index,
+                            revert_of(&pr, c)?
+                        )
+                    };
                     let _ = writeln!(b, "        {line}");
                     rs_push(
                         &mut rs,
@@ -1282,6 +1363,14 @@ impl<'a> Gen<'a> {
                     }
                     guard_lines.push(line);
                 }
+                let _ = writeln!(
+                    b,
+                    "        if (pflowLate == {PFLOW_UNDERFLOW_CODE}) revert PflowUnderflow();"
+                );
+                let _ = writeln!(
+                    b,
+                    "        if (pflowLate == {PFLOW_OVERFLOW_CODE}) revert PflowOverflow();"
+                );
                 b.push_str("    }\n\n");
             }
             rs_push(
@@ -1364,7 +1453,9 @@ impl<'a> Gen<'a> {
             // EIP-721: "queries about [the zero address] do throw"; OZ's
             // ERC721InvalidOwner (found by the ERC721 differential).
             if err("ERC721InvalidOwner") {
-                b.push_str("        if (account == address(0)) revert ERC721InvalidOwner(address(0));\n");
+                b.push_str(
+                    "        if (account == address(0)) revert ERC721InvalidOwner(address(0));\n",
+                );
             }
             b.push_str("        return balances[account];\n    }\n\n");
         }
@@ -1620,9 +1711,15 @@ impl<'a> Gen<'a> {
             let args: Vec<String> = std::iter::once("caller".to_string())
                 .chain(p.net_params.iter().map(|v| v.sol.clone()))
                 .collect();
-            let _ = writeln!(b, "        _pflow_{}({});", p.action, args.join(", "));
-            if p.clauses.iter().any(|c| c.deferred) {
+            if hook_clause(p).is_some() {
+                let _ = writeln!(
+                    b,
+                    "        uint256 pflowLate = _pflow_{}({});",
+                    p.action,
+                    args.join(", ")
+                );
                 let mut cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
+                cbs.push("pflowLate".into());
                 cbs.extend(after_args(s, p).0.iter().map(|v| {
                     if v.net == "caller" {
                         "caller".to_string()
@@ -1631,6 +1728,8 @@ impl<'a> Gen<'a> {
                     }
                 }));
                 let _ = writeln!(b, "        _pflow_{}_after({});", p.action, cbs.join(", "));
+            } else {
+                let _ = writeln!(b, "        _pflow_{}({});", p.action, args.join(", "));
             }
             b.push_str("    }\n\n");
         }
@@ -1754,7 +1853,10 @@ fn after_args(s: &Schema, p: &ActionPlan) -> (Vec<Var>, bool) {
     let mut out: Vec<Var> = Vec::new();
     let mut reads = false;
     let cbs: BTreeSet<&str> = p.callbacks.iter().map(|c| c.var.net.as_str()).collect();
-    for c in p.clauses.iter().filter(|c| c.deferred) {
+    let Some(h) = hook_clause(p) else {
+        return (out, reads);
+    };
+    for c in p.clauses.iter().filter(|c| c.index >= h) {
         let Some(e) = &c.oz else { continue };
         for a in &e.args {
             let Ok(n) = guard::parse(a) else { continue };
@@ -1783,6 +1885,23 @@ fn after_args(s: &Schema, p: &ActionPlan) -> (Vec<Var>, bool) {
     }
     (out, reads)
 }
+
+/// The first clause that reads a receiver hook's answer, when one does:
+/// `_pflow_<t>` reverts at a failing clause before it and returns one
+/// after it, or a failing effect, for `_pflow_<t>_after` to name once the
+/// hook has answered, so the revert is the net's first failing clause.
+pub(crate) fn hook_clause(p: &ActionPlan) -> Option<usize> {
+    p.clauses
+        .iter()
+        .filter(|c| c.deferred)
+        .map(|c| c.index)
+        .min()
+}
+
+/// What `_pflow_<t>` returns for an effect that underflows or overflows,
+/// in a transition with a receiver hook (a clause returns its index).
+const PFLOW_UNDERFLOW_CODE: &str = "type(uint256).max";
+const PFLOW_OVERFLOW_CODE: &str = "type(uint256).max - 1";
 
 fn derivation_idents(d: &Derivation) -> Vec<String> {
     match d {

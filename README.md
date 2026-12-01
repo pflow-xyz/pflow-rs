@@ -379,23 +379,23 @@ Cells are transitions realized · vectors agreeing:
 | 2 | `pflow/AccessControl` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
 | 3 | `pflow/AccessControlEnumerable` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
 | 4 | `pflow/ERC20` | 8/8 · 30/30 | pending | pending | 8/8 · 30/30 |
-| 5 | `pflow/ERC721` | 9/9 · 38/40 (2 n/a) | pending | pending | 9/9 · 40/40 |
-| 6 | `pflow/ERC1155` | 10/10 · 42/46 (4 n/a) | pending | pending | 10/10 · 46/46 |
+| 5 | `pflow/ERC721` | 9/9 · 44/46 (2 n/a) | pending | pending | 9/9 · 46/46 |
+| 6 | `pflow/ERC1155` | 10/10 · 57/61 (4 n/a) | pending | pending | 10/10 · 61/61 |
 | 7 | `pflow/ERC2612` | 9/9 · 33/35 (2 n/a) | pending | pending | 9/9 · 35/35 |
-| 8 | `pflow/ERC1363` | 11/11 · 42/45 (3 n/a) | pending | pending | 11/11 · 45/45 |
+| 8 | `pflow/ERC1363` | 11/11 · 50/53 (3 n/a) | pending | pending | 11/11 · 53/53 |
 | 9 | `pflow/ERC4626` | 11/11 · 41/43 (2 n/a) | pending | pending | 11/11 · 43/43 |
-| 10 | `pflow/ERC4907` | 10/10 · 37/39 (2 n/a) | pending | pending | 10/10 · 39/39 |
-| 11 | `pflow/ERC5192` | 9/9 · 37/39 (2 n/a) | pending | pending | 9/9 · 39/39 |
-| 12 | `pflow/ERC5725` | 11/11 · 35/39 (4 n/a) | pending | pending | 11/11 · 39/39 |
+| 10 | `pflow/ERC4907` | 10/10 · 44/46 (2 n/a) | pending | pending | 10/10 · 46/46 |
+| 11 | `pflow/ERC5192` | 9/9 · 44/46 (2 n/a) | pending | pending | 9/9 · 46/46 |
+| 12 | `pflow/ERC5725` | 11/11 · 39/43 (4 n/a) | pending | pending | 11/11 · 43/43 |
 | 13 | `pflow/ZKPoll` | 6/6 · 23/24 (1 n/a) | pending | pending | 6/6 · 24/24 |
-| 14 | `pflow/Combined` | 31/31 · 104/114 (10 n/a) | pending | pending | 31/31 · 114/114 |
+| 14 | `pflow/Combined` | 31/31 · 123/133 (10 n/a) | pending | pending | 31/31 · 133/133 |
 
 <!-- end parity table -->
 
 #### One denominator
 
 Every backend counts against the same vectors: the standard's conformance
-vectors (pflow-cel's `conformance.json`, v4). A backend runs a vector, and
+vectors (pflow-cel's `conformance.json`, v5). A backend runs a vector, and
 agrees or disagrees with it, unless the vector is no call for it: each
 vector carries the `not_a_call` classes that apply to it, and each backend
 skips the ones it cannot express (missing_binding, zero_caller,
@@ -411,17 +411,17 @@ behind those classes are in [docs/backends.md](docs/backends.md).
 | 2 | `pflow/AccessControl` | 11 | 11 · 11 · 0 | 0 | 11 · 11 · 0 | 0 | pending | pending |
 | 3 | `pflow/AccessControlEnumerable` | 11 | 11 · 11 · 0 | 0 | 11 · 11 · 0 | 0 | pending | pending |
 | 4 | `pflow/ERC20` | 30 | 30 · 30 · 0 | 0 | 30 · 30 · 0 | 0 | pending | pending |
-| 5 | `pflow/ERC721` | 40 | 38 · 38 · 0 | 2 (`missing_binding` 2) | 40 · 40 · 0 | 0 | pending | pending |
-| 6 | `pflow/ERC1155` | 46 | 42 · 42 · 0 | 4 (`missing_binding` 4) | 46 · 46 · 0 | 0 | pending | pending |
+| 5 | `pflow/ERC721` | 46 | 44 · 44 · 0 | 2 (`missing_binding` 2) | 46 · 46 · 0 | 0 | pending | pending |
+| 6 | `pflow/ERC1155` | 61 | 57 · 57 · 0 | 4 (`missing_binding` 4) | 61 · 61 · 0 | 0 | pending | pending |
 | 7 | `pflow/ERC2612` | 35 | 33 · 33 · 0 | 2 (`missing_binding` 2) | 35 · 35 · 0 | 0 | pending | pending |
-| 8 | `pflow/ERC1363` | 45 | 42 · 42 · 0 | 3 (`missing_binding` 3) | 45 · 45 · 0 | 0 | pending | pending |
+| 8 | `pflow/ERC1363` | 53 | 50 · 50 · 0 | 3 (`missing_binding` 3) | 53 · 53 · 0 | 0 | pending | pending |
 | 9 | `pflow/ERC4626` | 43 | 41 · 41 · 0 | 2 (`missing_binding` 2) | 43 · 43 · 0 | 0 | pending | pending |
-| 10 | `pflow/ERC4907` | 39 | 37 · 37 · 0 | 2 (`missing_binding` 2) | 39 · 39 · 0 | 0 | pending | pending |
-| 11 | `pflow/ERC5192` | 39 | 37 · 37 · 0 | 2 (`missing_binding` 2) | 39 · 39 · 0 | 0 | pending | pending |
-| 12 | `pflow/ERC5725` | 39 | 35 · 35 · 0 | 4 (`missing_binding` 4) | 39 · 39 · 0 | 0 | pending | pending |
+| 10 | `pflow/ERC4907` | 46 | 44 · 44 · 0 | 2 (`missing_binding` 2) | 46 · 46 · 0 | 0 | pending | pending |
+| 11 | `pflow/ERC5192` | 46 | 44 · 44 · 0 | 2 (`missing_binding` 2) | 46 · 46 · 0 | 0 | pending | pending |
+| 12 | `pflow/ERC5725` | 43 | 39 · 39 · 0 | 4 (`missing_binding` 4) | 43 · 43 · 0 | 0 | pending | pending |
 | 13 | `pflow/ZKPoll` | 24 | 23 · 23 · 0 | 1 (`missing_binding` 1) | 24 · 24 · 0 | 0 | pending | pending |
-| 14 | `pflow/Combined` | 114 | 104 · 104 · 0 | 10 (`missing_binding` 10) | 114 · 114 · 0 | 0 | pending | pending |
-| | **all** | **526** | **494 · 494 · 0** | **32** | **526 · 526 · 0** | **0** | pending | pending |
+| 14 | `pflow/Combined` | 133 | 123 · 123 · 0 | 10 (`missing_binding` 10) | 133 · 133 · 0 | 0 | pending | pending |
+| | **all** | **592** | **560 · 560 · 0** | **32** | **592 · 592 · 0** | **0** | pending | pending |
 
 <!-- end denominator table -->
 
