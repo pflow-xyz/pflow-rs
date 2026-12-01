@@ -26,6 +26,7 @@
 pub mod codegen;
 pub mod guardgen;
 pub mod harness;
+pub mod standard;
 
 pub use codegen::{
     abi, generate, generate_production, generate_with, CodegenError, FunctionAbi, Options,
