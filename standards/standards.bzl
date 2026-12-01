@@ -53,6 +53,8 @@ DIFFERENTIAL = [
     "AccessControl",
     "AccessControlEnumerable",
     "ERC20",
+    "ERC721",
+    "ERC1155",
 ]
 
 def standard_id(std):

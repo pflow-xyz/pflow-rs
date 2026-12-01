@@ -229,6 +229,31 @@ verify-solidity:
 	cargo run -q --release -p pflow-solidity --example verify_standards -- $(SOLIDITY_STANDARDS)
 	forge test --root $(SOLIDITY_STANDARDS)
 
+# ---- CEL differential, Rust vs Go (A10) ----
+# Seeded random walks over standards::all(), validated by pflow-cel here and
+# by go-pflow's cel (cel/cmd/celdiff in $(GO_PFLOW)): the same verdict for
+# every firing and the same CEL text for every guard. CI's cel-go job runs it
+# against go-pflow main.
+.PHONY: cel-differential
+cel-differential:
+	cargo run -q --release -p pflow-cel --example cel_walks | (cd "$(GO_PFLOW)/cel" && go run ./cmd/celdiff)
+
+# ---- Mutants (T1) ----
+# The standard emitter's mutant set (pflow_solidity::standard::mutants: a
+# guard off by one, a dropped clause, an output arc's wrong value, the wrong
+# error, a missing event), each applied to a generated contract and killed
+# by its Foundry tests (needs forge); and pflow-cel's (every clause of every
+# pflow/* guard dropped, every comparison flipped), killed by the
+# conformance vectors or by transactions from the seeded walks. CI runs both.
+.PHONY: mutants mutants-solidity mutants-cel
+mutants: mutants-solidity mutants-cel
+
+mutants-solidity:
+	cargo run -q --release -p pflow-solidity --example mutants -- target/solidity-mutants
+
+mutants-cel:
+	cargo test -q --release -p pflow-cel --test mutants -- --include-ignored --nocapture
+
 # ---- Contract manifests (crates/pflow-contract-manifest) ----
 # The contract set as data for the pflow ontology's contract graph
 # (ontology-pflow-xyz docs/contract-manifest.md): the standards as nets, and

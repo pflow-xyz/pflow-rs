@@ -418,23 +418,33 @@ ERC-5725 create, claim and revoke, at the block time.
 ### OpenZeppelin differential
 
 `vendor/openzeppelin-contracts` is an unchanged subset of OpenZeppelin
-Contracts v5.1.0 (MIT). For four standards, the generated contract and OZ's
+Contracts v5.1.0 (MIT). For six standards, the generated contract and OZ's
 receive the same seeded call sequences, with the same caller and calldata:
-Ownable, AccessControl, AccessControlEnumerable, and ERC20. For ERC20, the
-OZ side is the wizard preset: ERC20 + ERC20Burnable + AccessControl, with a
-`MINTER_ROLE` mint. After every call the test requires the same success, the
-same return or revert data, the same events, and the same state through the
-views. A difference must be one of these, or the test fails:
+Ownable, AccessControl, AccessControlEnumerable, ERC20, ERC721 and ERC1155.
+The token sides are OZ's wizard presets: ERC20 + ERC20Burnable +
+AccessControl with a `MINTER_ROLE` mint; ERC721 + ERC721Burnable +
+AccessControl with a `MINTER_ROLE` `safeMint` and a base URI; ERC1155 +
+ERC1155Burnable + ERC1155Supply + AccessControl with `MINTER_ROLE` `mint`
+and `mintBatch`. After every call the test requires the same success, the
+same return or revert data, the same events (of a call that succeeds: a
+reverted call's logs are rolled back, though Foundry records the ones
+emitted before the revert), and the same state through the views (for
+ERC721 `balanceOf`, `ownerOf`, `getApproved`, `isApprovedForAll`,
+`tokenURI`; for ERC1155 `balanceOf`, `totalSupply(id)`, `isApprovedForAll`,
+each compared as raw return or revert data). A difference must be one of
+these, or the test fails:
 
 | id | status | standards | what |
 |---|---|---|---|
-| `noop-grant` | ruled | AccessControl, Enumerable, ERC20 | OZ grants a role the account already holds as a silent no-op. The net refuses it, so that no firing emits `RoleGranted` for nothing |
+| `noop-grant` | ruled | AccessControl, Enumerable, ERC20, ERC721, ERC1155 | OZ grants a role the account already holds as a silent no-op. The net refuses it, so that no firing emits `RoleGranted` for nothing |
 | `noop-revoke` | ruled | same | the same for revoking a role the account lacks |
 | `noop-renounce` | ruled | same | the same for renouncing a role the caller lacks |
 | `infinite-allowance` | ruled | ERC20 | `approve(spender, type(uint256).max)`: OZ never spends it down; the net's values stop at `int64` (`PflowOverflow`) |
 | `zero-address-caller` | ruled | ERC20 | OZ refuses `msg.sender == address(0)` as a sender, approver or spender; the net does not check it, and no transaction has that sender |
+| `batch-of-one-event` | ruled | ERC1155 | a batch call (`mintBatch`, `safeBatchTransferFrom`, `burnBatch`) with one id: OZ's `_update` emits `TransferSingle` for a batch of one, the net emits the batch transition's declared `TransferBatch`; EIP-1155 accepts either, and the balances agree |
+| `batch-balance-error` | ruled | ERC1155 | a batch transfer or burn whose balance is short: OZ reverts `ERC1155InsufficientBalance` from inside its loop, the net `PflowUnderflow` from the effect, because the guard grammar has no per-element clause (`docs/standards.md`, v2.1) |
 
-These five are the only divergences left. Each one also has a
+These seven are the only divergences left. Each one also has a
 deterministic test (`test_ruled_*`), which fails if the divergence
 disappears or changes. The seeded sequences must produce every ruled
 divergence of their standard (each ACL sequence opens with a grant of a
@@ -445,9 +455,33 @@ member like any other (the sequences grant and revoke it too), and the
 enumeration after a revoke is OZ's. `test_agree_erc20_error_data`: OZ's
 errors with OZ's data, the allowance checked before the receiver.
 
-The OZ ERC20 preset's constructor calls `_setRoleAdmin(MINTER_ROLE,
+The OZ presets' constructors call `_setRoleAdmin(MINTER_ROLE,
 DEFAULT_ADMIN_ROLE)`, which is what the net's genesis states, so the
 constructor events agree.
+
+The ERC721 differential found one fault, fixed with it: the generated
+`balanceOf(address(0))` returned 0, where OZ reverts
+`ERC721InvalidOwner(address(0))` and EIP-721 says queries about the zero
+address throw. The emitter now writes that check for every net that
+declares `ERC721InvalidOwner` (ERC721, 4907, 5192, 5725).
+
+### Mutants
+
+`make mutants-solidity` (CI's `solidity` job) holds the conformance and
+differential tests to the faults an emitter bug would make.
+`standard::mutants::MUTANTS` lists eleven, each a one-line change inside one
+generated function: a guard off by one (`erc20-transfer-balance-plus-one`,
+`erc1155-transfer-balance-strict`), a dropped clause
+(`erc20-transferFrom-no-receiver-check`, `erc721-transferFrom-no-owner-check`),
+an output arc moving the wrong value (`erc20-transfer-credit-plus-one`,
+`erc721-safeMint-owner-is-caller`), the wrong error
+(`erc20-approve-generic-error`, `erc721-approve-generic-error`) and a
+missing event (`erc20-approve-no-event`, `erc721-safeMint-no-event`,
+`erc1155-burn-no-event`). `examples/mutants.rs` checks the unmutated
+contracts pass, then applies each mutant, runs `forge test --match-path
+'test/<Name>.*'` and restores the source; a surviving mutant fails it. All
+eleven are killed. A unit test fails if a mutant no longer applies to the
+emitted source, so a renamed function cannot turn one into a no-op.
 
 `test/Views.differential.t.sol` holds the declared views to OZ's presets.
 `supportsInterface` must answer alike for every id involved

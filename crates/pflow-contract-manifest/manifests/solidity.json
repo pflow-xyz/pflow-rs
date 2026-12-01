@@ -8,6 +8,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/AccessControl",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "AccessControl.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/AccessControl",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "AccessControl.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -18,6 +25,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "AccessControl.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/AccessControl",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "AccessControl.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/AccessControl",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "AccessControl.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -281,6 +302,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/AccessControlEnumerable",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "AccessControlEnumerable.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/AccessControlEnumerable",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "AccessControlEnumerable.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -291,6 +319,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "AccessControlEnumerable.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/AccessControlEnumerable",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "AccessControlEnumerable.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/AccessControlEnumerable",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "AccessControlEnumerable.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -773,6 +815,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/Combined",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "Combined.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/Combined",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "Combined.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -783,6 +832,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "Combined.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/Combined",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "Combined.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/Combined",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "Combined.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -3743,6 +3806,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC1155",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC1155.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC1155",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC1155.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -3753,6 +3823,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC1155.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC1155",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC1155.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC1155",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC1155.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -4701,6 +4785,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC1363",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC1363.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC1363",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC1363.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -4711,6 +4802,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC1363.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC1363",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC1363.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC1363",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC1363.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -5680,6 +5785,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC20",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC20.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC20",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC20.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -5690,6 +5802,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC20.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC20",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC20.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC20",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC20.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -6373,6 +6499,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC2612",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC2612.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC2612",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC2612.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -6383,6 +6516,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC2612.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC2612",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC2612.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC2612",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC2612.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -7181,6 +7328,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC4626",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC4626.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC4626",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC4626.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -7191,6 +7345,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC4626.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC4626",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC4626.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC4626",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC4626.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -8226,6 +8394,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC4907",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC4907.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC4907",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC4907.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -8236,6 +8411,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC4907.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC4907",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC4907.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC4907",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC4907.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -9313,6 +9502,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC5192",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC5192.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC5192",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC5192.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -9323,6 +9519,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC5192.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC5192",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC5192.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC5192",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC5192.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -10276,6 +10486,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC5725",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC5725.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC5725",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC5725.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -10286,6 +10503,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC5725.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC5725",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC5725.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC5725",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC5725.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -11490,6 +11721,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ERC721",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ERC721.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC721",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ERC721.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -11500,6 +11738,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ERC721.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC721",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ERC721.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ERC721",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ERC721.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -12415,6 +12667,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/Ownable",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "Ownable.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/Ownable",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "Ownable.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -12425,6 +12684,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "Ownable.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/Ownable",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "Ownable.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/Ownable",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "Ownable.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",
@@ -12602,6 +12875,13 @@
         {
           "artifact_kind": "solidity.error",
           "attached_to": "pflow/ZKPoll",
+          "note": "the firing rule's capacity_exceeded: a token place above its capacity",
+          "symbol": "ZKPoll.PflowCapacityExceeded",
+          "text": "error PflowCapacityExceeded();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ZKPoll",
           "note": "guard arithmetic left int64 or divided by zero (the firing rule's guard_error)",
           "symbol": "ZKPoll.PflowGuardError",
           "text": "error PflowGuardError();"
@@ -12612,6 +12892,20 @@
           "note": "a guard clause (1-based, as written) is false; OZ's own error where OZ names one (OwnableInvalidOwner, AccessControlBadConfirmation)",
           "symbol": "ZKPoll.PflowGuardFalse",
           "text": "error PflowGuardFalse(uint256 clause);"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ZKPoll",
+          "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight",
+          "symbol": "ZKPoll.PflowInhibited",
+          "text": "error PflowInhibited();"
+        },
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "pflow/ZKPoll",
+          "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes",
+          "symbol": "ZKPoll.PflowInsufficientTokens",
+          "text": "error PflowInsufficientTokens();"
         },
         {
           "artifact_kind": "solidity.error",

@@ -9,7 +9,7 @@
 #   //backends/solidity:<Name>_test          forge test: the OpenZeppelin 5.1.0
 #                                            differential (Ownable,
 #                                            AccessControl, AccessControlEnumerable,
-#                                            ERC20)
+#                                            ERC20, ERC721, ERC1155)
 #   :views_test, :wrappers_test              the cross-standard OpenZeppelin
 #                                            tests (declared views; permit,
 #                                            receiver hooks, ERC-4626, ERC-5725)

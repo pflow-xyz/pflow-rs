@@ -64,7 +64,7 @@ go-pflow's `cel/conformance.bzl`) and the OpenZeppelin differential's 4
 | `//backends/cel:<Name>_conformance` | pflow-cel on that net's slice of `conformance.json` (`:split`, by `pflow-cel/examples/conformance_split.rs`); legacy nets as `:<slug>_conformance` (`go_pflow_ERC20Token`) |
 | `//backends/solidity:<Name>_codegen` | `src/<Name>.sol`, `test/<Name>Harness.sol`, `test/<Name>.conformance.t.sol` (+ `.differential.t.sol`), from `//standards:<Name>` and its vectors slice (`pflow-solidity/examples/emit_standard.rs`) |
 | `//backends/solidity:<Name>_conformance` | `forge test` on a project of just those files: the contract against its vectors |
-| `//backends/solidity:<Name>_test` | `forge test`: the OpenZeppelin 5.1.0 differential (Ownable, AccessControl, AccessControlEnumerable, ERC20) |
+| `//backends/solidity:<Name>_test` | `forge test`: the OpenZeppelin 5.1.0 differential (Ownable, AccessControl, AccessControlEnumerable, ERC20, ERC721, ERC1155) |
 | `//backends/solidity:views_test`, `:wrappers_test` | the cross-standard OpenZeppelin tests, over only the contracts they import |
 | `//backends/solidity:erc_examples_test` | the ERC example contracts and their harness tests (`make verify-solidity`'s first half) |
 | `//crates/pflow-cel:conformance_fresh` | the committed `conformance.json` is what `gen_conformance` writes (the CI step `gen_conformance \| cmp`) |

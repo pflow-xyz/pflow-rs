@@ -221,3 +221,38 @@ module so cel-go and protobuf stay out of go-pflow's core dependency graph.
   declare theirs.
 - cel-rust's parser recurses deeply on the long zero-default reads, so
   `eval_cel` runs a long program on a thread with a large stack.
+
+## Mutants
+
+`make mutants-cel` (CI's `test` job, release build;
+`crates/pflow-cel/tests/mutants.rs`, an ignored test in a debug run) holds
+the vectors to the faults a translator bug would make. For every clause
+(top-level `&&` conjunct, as written) of every `pflow/*` guard: the clause
+dropped (replaced by `true`, so the other clauses keep their numbers and
+errors), and for a comparison the wrong comparison (`>=`/`>`, `<=`/`<`,
+`==`/`!=` swapped). 602 mutants. Each must be killed:
+
+| by | killed |
+|---|---|
+| a conformance vector of its net getting another verdict (validity, violation, place or error) | 462 |
+| a transaction from the seeded walks (seeds 1..=40, 400 per transition spread over them) getting another verdict from pflow-cel | 77 |
+| such a transaction with one binding changed (a number by one or to zero, an address to another account, a bool or struct field flipped or moved by one), with the guard's equality-pinned bindings pinned again or not | 61 |
+| listed as equivalent, with why | 2 |
+
+The two equivalent mutants drop ERC-5725's `schedules[tokenId].revokedAt ==
+0` (in `pflow/ERC5725` `revoke` and `pflow/Combined` `vestRevoke`): `revoke`
+sets `revokedAt` and clears `revocable` in one write, so clause 2
+(`revocable`) refuses every reachable schedule that clause 3 would. The test
+fails on a survivor and on a listed mutant that something kills.
+
+## Rust and Go, over random walks
+
+`make cel-differential` (CI's `cel-go` job) runs seeded random walks over
+`standards::all()` (`examples/cel_walks.rs`, seeds 1..=16: 14 nets, 133
+guards, 65,600 firings) and pipes them, as JSON lines, to go-pflow's
+`cel/cmd/celdiff`. That requires go-pflow's `cel` (cel-go) to write the same
+CEL for every guard and access conjunct, byte for byte, and to give every
+firing pflow-cel's verdict: valid, or the same violation, place and custom
+error. The vectors pin both to a fixed set; the walks reach transactions the
+vectors do not hold. The CI job checks out go-pflow `main` and skips, with a
+warning, until `cel/cmd/celdiff` is there (go-pflow PR 26).

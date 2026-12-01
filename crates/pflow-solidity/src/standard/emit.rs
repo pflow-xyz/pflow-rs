@@ -1360,7 +1360,13 @@ impl<'a> Gen<'a> {
         };
         let err = |n: &str| s.errors.iter().any(|e| e.id == n);
         if ty("balances") == "map[address]uint256" {
-            b.push_str("    function balanceOf(address account) public view returns (uint256) {\n        return balances[account];\n    }\n\n");
+            b.push_str("    function balanceOf(address account) public view returns (uint256) {\n");
+            // EIP-721: "queries about [the zero address] do throw"; OZ's
+            // ERC721InvalidOwner (found by the ERC721 differential).
+            if err("ERC721InvalidOwner") {
+                b.push_str("        if (account == address(0)) revert ERC721InvalidOwner(address(0));\n");
+            }
+            b.push_str("        return balances[account];\n    }\n\n");
         }
         if ty("balances") == "map[uint256]map[address]uint256" {
             b.push_str("    function balanceOf(address account, uint256 id) public view returns (uint256) {\n        return balances[id][account];\n    }\n\n");
