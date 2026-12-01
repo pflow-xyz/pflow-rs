@@ -193,7 +193,9 @@ jobs:
   # The hermetic Bazel graph (docs/bazel.md): crate_universe from Cargo.lock,
   # one target per standard x backend, solc 0.8.28 and Foundry v1.10.1
   # sha256-pinned in MODULE.bazel (no foundry-toolchain or rust-toolchain
-  # step: Bazel downloads its own). Fails if MODULE.bazel.lock is stale.
+  # step: Bazel downloads its own). Fails if cargo-bazel-lock.json (the
+  # crate_universe lockfile downstream modules need) or MODULE.bazel.lock is
+  # stale.
   bazel:
     runs-on: ubuntu-latest
     steps:
@@ -232,6 +234,11 @@ jobs:
             FLAGS="$FLAGS --remote_upload_local_results"
           fi
           echo "BAZEL_REMOTE=$FLAGS" >> "$GITHUB_ENV"
+
+      # rules_rust's digest does not cover Cargo.lock: repin and require no
+      # change, or a dependency bump would leave Bazel on the old versions.
+      - name: cargo-bazel-lock.json is fresh
+        run: make bazel-lock-check BAZEL=bazel
 
       - name: bazel test //...
         run: bazel test --lockfile_mode=error $BAZEL_REMOTE //...

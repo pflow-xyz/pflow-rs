@@ -1447,12 +1447,19 @@ impl<'a> Gen<'a> {
                 .map(|st| st.typ.clone())
                 .unwrap_or_default()
         };
+        // A declared error says only that some part of the net can raise
+        // it; a view's rule belongs to the part that owns the view's place.
+        // The unprefixed `balances` is the ERC-721 part's only when that
+        // part also holds the token owners (Combined: `balances` is the
+        // ERC-20's, the ERC-721 is `vest*`, and OZ's ERC20.balanceOf(0) is 0).
         let err = |n: &str| s.errors.iter().any(|e| e.id == n);
+        let erc721_balances =
+            ty("balances") == "map[address]uint256" && ty("owners") == "map[uint256]address";
         if ty("balances") == "map[address]uint256" {
             b.push_str("    function balanceOf(address account) public view returns (uint256) {\n");
             // EIP-721: "queries about [the zero address] do throw"; OZ's
             // ERC721InvalidOwner (found by the ERC721 differential).
-            if err("ERC721InvalidOwner") {
+            if erc721_balances && err("ERC721InvalidOwner") {
                 b.push_str(
                     "        if (account == address(0)) revert ERC721InvalidOwner(address(0));\n",
                 );
@@ -1501,7 +1508,10 @@ impl<'a> Gen<'a> {
             && ty("roleMemberCount") == "map[bytes32]uint256"
         {
             b.push_str("    /// @notice OZ AccessControlEnumerable: 0-based; the net numbers members from 1.\n");
-            b.push_str("    function getRoleMember(bytes32 role, uint256 index) public view returns (address) {\n        return roleMembers[role][index + 1];\n    }\n\n");
+            // OZ's EnumerableSet.at reads `_values[index]`: an index at or past
+            // the count is Panic(0x32), array out of bounds (found by
+            // pflow-cosmwasm's OZ-query oracle; the net's map would read 0).
+            b.push_str("    function getRoleMember(bytes32 role, uint256 index) public view returns (address) {\n        if (index >= roleMemberCount[role]) {\n            assembly {\n                mstore(0x00, 0x4e487b71)\n                mstore(0x20, 0x32)\n                revert(0x1c, 0x24)\n            }\n        }\n        return roleMembers[role][index + 1];\n    }\n\n");
             b.push_str("    function getRoleMemberCount(bytes32 role) public view returns (uint256) {\n        return roleMemberCount[role];\n    }\n\n");
             b.push_str("    function getRoleMembers(bytes32 role) public view returns (address[] memory out) {\n        out = new address[](roleMemberCount[role]);\n        for (uint256 i = 0; i < out.length; ++i) out[i] = roleMembers[role][i + 1];\n    }\n\n");
         }

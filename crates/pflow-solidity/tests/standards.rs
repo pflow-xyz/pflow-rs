@@ -185,10 +185,94 @@ fn pflow_kind_errors_are_the_converged_spelling() {
         for e in ERRORS {
             assert!(c.source.contains(e), "{}: {e}", s.id);
             assert!(
-                net["extras"].as_array().unwrap().iter().any(|x| x["text"] == *e),
+                net["extras"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|x| x["text"] == *e),
                 "{}: manifest lacks {e}",
                 s.id
             );
         }
     }
+}
+
+/// The body of `function <head>` in an emitted contract.
+fn body<'a>(src: &'a str, head: &str) -> Option<&'a str> {
+    let f = src.split(&format!("    function {head}")).nth(1)?;
+    f.split("\n    }\n").next()
+}
+
+/// A view's zero-address rule follows the part that owns its place, not the
+/// net's declared errors: Combined declares ERC721InvalidOwner (its `vest*`
+/// ERC-721) but its `balanceOf(address)` is the ERC-20's, which OZ answers
+/// with 0 (found by pflow-cosmwasm's OZ-query oracle).
+#[test]
+fn balance_of_zero_follows_the_part() {
+    for (s, c) in standard::emit_all() {
+        let c = c.unwrap();
+        let Some(b) = body(&c.source, "balanceOf(address account) public view") else {
+            continue;
+        };
+        let erc721 = s
+            .schema
+            .state_by_id("owners")
+            .is_some_and(|st| st.typ == "map[uint256]address");
+        assert_eq!(
+            b.contains("revert ERC721InvalidOwner(address(0))"),
+            erc721,
+            "{}: balanceOf(address(0)) {}",
+            s.id,
+            if erc721 {
+                "must revert, as OZ's ERC721"
+            } else {
+                "is 0, as OZ's ERC20"
+            }
+        );
+    }
+    let combined = standard::emit_all()
+        .into_iter()
+        .find(|(s, _)| s.id == "pflow/Combined")
+        .unwrap()
+        .1
+        .unwrap();
+    assert!(combined
+        .source
+        .contains("error ERC721InvalidOwner(address owner);"));
+    let b = body(&combined.source, "balanceOf(address account) public view").unwrap();
+    assert!(
+        !b.contains("ERC721InvalidOwner"),
+        "Combined's ERC-20 balanceOf"
+    );
+}
+
+/// OZ's AccessControlEnumerable.getRoleMember is EnumerableSet.at:
+/// `_values[index]`, so an index at or past the count is Panic(0x32).
+#[test]
+fn get_role_member_past_the_count_panics() {
+    let mut seen = 0;
+    for (s, c) in standard::emit_all() {
+        let c = c.unwrap();
+        let Some(b) = body(&c.source, "getRoleMember(bytes32 role, uint256 index)") else {
+            continue;
+        };
+        seen += 1;
+        let check = b
+            .find("if (index >= roleMemberCount[role])")
+            .unwrap_or_else(|| panic!("{}", s.id));
+        let read = b.find("return roleMembers[role][index + 1];").unwrap();
+        assert!(
+            check < read,
+            "{}: the bound before the read (and before index + 1)",
+            s.id
+        );
+        assert!(
+            b.contains("mstore(0x00, 0x4e487b71)")
+                && b.contains("mstore(0x20, 0x32)")
+                && b.contains("revert(0x1c, 0x24)"),
+            "{}",
+            s.id
+        );
+    }
+    assert!(seen >= 1, "AccessControlEnumerable emits getRoleMember");
 }
