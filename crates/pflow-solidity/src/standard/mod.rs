@@ -38,6 +38,7 @@ pub mod differential;
 mod emit;
 pub mod expr;
 pub mod manifest;
+pub mod mutants;
 pub mod plan;
 pub mod vectors;
 

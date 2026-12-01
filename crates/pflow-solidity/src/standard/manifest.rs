@@ -76,6 +76,12 @@ pub fn net_entry(s: &standards::Standard, c: &Contract) -> Value {
                "note": "the firing rule's underflow"}),
         json!({"attached_to": s.id, "artifact_kind": "solidity.error", "symbol": format!("{n}.PflowOverflow"), "text": "error PflowOverflow();",
                "note": "the firing rule's overflow: a place above int64"}),
+        json!({"attached_to": s.id, "artifact_kind": "solidity.error", "symbol": format!("{n}.PflowInsufficientTokens"), "text": "error PflowInsufficientTokens();",
+               "note": "the firing rule's insufficient_tokens: a token place lacks what an input or read arc takes"}),
+        json!({"attached_to": s.id, "artifact_kind": "solidity.error", "symbol": format!("{n}.PflowInhibited"), "text": "error PflowInhibited();",
+               "note": "the firing rule's inhibited: an inhibitor arc's place holds its weight"}),
+        json!({"attached_to": s.id, "artifact_kind": "solidity.error", "symbol": format!("{n}.PflowCapacityExceeded"), "text": "error PflowCapacityExceeded();",
+               "note": "the firing rule's capacity_exceeded: a token place above its capacity"}),
     ];
     for p in &c.plans {
         for (v, _) in &p.derived {

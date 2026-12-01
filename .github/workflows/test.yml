@@ -76,6 +76,41 @@ jobs:
       - name: cel conformance vectors are generated
         run: cargo run -q --release -p pflow-cel --example gen_conformance | cmp - crates/pflow-cel/testdata/conformance.json
 
+      # T1: every clause mutant of pflow-cel must be killed (release build).
+      - name: make mutants-cel
+        run: make mutants-cel
+
+  # A10: pflow-cel (Rust) and go-pflow's cel (Go) over seeded random walks of
+  # every canonical standard: the same verdict for every firing, the same CEL
+  # text for every guard (make cel-differential). go-pflow is public and checked
+  # out at main; until its cel/cmd/celdiff lands there (go-pflow PR 26) the job
+  # says so and passes.
+  cel-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          repository: pflow-xyz/go-pflow
+          path: _upstream/go-pflow
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: _upstream/go-pflow/cel/go.mod
+
+      - name: make cel-differential
+        run: |
+          if [ ! -d _upstream/go-pflow/cel/cmd/celdiff ]; then
+            echo "::warning::go-pflow main has no cel/cmd/celdiff yet (go-pflow PR 26); the Rust vs Go CEL differential is skipped"
+            exit 0
+          fi
+          make cel-differential GO_PFLOW="$GITHUB_WORKSPACE/_upstream/go-pflow"
+
   # pflow-solidity: every ERC example contract compiled with solc (pinned
   # 0.8.28 in the generated foundry.toml) and the Foundry tests the harness
   # derives from each net; then every canonical standard (standards::all())
@@ -102,6 +137,10 @@ jobs:
 
       - name: pflow-solidity tests (forge required)
         run: PFLOW_SOLIDITY_REQUIRE_FORGE=1 cargo test -p pflow-solidity
+
+      # T1: every mutant of the standard emitter must be killed by forge.
+      - name: make mutants-solidity
+        run: make mutants-solidity
 
       - name: umbrella crate with the solidity feature
         run: cargo check -p pflow --features solidity

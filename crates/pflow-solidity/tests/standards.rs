@@ -156,3 +156,36 @@ fn foundry_project_passes() {
     assert!(out.status.success(), "forge test failed:\n{text}");
     assert!(text.contains(" 0 failed"), "{text}");
 }
+
+/// N7: the pflow-kind errors are the spelling every backend converged on,
+/// declared in every contract and listed in its manifest.
+#[test]
+fn pflow_kind_errors_are_the_converged_spelling() {
+    const ERRORS: &[&str] = &[
+        "error PflowGuardFalse(uint256 clause);",
+        "error PflowInsufficientTokens();",
+        "error PflowUnderflow();",
+        "error PflowOverflow();",
+        "error PflowGuardError();",
+        "error PflowCapacityExceeded();",
+        "error PflowInhibited();",
+    ];
+    let m = pflow_solidity::standard::manifest::realizations("", "test");
+    for (s, c) in standard::emit_all() {
+        let c = c.unwrap();
+        let net = m["nets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["net"] == s.id.as_str())
+            .unwrap();
+        for e in ERRORS {
+            assert!(c.source.contains(e), "{}: {e}", s.id);
+            assert!(
+                net["extras"].as_array().unwrap().iter().any(|x| x["text"] == *e),
+                "{}: manifest lacks {e}",
+                s.id
+            );
+        }
+    }
+}
