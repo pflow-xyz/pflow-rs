@@ -43,6 +43,7 @@ pub const DIVERGENCES: &[Divergence] = &[
     Divergence { id: "infinite-allowance", status: "ruled", what: "approve(spender, type(uint256).max): OZ stores it and never spends it down; the net's values stop at int64 (PflowOverflow) (judgment call 7)" },
     Divergence { id: "batch-of-one-event", status: "ruled", what: "an ERC-1155 batch call (mintBatch, safeBatchTransferFrom, burnBatch) with one id: OZ's _update emits TransferSingle for a batch of one, the net emits the batch transition's declared TransferBatch; EIP-1155 accepts either, and the balances agree" },
     Divergence { id: "batch-balance-error", status: "ruled", what: "an ERC-1155 batch transfer or burn whose balance is short: OZ reverts ERC1155InsufficientBalance from inside its loop, the net reverts PflowUnderflow from the effect, because the guard grammar has no per-element clause (docs/standards.md, v2.1)" },
+    Divergence { id: "receiver-before-balance", status: "ruled", what: "an ERC-1155 batch transfer to a receiver that refuses, whose balance is short: OZ checks the balance in _update before it calls the hook and reverts ERC1155InsufficientBalance; in the net the receiver's clause (receiverAccepted, clause 5) is part of the guard, which comes before the effect, so it reverts ERC1155InvalidReceiver (conformance v5, ERC1155/safeBatchTransferFrom/receiver-refuses-effect). The seeded sequences' receivers have no code and always accept, so only test_ruled_receiver_before_balance shows it" },
     Divergence { id: "zero-address-caller", status: "ruled", what: "msg.sender == address(0): OZ's ERC20 refuses it as a sender, approver or spender (ERC20InvalidSender/Approver/Spender); the net does not check it; no transaction has that sender" },
 ];
 
@@ -86,6 +87,10 @@ const K_BATCH: u8 = 8;
 struct Std {
     name: &'static str,
     divergences: &'static [&'static str],
+    /// Ruled divergences the seeded sequences cannot produce (a receiver
+    /// that refuses: the sequences' receivers have no code), shown only by
+    /// their deterministic `test_ruled_*`.
+    pinned: &'static [&'static str],
     oz: &'static str,
     roles: &'static [&'static str],
 }
@@ -94,36 +99,42 @@ const STDS: &[Std] = &[
     Std {
         name: "Ownable",
         divergences: &[],
+        pinned: &[],
         oz: "import {Ownable as OzOwnableBase} from \"@openzeppelin/contracts/access/Ownable.sol\";\n\ncontract OzOwnable is OzOwnableBase {\n    constructor(address initialOwner) OzOwnableBase(initialOwner) {}\n}\n",
         roles: &[],
     },
     Std {
         name: "AccessControl",
         divergences: &["noop-grant", "noop-revoke", "noop-renounce"],
+        pinned: &[],
         oz: "import {AccessControl as OzAccessControlBase} from \"@openzeppelin/contracts/access/AccessControl.sol\";\n\ncontract OzAccessControl is OzAccessControlBase {\n    constructor(address defaultAdmin) {\n        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);\n    }\n}\n",
         roles: &["bytes32(0)", "keccak256(\"R1\")"],
     },
     Std {
         name: "AccessControlEnumerable",
         divergences: &["noop-grant", "noop-revoke", "noop-renounce"],
+        pinned: &[],
         oz: "import {AccessControlEnumerable as OzAccessControlEnumerableBase} from \"@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol\";\n\ncontract OzAccessControlEnumerable is OzAccessControlEnumerableBase {\n    constructor(address defaultAdmin) {\n        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);\n    }\n}\n",
         roles: &["bytes32(0)", "keccak256(\"R1\")"],
     },
     Std {
         name: "ERC20",
         divergences: &["noop-grant", "noop-revoke", "noop-renounce", "infinite-allowance", "zero-address-caller"],
+        pinned: &[],
         oz: "import {ERC20 as OzERC20Base} from \"@openzeppelin/contracts/token/ERC20/ERC20.sol\";\nimport {ERC20Burnable} from \"@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol\";\nimport {AccessControl} from \"@openzeppelin/contracts/access/AccessControl.sol\";\n\n/// OpenZeppelin's wizard preset: mintable (MINTER_ROLE), burnable, AccessControl;\n/// the constructor declares MINTER_ROLE's admin, as the net's genesis does.\ncontract OzERC20 is OzERC20Base, ERC20Burnable, AccessControl {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n\n    constructor(address defaultAdmin, address minter, string memory name_, string memory symbol_) OzERC20Base(name_, symbol_) {\n        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);\n        _grantRole(MINTER_ROLE, minter);\n        _setRoleAdmin(MINTER_ROLE, DEFAULT_ADMIN_ROLE);\n    }\n\n    function mint(address to, uint256 amount) public onlyRole(MINTER_ROLE) {\n        _mint(to, amount);\n    }\n}\n",
         roles: &["bytes32(0)", "keccak256(\"MINTER_ROLE\")"],
     },
     Std {
         name: "ERC721",
         divergences: &["noop-grant", "noop-revoke", "noop-renounce"],
+        pinned: &[],
         oz: "import {ERC721 as OzERC721Base} from \"@openzeppelin/contracts/token/ERC721/ERC721.sol\";\nimport {ERC721Burnable} from \"@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol\";\nimport {AccessControl} from \"@openzeppelin/contracts/access/AccessControl.sol\";\n\n/// OpenZeppelin's wizard preset: ERC721 + Burnable + AccessControl, safeMint by MINTER_ROLE, a base URI;\n/// the constructor declares MINTER_ROLE's admin, as the net's genesis does.\ncontract OzERC721D is OzERC721Base, ERC721Burnable, AccessControl {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n    string private base;\n\n    constructor(address defaultAdmin, address minter, string memory name_, string memory symbol_, string memory base_) OzERC721Base(name_, symbol_) {\n        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);\n        _grantRole(MINTER_ROLE, minter);\n        _setRoleAdmin(MINTER_ROLE, DEFAULT_ADMIN_ROLE);\n        base = base_;\n    }\n\n    function _baseURI() internal view override returns (string memory) {\n        return base;\n    }\n\n    function safeMint(address to, uint256 tokenId) public onlyRole(MINTER_ROLE) {\n        _safeMint(to, tokenId);\n    }\n\n    function supportsInterface(bytes4 interfaceId) public view override(OzERC721Base, AccessControl) returns (bool) {\n        return super.supportsInterface(interfaceId);\n    }\n}\n",
         roles: &["bytes32(0)", "keccak256(\"MINTER_ROLE\")"],
     },
     Std {
         name: "ERC1155",
         divergences: &["noop-grant", "noop-revoke", "noop-renounce", "batch-of-one-event", "batch-balance-error"],
+        pinned: &["receiver-before-balance"],
         oz: "import {ERC1155 as OzERC1155Base} from \"@openzeppelin/contracts/token/ERC1155/ERC1155.sol\";\nimport {ERC1155Burnable} from \"@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Burnable.sol\";\nimport {ERC1155Supply} from \"@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol\";\nimport {AccessControl} from \"@openzeppelin/contracts/access/AccessControl.sol\";\n\n/// OpenZeppelin's wizard preset: ERC1155 + Burnable + Supply + AccessControl, mint and mintBatch by\n/// MINTER_ROLE; the constructor declares MINTER_ROLE's admin, as the net's genesis does.\ncontract OzERC1155D is OzERC1155Base, AccessControl, ERC1155Burnable, ERC1155Supply {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n\n    constructor(address defaultAdmin, address minter, string memory uri_) OzERC1155Base(uri_) {\n        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);\n        _grantRole(MINTER_ROLE, minter);\n        _setRoleAdmin(MINTER_ROLE, DEFAULT_ADMIN_ROLE);\n    }\n\n    function mint(address account, uint256 id, uint256 amount, bytes memory data) public onlyRole(MINTER_ROLE) {\n        _mint(account, id, amount, data);\n    }\n\n    function mintBatch(address to, uint256[] memory ids, uint256[] memory amounts, bytes memory data) public onlyRole(MINTER_ROLE) {\n        _mintBatch(to, ids, amounts, data);\n    }\n\n    function _update(address from, address to, uint256[] memory ids, uint256[] memory values) internal override(OzERC1155Base, ERC1155Supply) {\n        super._update(from, to, ids, values);\n    }\n\n    function supportsInterface(bytes4 interfaceId) public view override(OzERC1155Base, AccessControl) returns (bool) {\n        return super.supportsInterface(interfaceId);\n    }\n}\n",
         roles: &["bytes32(0)", "keccak256(\"MINTER_ROLE\")"],
     },
@@ -134,6 +145,15 @@ pub fn divergences_of(name: &str) -> &'static [&'static str] {
     STDS.iter()
         .find(|s| s.name == name)
         .map(|s| s.divergences)
+        .unwrap_or(&[])
+}
+
+/// The ruled divergences of a standard only a deterministic test shows
+/// (the sequences cannot produce them).
+pub fn pinned_of(name: &str) -> &'static [&'static str] {
+    STDS.iter()
+        .find(|s| s.name == name)
+        .map(|s| s.pinned)
         .unwrap_or(&[])
 }
 
@@ -420,6 +440,9 @@ fn file(s: &Std) -> String {
     f.push('\n');
     f.push_str(super::vectors::VM_INTERFACE);
     f.push_str("interface IViews {\n    function owner() external view returns (address);\n    function hasRole(bytes32, address) external view returns (bool);\n    function getRoleAdmin(bytes32) external view returns (bytes32);\n    function getRoleMemberCount(bytes32) external view returns (uint256);\n    function getRoleMember(bytes32, uint256) external view returns (address);\n    function totalSupply() external view returns (uint256);\n    function balanceOf(address) external view returns (uint256);\n    function allowance(address, address) external view returns (uint256);\n}\n\n");
+    if !s.pinned.is_empty() && n == "ERC1155" {
+        f.push_str("/// An ERC-1155 receiver that refuses every transfer (a wrong selector).\ncontract Refuser1155 {\n    function onERC1155Received(address, address, uint256, uint256, bytes calldata) external pure returns (bytes4) {\n        return 0xdeadbeef;\n    }\n\n    function onERC1155BatchReceived(address, address, uint256[] calldata, uint256[] calldata, bytes calldata) external pure returns (bytes4) {\n        return 0xdeadbeef;\n    }\n}\n\n");
+    }
     let _ = writeln!(f, "contract {n}DifferentialTest {{");
     f.push_str(
         "    Vm constant vm = Vm(address(uint160(uint256(keccak256(\"hevm cheat code\")))));\n",
@@ -645,7 +668,7 @@ fn pinned(s: &Std) -> String {
             "        (bool okA, bytes memory retA, ) = call(oz, {from}, {data});\n        (bool okB, bytes memory retB, ) = call(net, {from}, {data});\n"
         )
     };
-    for d in s.divergences {
+    for d in s.divergences.iter().chain(s.pinned) {
         let id = d.replace('-', "_");
         let kind = DIVERGENCES
             .iter()
@@ -703,6 +726,18 @@ fn pinned(s: &Std) -> String {
                     "abi.encodeWithSignature(\"burnBatch(address,uint256[],uint256[])\", B, arr(uint256(1)), arr(uint256(1)))",
                 ));
                 let _ = writeln!(f, "        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC1155InsufficientBalance(address,uint256,uint256,uint256)\", B, uint256(0), uint256(1), uint256(1))), \"OZ: ERC1155InsufficientBalance from its loop\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowUnderflow.selector)), \"the net: underflow in the effect\");");
+            }
+            "receiver-before-balance" => {
+                f.push_str("        address refuser = address(new Refuser1155());\n");
+                f.push_str("        bytes memory mint = abi.encodeWithSignature(\"mint(address,uint256,uint256,bytes)\", B, uint256(1), uint256(1), \"\");\n");
+                f.push_str("        (bool m1, , ) = call(oz, MINTER, mint);\n        (bool m2, , ) = call(net, MINTER, mint);\n        require(m1 && m2, \"both mint\");\n");
+                f.push_str(&both(
+                    "B",
+                    "abi.encodeWithSignature(\"safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)\", B, refuser, arr(uint256(1)), arr(uint256(2)), \"\")",
+                ));
+                let _ = writeln!(f, "        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC1155InsufficientBalance(address,uint256,uint256,uint256)\", B, uint256(1), uint256(2), uint256(1))), \"OZ: the balance, from _update, before the hook\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.ERC1155InvalidReceiver.selector, refuser)), \"the net: the receiver's clause, the guard before the effect\");");
+                f.push_str("        // A balance that suffices: both name the receiver.\n");
+                f.push_str("        Res memory q = both(B, abi.encodeWithSignature(\"safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)\", B, refuser, arr(uint256(1)), arr(uint256(1)), \"\"));\n        require(!q.okA && q.same, \"the same refusal\");\n        checkState();\n");
             }
             "zero-address-caller" => {
                 f.push_str(&both(

@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 /// The sha256 of `testdata/conformance.json`. go-pflow's
 /// `cel/conformance_test.go` pins the same value: change the file in one
 /// repo and both tests fail until the copies, and both pins, agree again.
-const CONFORMANCE_SHA256: &str = "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4";
+const CONFORMANCE_SHA256: &str = "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379";
 
 fn load() -> (Vec<u8>, Value) {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/conformance.json");
@@ -40,7 +40,7 @@ fn checksum_is_pinned() {
 #[test]
 fn erc_nets_are_the_shared_schemas() {
     let (_, doc) = load();
-    assert_eq!(doc["version"], 4);
+    assert_eq!(doc["version"], 5);
     for (origin, name, schema) in pflow_tokenmodel::erc::all() {
         let key = format!("{origin}/{name}");
         assert_eq!(
@@ -123,4 +123,44 @@ fn not_a_call_classes_are_the_vocabulary() {
             assert!(classes.contains_key(c.as_str().unwrap()), "{}: {c}", f["name"]);
         }
     }
+}
+
+/// v5 (E7): the receiver's clause and another failure at once name the
+/// net's first failing clause: the hook's over a clause after it
+/// (ERC-4907/5192 `safeTransferFrom` clause 6) and over the effect (a
+/// short ERC-1155 batch), a clause before it over the hook's.
+#[test]
+fn receiver_refusals_name_the_first_failing_clause() {
+    let (_, doc) = load();
+    let firings = doc["firings"].as_array().unwrap();
+    let error = |name: &str| -> String {
+        let f = firings
+            .iter()
+            .find(|f| f["name"] == name)
+            .unwrap_or_else(|| panic!("no vector {name}"));
+        f["expect"]["error"].as_str().unwrap_or("").to_string()
+    };
+    for n in ["ERC4907", "ERC5192"] {
+        assert_eq!(
+            error(&format!("{n}/safeTransferFrom/receiver-refuses-clause-6")),
+            "ERC721InvalidReceiver"
+        );
+        assert_eq!(
+            error(&format!("{n}/safeTransferFrom/receiver-refuses-clause-4")),
+            "ERC721IncorrectOwner"
+        );
+    }
+    assert_eq!(
+        error("ERC1155/safeBatchTransferFrom/receiver-refuses-effect"),
+        "ERC1155InvalidReceiver"
+    );
+    assert_eq!(
+        error("Combined/tokenSafeBatchTransferFrom/receiver-refuses-effect"),
+        "ERC1155InvalidReceiver"
+    );
+    let accepts = firings
+        .iter()
+        .find(|f| f["name"] == "ERC1155/safeBatchTransferFrom/receiver-accepts-effect")
+        .unwrap();
+    assert_eq!(accepts["expect"]["violation"], "underflow");
 }

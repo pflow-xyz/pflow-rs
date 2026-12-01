@@ -265,21 +265,21 @@ Behaviour kept from Go that a model author should know about:
 | 2 | `pflow/AccessControl` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
 | 3 | `pflow/AccessControlEnumerable` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
 | 4 | `pflow/ERC20` | 8/8 · 30/30 | pending | pending | 8/8 · 30/30 |
-| 5 | `pflow/ERC721` | 9/9 · 38/40 (2 n/a) | pending | pending | 9/9 · 40/40 |
-| 6 | `pflow/ERC1155` | 10/10 · 42/46 (4 n/a) | pending | pending | 10/10 · 46/46 |
+| 5 | `pflow/ERC721` | 9/9 · 44/46 (2 n/a) | pending | pending | 9/9 · 46/46 |
+| 6 | `pflow/ERC1155` | 10/10 · 57/61 (4 n/a) | pending | pending | 10/10 · 61/61 |
 | 7 | `pflow/ERC2612` | 9/9 · 33/35 (2 n/a) | pending | pending | 9/9 · 35/35 |
-| 8 | `pflow/ERC1363` | 11/11 · 42/45 (3 n/a) | pending | pending | 11/11 · 45/45 |
+| 8 | `pflow/ERC1363` | 11/11 · 50/53 (3 n/a) | pending | pending | 11/11 · 53/53 |
 | 9 | `pflow/ERC4626` | 11/11 · 41/43 (2 n/a) | pending | pending | 11/11 · 43/43 |
-| 10 | `pflow/ERC4907` | 10/10 · 37/39 (2 n/a) | pending | pending | 10/10 · 39/39 |
-| 11 | `pflow/ERC5192` | 9/9 · 37/39 (2 n/a) | pending | pending | 9/9 · 39/39 |
-| 12 | `pflow/ERC5725` | 11/11 · 35/39 (4 n/a) | pending | pending | 11/11 · 39/39 |
+| 10 | `pflow/ERC4907` | 10/10 · 44/46 (2 n/a) | pending | pending | 10/10 · 46/46 |
+| 11 | `pflow/ERC5192` | 9/9 · 44/46 (2 n/a) | pending | pending | 9/9 · 46/46 |
+| 12 | `pflow/ERC5725` | 11/11 · 39/43 (4 n/a) | pending | pending | 11/11 · 43/43 |
 | 13 | `pflow/ZKPoll` | 6/6 · 23/24 (1 n/a) | pending | pending | 6/6 · 24/24 |
-| 14 | `pflow/Combined` | 31/31 · 104/114 (10 n/a) | pending | pending | 31/31 · 114/114 |
+| 14 | `pflow/Combined` | 31/31 · 123/133 (10 n/a) | pending | pending | 31/31 · 133/133 |
 
 <!-- end parity table -->
 
 Cells are transitions realized · conformance vectors the backend agrees with,
-out of that net's vectors in pflow-cel's v4 suite (sha256 `aa494f68…`). For
+out of that net's vectors in pflow-cel's v5 suite (sha256 `cc41a9b3…`). For
 Solidity, "known" counts the vectors listed as known disagreements and "n/a"
 the vectors no contract call can express. The table is generated from the
 contract manifests (`make contract-manifests`), and a test fails when it is
@@ -312,7 +312,8 @@ Every transition `t` has two functions:
   upper half, which OZ's `ECDSA` refuses); `verifier` is a call to the `IPflowVerifier` passed to the
   constructor. Then `t` fires the net. Last, it calls the receiver hook that a
   `callback` binding names (OZ calls hooks after the state change) and
-  checks the clauses that read the hook's answer. Where a standard has a
+  hands its answer to `_pflow_t_after` (see *The receiver hook and the
+  error a refusal names*, below). Where a standard has a
   `bytes data` argument, the overload without it is generated too.
 - `_pflow_t(caller, ...)` is internal, and is the firing itself. Its checks
   run in `pflow_tokenmodel::firing`'s order: token enablement
@@ -325,13 +326,59 @@ Every transition `t` has two functions:
   `ERC721IncorrectOwner(from, tokenId, owners[tokenId])`. Any other clause
   reverts `PflowGuardFalse(n)`. The clauses that read a receiver hook's
   answer are checked after the hook, in `_pflow_t_after`, which is also
-  handed the names their errors read. The effect comes next, inputs then outputs
+  handed the names their errors read; a clause after the receiver's, or the
+  effect, that fails is named there too (below). The effect comes next, inputs then outputs
   in arc order. Its arithmetic keeps to the firing rule's `int64`: it reverts
   `PflowUnderflow` or `PflowOverflow`, and guard arithmetic that leaves
   `int64` reverts `PflowGuardError`. Last comes the declared event, with
   arguments that read places taken before the effect, then the events the
   action also emits when their condition holds (`Action.emits`: ERC-5192
   `Locked` on a locking `safeMint`).
+
+#### The receiver hook and the error a refusal names
+
+On success, every backend calls the receiver hook after the effect and the
+event, as OZ does: `t` runs `_pflow_t`, then asks the hook, then checks the
+clauses that read its answer in `_pflow_t_after`. A refusal names the net's
+first failing clause, with the hook's answer a guard binding like any other
+(`receiverAccepted`, `spenderAccepted`): clauses in guard order, the guard
+before the effect (`pflow_tokenmodel::firing`). With the hook called last
+those two rules meet in two places, and conformance v5 has a vector for
+each (standards.md, *Conformance v5*):
+
+- a clause after the receiver's: ERC-4907 and ERC-5192 `safeTransferFrom`
+  check clause 6 (`currentExpires == userExpires[tokenId]`,
+  `!locked[tokenId]`) after `receiverAccepted` (clause 5);
+- the effect: a short ERC-1155 batch underflows in the effect (the guard
+  has no per-element balance clause), and a mint can pass `int64`.
+
+In a transition whose guard reads a hook's answer, `_pflow_t` therefore
+reverts at a failing clause before the receiver's, as before, but
+*returns* the index of a failing clause after it, before the effect, and
+returns `type(uint256).max` (underflow) or `type(uint256).max - 1`
+(overflow) where the effect would fail, instead of reverting. The external
+function then asks the hook (the transaction reverts either way, so this is
+the only path on which the hook is asked before a complete effect) and
+`_pflow_t_after(answer, pflowLate, ...)` walks the clauses from the
+receiver's on, in guard order: a clause that reads the answer reverts with
+its error when false, the returned clause reverts with its error at its
+place, and the effect's failure last (`PflowUnderflow` / `PflowOverflow`).
+So the hook is asked early only where its answer decides the named error,
+as pflow-solana does (its `b96dbcb`). Before this, the contract named
+clause 6 (`PflowGuardFalse(6)`) and the underflow (`PflowUnderflow`) where
+the net names `ERC721InvalidReceiver(to)` and `ERC1155InvalidReceiver(to)`;
+v4 had no vector combining the two failures, and the suite compared only
+the violation's kind, so it did not see it. Since v5 `vectors::Outcome`
+compares the failing clause as well, and the mutants `hook-order` hold the
+new order.
+
+OZ's own order differs in one of these cases: an ERC-1155 batch transfer
+to a refusing receiver whose balance is short reverts
+`ERC1155InsufficientBalance` in OZ (its `_update` runs before the
+acceptance check), and `ERC1155InvalidReceiver` here. That is the ruled
+divergence `receiver-before-balance` (below). For ERC-721 OZ checks the
+receiver's acceptance after every other check, as the net's guard does, and
+OZ has no ERC-4907/5192 preset to compare clause 6 with.
 
 The deployment parameters (`genesis`) are the constructor's arguments, and
 the constructor writes the net's initial marking. It emits the events OZ's
@@ -371,7 +418,7 @@ mint (`Unlocked` is no longer declared).
 
 `make verify-solidity` runs `examples/verify_standards`, which writes a
 Foundry project (`target/solidity-standards`). That project holds one test
-per `pflow/*` vector of pflow-cel's conformance suite (v4, 526 vectors over
+per `pflow/*` vector of pflow-cel's conformance suite (v5, 592 vectors over
 the 14 nets). Each test deploys `<Name>Harness` with the walks' genesis
 arguments. It loads the vector's `marking_in`, plus a zero wherever the
 genesis marking holds something the vector does not. Then it fires the
@@ -393,7 +440,7 @@ arguments: it stands in for the receiver, the signer and the verifier.
 
 | class | vectors | what the test does |
 |---|---|---|
-| agree | 379 | the contract does what the vector says |
+| agree | 560 | the contract does what the vector says, down to the failing clause |
 | known disagreement | 0 | (v2 had 2: a `view` binding drawn at random) |
 | not a contract call | 32 | a declared binding is missing; an ABI call carries every argument, and the contract computes or is handed each declared binding |
 
@@ -401,7 +448,14 @@ Since v3 the vectors' `view` bindings are what the contract computes
 (`pflow_tokenmodel::standards::reference`), so `vectors::KNOWN_DISAGREEMENTS`
 is empty. v2's `Combined/vaultWithdraw/underflow` and
 `ERC5725/revoke/valid` are gone. `tests/standards.rs` fails if a vector
-disagrees.
+disagrees. Since v5 a disagreement includes naming another clause than the
+net's first failing one (`vectors::Outcome::same` compared the kind only
+before). That tightening found one more vector off the rule above: v4's
+`Combined/vestRevoke/now-1000000000000` set the clock to 10^12 but kept the
+`vestedAmount` of the original time, so the contract (which computes it)
+failed clause 7 where the net failed clause 12. v5's generator computes the
+view bindings of a flipped binding again; that vector and
+`ERC5725/revoke/now-1000000000000` changed, and the list stays empty.
 
 The harness bypasses the public functions, so `test/Wrappers.t.sol` checks
 them end to end. It signs a real EIP-712 permit with `vm.sign`, then checks
@@ -443,12 +497,16 @@ these, or the test fails:
 | `zero-address-caller` | ruled | ERC20 | OZ refuses `msg.sender == address(0)` as a sender, approver or spender; the net does not check it, and no transaction has that sender |
 | `batch-of-one-event` | ruled | ERC1155 | a batch call (`mintBatch`, `safeBatchTransferFrom`, `burnBatch`) with one id: OZ's `_update` emits `TransferSingle` for a batch of one, the net emits the batch transition's declared `TransferBatch`; EIP-1155 accepts either, and the balances agree |
 | `batch-balance-error` | ruled | ERC1155 | a batch transfer or burn whose balance is short: OZ reverts `ERC1155InsufficientBalance` from inside its loop, the net `PflowUnderflow` from the effect, because the guard grammar has no per-element clause (`docs/standards.md`, v2.1) |
+| `receiver-before-balance` | ruled | ERC1155 | a batch transfer to a receiver that refuses, whose balance is short: OZ checks the balance in `_update` before the hook and reverts `ERC1155InsufficientBalance(from, 1, 2, id)`; the net's receiver clause is guard, before the effect, so it reverts `ERC1155InvalidReceiver(to)` (conformance v5 `ERC1155/safeBatchTransferFrom/receiver-refuses-effect`). Shown by its deterministic test only: the sequences' receivers have no code and always accept |
 
-These seven are the only divergences left. Each one also has a
+These eight are the only divergences left. Each one also has a
 deterministic test (`test_ruled_*`), which fails if the divergence
 disappears or changes. The seeded sequences must produce every ruled
 divergence of their standard (each ACL sequence opens with a grant of a
-held role), and the generated Ownable must not diverge at all. v2's two
+held role) except `receiver-before-balance`, which needs a receiver
+contract that refuses (`Std::pinned`: `test_ruled_receiver_before_balance`
+deploys one, and checks that with the balance there both refuse alike), and
+the generated Ownable must not diverge at all. v2's two
 findings were fixed in standards v2.1, and their tests now require
 agreement. `test_agree_zero_address_member`: address(0) is an Enumerable
 member like any other (the sequences grant and revoke it too), and the
@@ -469,7 +527,7 @@ declares `ERC721InvalidOwner` (ERC721, 4907, 5192, 5725).
 
 `make mutants-solidity` (CI's `solidity` job) holds the conformance and
 differential tests to the faults an emitter bug would make.
-`standard::mutants::MUTANTS` lists eleven, each a one-line change inside one
+`standard::mutants::MUTANTS` lists thirteen, each a one-line change inside one
 generated function: a guard off by one (`erc20-transfer-balance-plus-one`,
 `erc1155-transfer-balance-strict`), a dropped clause
 (`erc20-transferFrom-no-receiver-check`, `erc721-transferFrom-no-owner-check`),
@@ -477,10 +535,13 @@ an output arc moving the wrong value (`erc20-transfer-credit-plus-one`,
 `erc721-safeMint-owner-is-caller`), the wrong error
 (`erc20-approve-generic-error`, `erc721-approve-generic-error`) and a
 missing event (`erc20-approve-no-event`, `erc721-safeMint-no-event`,
-`erc1155-burn-no-event`). `examples/mutants.rs` checks the unmutated
+`erc1155-burn-no-event`) and a failure after the receiver's clause named
+before the hook has answered (`hook-order`: `erc4907-late-clause-before-hook`
+reverts clause 6 at once, `erc1155-batch-underflow-before-hook` lets the
+batch underflow revert in the effect). `examples/mutants.rs` checks the unmutated
 contracts pass, then applies each mutant, runs `forge test --match-path
 'test/<Name>.*'` and restores the source; a surviving mutant fails it. All
-eleven are killed. A unit test fails if a mutant no longer applies to the
+thirteen are killed. A unit test fails if a mutant no longer applies to the
 emitted source, so a renamed function cannot turn one into a no-op.
 
 `test/Views.differential.t.sol` holds the declared views to OZ's presets.

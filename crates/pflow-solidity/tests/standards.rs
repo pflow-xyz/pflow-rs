@@ -65,12 +65,12 @@ fn every_standard_emits() {
 }
 
 #[test]
-fn the_vectors_are_conformance_v4() {
+fn the_vectors_are_conformance_v5() {
     let got = hex::encode(Sha256::digest(vectors::CONFORMANCE_JSON.as_bytes()));
     assert_eq!(got, vectors::CONFORMANCE_SHA256);
     let doc: serde_json::Value = serde_json::from_str(vectors::CONFORMANCE_JSON).unwrap();
-    assert_eq!(doc["version"], 4);
-    assert_eq!(doc["firings"].as_array().unwrap().len(), 600);
+    assert_eq!(doc["version"], 5);
+    assert_eq!(doc["firings"].as_array().unwrap().len(), 666);
 }
 
 #[test]
@@ -105,14 +105,17 @@ fn disagreements_are_exactly_the_known_ones() {
     );
     // Since v3 every view binding is the one the contract computes.
     assert!(known.is_empty(), "v3 has no known disagreement");
-    assert_eq!(total, 526, "every pflow/* vector is planned");
+    assert_eq!(total, 592, "every pflow/* vector is planned");
     assert_eq!(inapplicable, 32);
 }
 
 #[test]
 fn every_divergence_is_described() {
     for name in differential::covered() {
-        for d in differential::divergences_of(name) {
+        for d in differential::divergences_of(name)
+            .iter()
+            .chain(differential::pinned_of(name))
+        {
             assert!(differential::DIVERGENCES.iter().any(|x| x.id == *d), "{d}");
         }
     }

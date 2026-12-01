@@ -391,3 +391,67 @@ validate every vector.
 (`tests/fresh.rs`, `not_a_contract_call_names_its_class`). Rows of any other
 result have no `not_a_call`. The field is optional within manifest format 1.2; the ontology's
 `docs/contract-manifest.md` is synced from here.
+
+## Conformance v5: the receiver hook and the error a refusal names
+
+The standards do not change; conformance version 5 (sha256 `cc41a9b3…`,
+666 firings, 592 of them over the `pflow/*` nets) adds vectors for one rule
+every backend keeps ([backends.md](backends.md#the-receiver-hook-one-rule)):
+
+- **Success path: the hook after the effect.** Every backend calls the
+  receiver hook after the effect and the event, as OpenZeppelin does.
+- **Failure naming: the net's first failing clause.** The hook's answer is a
+  guard binding (`receiverAccepted`, `spenderAccepted`). A refusal names the
+  first failing clause in guard order, and the guard comes before the effect
+  (`pflow_tokenmodel::firing`). So a clause before the receiver's is named
+  over it, the receiver's clause is named over a clause after it, and the
+  receiver's clause is named over the effect's failure. A backend that calls
+  the hook last asks it first on a refusal only where its answer decides the
+  named error: a clause after the receiver's fails, or the effect fails.
+
+Two places in the standards put another failure after the receiver's
+clause. ERC-4907 and ERC-5192 `safeTransferFrom` check clause 6
+(`currentExpires == userExpires[tokenId]`, `!locked[tokenId]`) after
+`receiverAccepted` (clause 5). An ERC-1155 batch transfer has no
+per-element balance clause, so a short batch fails in the effect
+(`underflow`), and a mint can pass `int64` in the effect (`overflow`). v4
+had no vector that combined either with a refusing receiver. pflow-solidity
+named clause 6 (`PflowGuardFalse(6)`) and the underflow (`PflowUnderflow`)
+there, where the net names `ERC721InvalidReceiver(to)` and
+`ERC1155InvalidReceiver(to)`. Its suite compared only the violation's kind,
+so it did not notice. It now follows the rule ([solidity.md](solidity.md)).
+
+**E7, the vectors.** For every transition with a callback binding, and for
+every other clause `k` of its guard, the generator emits a refusal from a
+reachable marking and a signable caller. With the hook accepting, clause `k`
+fails first; with it refusing (the vector), the receiver's clause fails too
+(`<Std>/<t>/receiver-refuses-clause-<k>`). Where the effect can fail with
+every clause holding, it emits that refusal with the hook refusing
+(`receiver-refuses-effect`, the receiver's error) and with it accepting
+(`receiver-accepts-effect`, `underflow` / `overflow`). There are 66 of them:
+ERC-721 6, ERC-1155 15, ERC-1363 8, ERC-4907 7, ERC-5192 7, ERC-5725 4 and
+Combined 19. Candidates are the walks' transactions and one-binding
+changes of them; for the effect, a number becomes 2^63-1 or one batch
+element changes. Effect failures are reached for the ERC-1155 batch
+transfers, `mint` and `mintBatch` (also in Combined). An ERC-721 or ERC-1363
+output past `int64` needs a balance near 2^63 that no walk reaches, so it
+has no vector. The pairs no such transaction reaches are listed in
+`UNREACHED_HOOK_PAIRS`, and the generator stops if the list goes stale.
+They are ERC-1155's `ERC1155InvalidSender` clause 3 in the four transfers
+(ERC1155, Combined), for the reason in *Clauses no vector fails first*.
+
+**View bindings follow a flipped binding.** A vector that turns a binding
+against a transition (`<binding>-<value>`) now has its view bindings
+computed again, as every other vector has since v3. Two v4 vectors change in
+`vestedAmount` only: `ERC5725/revoke/now-1000000000000` and
+`Combined/vestRevoke/now-1000000000000`. With the stale value, the net
+failed a later clause than the contract, which computes the binding at the
+warped time. The other 598 v4 vectors are byte for byte the same, in the
+same order.
+
+**OZ.** For ERC-721, OZ checks the receiver's acceptance after every other
+check, as the net's guard does. OZ has no ERC-4907/5192 preset. For an
+ERC-1155 batch whose balance is short and whose receiver refuses, OZ's
+`_update` reverts `ERC1155InsufficientBalance` before it asks the receiver.
+That is the ruled divergence `receiver-before-balance` (solidity.md,
+*OpenZeppelin differential*).
