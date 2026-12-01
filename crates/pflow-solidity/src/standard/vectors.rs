@@ -1,4 +1,4 @@
-//! pflow-cel's conformance vectors (v3) as Foundry tests of the generated
+//! pflow-cel's conformance vectors (v4) as Foundry tests of the generated
 //! contracts.
 //!
 //! Each vector of a `pflow/*` net becomes one test: deploy the harness with
@@ -30,10 +30,9 @@
 //! changes, the vector is a known disagreement: its test checks the
 //! contract against the net under the computed binding instead, and the
 //! vector must be listed in [`KNOWN_DISAGREEMENTS`] (a test fails on an
-//! unlisted disagreement and on a listed vector that agrees). A vector whose
-//! declared binding is missing cannot be a contract call at all (an ABI
-//! call carries every argument and the contract computes the bindings):
-//! [`Class::Inapplicable`].
+//! unlisted disagreement and on a listed vector that agrees). A vector
+//! whose `not_a_call` classes include one Solidity cannot express
+//! ([`NOT_A_CALL`]) is no contract call at all: [`Class::Inapplicable`].
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -49,7 +48,7 @@ use serde_json::Value;
 use super::plan::{keys_and_leaf, prefixed, ActionPlan};
 use super::{addr_lit, bytes32_lit, Contract};
 
-/// pflow-cel's conformance vectors (v3).
+/// pflow-cel's conformance vectors (v4).
 pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/conformance.json");
 
 /// The suite the vectors come from, as a manifest names it, before its
@@ -58,7 +57,7 @@ pub const SUITE_NAME: &str = "pflow-cel/conformance.json";
 
 /// The suite label every manifest gives a vector of [`CONFORMANCE_JSON`]:
 /// [`SUITE_NAME`] `@` the file's own top-level `version`
-/// (`pflow-cel/conformance.json@3`). Read off the pinned file, so it moves
+/// (`pflow-cel/conformance.json@4`). Read off the pinned file, so it moves
 /// with it; pflow-solidity's and pflow-cel's manifests both use it.
 pub fn suite() -> &'static str {
     static SUITE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
@@ -70,9 +69,9 @@ pub fn suite() -> &'static str {
     })
 }
 
-/// The sha256 conformance v3 pins.
+/// The sha256 conformance v4 pins.
 pub const CONFORMANCE_SHA256: &str =
-    "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
+    "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4";
 
 /// Vectors whose outcome differs on the contract, with the reason: a
 /// vector whose `view` binding is not what the contract computes from its
@@ -83,9 +82,15 @@ pub const CONFORMANCE_SHA256: &str =
 /// or one not here disagrees.
 pub const KNOWN_DISAGREEMENTS: &[(&str, &str)] = &[];
 
-/// Why a vector has no contract test.
-pub const MISSING_DECLARED_BINDING: &str =
-    "a declared binding missing: an ABI call carries every argument, and the contract computes or is handed each declared binding";
+/// The "not a call" classes (conformance v4 `not_a_call`, described in the
+/// file's `not_a_call_classes`) a Solidity call cannot express: an ABI call
+/// carries every argument and the contract computes or is handed each
+/// declared binding (`missing_binding`); a `uint256` argument is never
+/// negative (`negative_uint`); storage holds only well-typed values
+/// (`malformed_marking`). The other classes are calls here: `vm.prank`
+/// takes the zero address, `vm.warp` any `uint256` time, and a struct
+/// literal writes an omitted field as zero.
+pub const NOT_A_CALL: &[&str] = &["missing_binding", "negative_uint", "malformed_marking"];
 
 /// How a vector stands against the contract.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,7 +99,8 @@ pub enum Class {
     Agree,
     /// The contract's computed binding changes the outcome (reason).
     KnownDisagreement(String),
-    /// No contract call can express it (reason).
+    /// No contract call can express it: the vector's first `not_a_call`
+    /// class in [`NOT_A_CALL`].
     Inapplicable(String),
 }
 
@@ -215,7 +221,6 @@ fn plan_one(contract: &Contract, net: &Net, x: &Value) -> VectorPlan {
         e["violation"].as_str().unwrap_or("").to_string()
     };
     let p = contract.plan(&t).expect("a transition of the net");
-    let action = s.action_by_id(&t).unwrap();
     let mut out = VectorPlan {
         name: name.clone(),
         net: contract.net.clone(),
@@ -231,13 +236,13 @@ fn plan_one(contract: &Contract, net: &Net, x: &Value) -> VectorPlan {
         },
         class: Class::Agree,
     };
-    if expect == "missing_binding"
-        && action
-            .bindings
-            .iter()
-            .any(|d| e["at"].as_str() == Some(d.name.as_str()))
+    let classes = x["not_a_call"].as_array().cloned().unwrap_or_default();
+    if let Some(c) = classes
+        .iter()
+        .filter_map(Value::as_str)
+        .find(|c| NOT_A_CALL.contains(c))
     {
-        out.class = Class::Inapplicable(MISSING_DECLARED_BINDING.into());
+        out.class = Class::Inapplicable(c.to_string());
         return out;
     }
     if expect == "marking_mismatch" {
@@ -660,8 +665,8 @@ pub fn test_file_in(contract: &Contract, doc: &Value, source: &str) -> (String, 
             v.name, v.transition, v.expect
         );
         match &v.class {
-            Class::Inapplicable(why) => {
-                let _ = writeln!(f, "    // not a contract call: {why}");
+            Class::Inapplicable(class) => {
+                let _ = writeln!(f, "    // not a contract call: {class}");
                 continue;
             }
             Class::KnownDisagreement(why) => {

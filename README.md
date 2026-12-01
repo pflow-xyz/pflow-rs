@@ -375,19 +375,19 @@ Cells are transitions realized · vectors agreeing:
 | # | standard | [Solidity](docs/solidity.md) | [Anchor](https://github.com/pflow-xyz/pflow-solana) | [CosmWasm](https://github.com/pflow-xyz/pflow-cosmwasm) | [CEL](docs/cel-validation.md) |
 |---|---|---|---|---|---|
 | 1 | `pflow/Ownable` | 2/2 · 10/10 | pending | pending | 2/2 · 10/10 |
-| 2 | `pflow/AccessControl` | 3/3 · 10/10 | pending | pending | 3/3 · 10/10 |
-| 3 | `pflow/AccessControlEnumerable` | 3/3 · 10/10 | pending | pending | 3/3 · 10/10 |
-| 4 | `pflow/ERC20` | 8/8 · 25/25 | pending | pending | 8/8 · 25/25 |
-| 5 | `pflow/ERC721` | 9/9 · 27/29 (2 n/a) | pending | pending | 9/9 · 29/29 |
-| 6 | `pflow/ERC1155` | 10/10 · 31/35 (4 n/a) | pending | pending | 10/10 · 35/35 |
-| 7 | `pflow/ERC2612` | 9/9 · 26/28 (2 n/a) | pending | pending | 9/9 · 28/28 |
-| 8 | `pflow/ERC1363` | 11/11 · 30/33 (3 n/a) | pending | pending | 11/11 · 33/33 |
-| 9 | `pflow/ERC4626` | 11/11 · 33/35 (2 n/a) | pending | pending | 11/11 · 35/35 |
-| 10 | `pflow/ERC4907` | 10/10 · 27/29 (2 n/a) | pending | pending | 10/10 · 29/29 |
-| 11 | `pflow/ERC5192` | 9/9 · 26/28 (2 n/a) | pending | pending | 9/9 · 28/28 |
-| 12 | `pflow/ERC5725` | 11/11 · 29/33 (4 n/a) | pending | pending | 11/11 · 33/33 |
-| 13 | `pflow/ZKPoll` | 6/6 · 25/26 (1 n/a) | pending | pending | 6/6 · 26/26 |
-| 14 | `pflow/Combined` | 31/31 · 70/80 (10 n/a) | pending | pending | 31/31 · 80/80 |
+| 2 | `pflow/AccessControl` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
+| 3 | `pflow/AccessControlEnumerable` | 3/3 · 11/11 | pending | pending | 3/3 · 11/11 |
+| 4 | `pflow/ERC20` | 8/8 · 30/30 | pending | pending | 8/8 · 30/30 |
+| 5 | `pflow/ERC721` | 9/9 · 38/40 (2 n/a) | pending | pending | 9/9 · 40/40 |
+| 6 | `pflow/ERC1155` | 10/10 · 42/46 (4 n/a) | pending | pending | 10/10 · 46/46 |
+| 7 | `pflow/ERC2612` | 9/9 · 33/35 (2 n/a) | pending | pending | 9/9 · 35/35 |
+| 8 | `pflow/ERC1363` | 11/11 · 42/45 (3 n/a) | pending | pending | 11/11 · 45/45 |
+| 9 | `pflow/ERC4626` | 11/11 · 41/43 (2 n/a) | pending | pending | 11/11 · 43/43 |
+| 10 | `pflow/ERC4907` | 10/10 · 37/39 (2 n/a) | pending | pending | 10/10 · 39/39 |
+| 11 | `pflow/ERC5192` | 9/9 · 37/39 (2 n/a) | pending | pending | 9/9 · 39/39 |
+| 12 | `pflow/ERC5725` | 11/11 · 35/39 (4 n/a) | pending | pending | 11/11 · 39/39 |
+| 13 | `pflow/ZKPoll` | 6/6 · 23/24 (1 n/a) | pending | pending | 6/6 · 24/24 |
+| 14 | `pflow/Combined` | 31/31 · 104/114 (10 n/a) | pending | pending | 31/31 · 114/114 |
 
 <!-- end parity table -->
 

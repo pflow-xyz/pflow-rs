@@ -97,13 +97,18 @@ pub fn net_entry(s: &standards::Standard, c: &Contract) -> Value {
             Class::KnownDisagreement(_) => "known_disagreement",
             Class::Inapplicable(_) => "not_a_contract_call",
         };
-        vs.push(json!({
+        let mut row = json!({
             "id": v.name, "suite": suite(),
             "transition": format!("{}#transition:{}", s.id, v.transition),
             "expect": v.expect,
             "contract": v.contract.label(),
             "result": result,
-        }));
+        });
+        // The "not a call" class this backend skipped the vector for.
+        if let Class::Inapplicable(class) = &v.class {
+            row["not_a_call"] = json!(class);
+        }
+        vs.push(row);
     }
     vs.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
     gaps.sort_by(|a, b| a["element"].as_str().cmp(&b["element"].as_str()));

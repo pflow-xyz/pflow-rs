@@ -261,6 +261,15 @@ impl B {
             typ: typ.into(),
             source,
             call: call.into(),
+            // The hook's receiver is the account the call text tests for
+            // code (`to.code.length ...`).
+            receiver: match source {
+                BindingSource::Callback => call
+                    .split_once(".code.length")
+                    .map(|(r, _)| r.trim().to_string())
+                    .expect("a callback binding's call tests its receiver's code"),
+                _ => String::new(),
+            },
         });
     }
 

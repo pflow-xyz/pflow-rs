@@ -2242,7 +2242,7 @@
       "title": "ERC-20: Token Standard (OpenZeppelin ERC20 + ERC20Burnable, minting by MINTER_ROLE)"
     },
     {
-      "cid": "cid:db66138be37cd8cd0cb15f7096a30425074d3ed2b9ddcbc2c1213823952aee57",
+      "cid": "cid:a392176296bb9b6341f5ae7b6dd4d24b6ae0fc6859d195106d508ab789bb6981",
       "elements": [
         {
           "clause": "pflow/ERC721#clause:approve/2",
@@ -3644,7 +3644,7 @@
       "title": "ERC-721: Non-Fungible Token Standard"
     },
     {
-      "cid": "cid:8c9a36c9774283aef2a9da29913c0d866c44bed933bf9d03285a93efe33b774d",
+      "cid": "cid:a341ad2f65d3065f052ce3832a568825f8257732601ee2d2d737165b69e29c7e",
       "elements": [
         {
           "clause": "pflow/ERC1155#clause:burn/1",
@@ -6258,7 +6258,7 @@
       "title": "ERC-2612: Permit Extension for EIP-20 Signed Approvals"
     },
     {
-      "cid": "cid:f39702d9f2ebdb63c43ccac9b12a774c799598acb4c4f1959c616194e36a38ea",
+      "cid": "cid:ba4bd5e6c061ef6071b3d0e15e7fe8e3d8bd1e5718ad9ee3c746833912aa97f0",
       "elements": [
         {
           "clause": null,
@@ -9165,7 +9165,7 @@
       "title": "ERC-4626: Tokenized Vaults"
     },
     {
-      "cid": "cid:f0a10a6fbbad39d05c6dbdf6190676b52171b845f574eebfea77c438f8af8cb8",
+      "cid": "cid:0308cb805cdbd62c03a1271d3b1603992b83c060f88ae8b43e130690f74617e9",
       "elements": [
         {
           "clause": "pflow/ERC4907#clause:approve/2",
@@ -10884,7 +10884,7 @@
       "title": "ERC-4907: Rental NFT, an Extension of EIP-721"
     },
     {
-      "cid": "cid:92ba9d854e79a4713faad8ea8beddc3fe81ebe0fd2516fcf257200692d9bcfa2",
+      "cid": "cid:3542c56caa144159a0c861021af67eaac87841042a4a5aebbba5d7199e490308",
       "elements": [
         {
           "clause": "pflow/ERC5192#clause:approve/2",
@@ -12389,7 +12389,7 @@
       "title": "ERC-5192: Minimal Soulbound NFTs"
     },
     {
-      "cid": "cid:9ad3baf0ce7a6ec2549672a0e8a5b95267590c7a08a1f356ea1e4a5e02c96c97",
+      "cid": "cid:d7ab17e9e38ae012e3b5187c3e2380c78b5eb217b03ed410c0d9896af9eb8dd4",
       "elements": [
         {
           "clause": "pflow/ERC5725#clause:approve/2",
@@ -14879,7 +14879,7 @@
       "title": "ZKPoll: secret-ballot poll with Groth16-verified votes"
     },
     {
-      "cid": "cid:9b034fcd6a140a457acc6cddd91858581d9a432625e0a04c51fdeea7b0b198b5",
+      "cid": "cid:37390b15ec6797f6c7b2a8a635a68b3f8054c8b46df4c945c9f379cd2df01ccc",
       "elements": [
         {
           "clause": null,

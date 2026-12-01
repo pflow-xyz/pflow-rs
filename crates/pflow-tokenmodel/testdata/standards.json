@@ -1813,6 +1813,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, from, tokenId, data) == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -1917,6 +1918,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, address(0), tokenId, \"\") == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -2785,6 +2787,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -2846,6 +2849,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -2925,6 +2929,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -2962,6 +2967,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -4824,6 +4830,7 @@
               {
                 "call": "to.code.length > 0 && IERC1363Receiver(to).onTransferReceived(caller, caller, value, data) == IERC1363Receiver.onTransferReceived.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -4867,6 +4874,7 @@
               {
                 "call": "to.code.length > 0 && IERC1363Receiver(to).onTransferReceived(caller, from, value, data) == IERC1363Receiver.onTransferReceived.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -4926,6 +4934,7 @@
               {
                 "call": "spender.code.length > 0 && IERC1363Spender(spender).onApprovalReceived(caller, value, data) == IERC1363Spender.onApprovalReceived.selector",
                 "name": "spenderAccepted",
+                "receiver": "spender",
                 "source": "callback",
                 "type": "bool"
               }
@@ -6779,6 +6788,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, from, tokenId, data) == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -6883,6 +6893,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, address(0), tokenId, \"\") == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -7911,6 +7922,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, from, tokenId, data) == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -8015,6 +8027,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, address(0), tokenId, \"\") == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -8924,6 +8937,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, from, tokenId, data) == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -10757,6 +10771,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -10818,6 +10833,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -10897,6 +10913,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155Received(caller, from, id, value, data) == IERC1155Receiver.onERC1155Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -10934,6 +10951,7 @@
               {
                 "call": "to.code.length == 0 || IERC1155Receiver(to).onERC1155BatchReceived(caller, from, ids, values, data) == IERC1155Receiver.onERC1155BatchReceived.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
@@ -11326,6 +11344,7 @@
               {
                 "call": "to.code.length == 0 || IERC721Receiver(to).onERC721Received(caller, from, tokenId, data) == IERC721Receiver.onERC721Received.selector",
                 "name": "receiverAccepted",
+                "receiver": "to",
                 "source": "callback",
                 "type": "bool"
               }
