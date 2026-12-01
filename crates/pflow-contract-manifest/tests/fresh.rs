@@ -115,7 +115,7 @@ fn both_realization_manifests_name_one_suite_and_version() {
     // The label is read off the pinned conformance file, once, for both.
     assert_eq!(
         pflow_contract_manifest::suite(),
-        "pflow-cel/conformance.json@5"
+        "pflow-cel/conformance.json@6"
     );
     let all = pflow_contract_manifest::all();
     for (name, body) in &all {

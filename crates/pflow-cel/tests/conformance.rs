@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 /// The sha256 of `testdata/conformance.json`. go-pflow's
 /// `cel/conformance_test.go` pins the same value: change the file in one
 /// repo and both tests fail until the copies, and both pins, agree again.
-const CONFORMANCE_SHA256: &str = "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379";
+const CONFORMANCE_SHA256: &str = "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d";
 
 fn load() -> (Vec<u8>, Value) {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/conformance.json");
@@ -40,7 +40,7 @@ fn checksum_is_pinned() {
 #[test]
 fn erc_nets_are_the_shared_schemas() {
     let (_, doc) = load();
-    assert_eq!(doc["version"], 5);
+    assert_eq!(doc["version"], 6);
     for (origin, name, schema) in pflow_tokenmodel::erc::all() {
         let key = format!("{origin}/{name}");
         assert_eq!(

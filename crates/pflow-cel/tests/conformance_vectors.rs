@@ -127,3 +127,39 @@ fn firings() {
         failures.join("\n")
     );
 }
+
+/// Conformance v6, on CEL: every trace step, proposed to pflow-cel from the
+/// marking before it, comes to what the net says (the marking after it, or
+/// the same violation at the same place with the same custom error).
+#[test]
+fn traces() {
+    let (doc, whole) = load();
+    let traces = doc["traces"].as_array().expect("traces");
+    if whole {
+        assert!(traces.len() > 100, "too few traces: {}", traces.len());
+    }
+    for t in traces {
+        let name = t["name"].as_str().unwrap();
+        let n = net(&doc, t["net"].as_str().unwrap());
+        let mut m: Marking = object(&t["initial"]);
+        for (i, s) in t["steps"].as_array().unwrap().iter().enumerate() {
+            let at = format!("{name} step {i} {}", s["transition"]);
+            let b: Bindings = object(&s["bindings"]);
+            let got = pflow_cel::propose_firing(&n, &m, s["transition"].as_str().unwrap(), &b);
+            let e = &s["expect"];
+            match (got, e["valid"].as_bool().unwrap()) {
+                (Ok(out), true) => {
+                    let want: Marking = object(&s["marking"]);
+                    assert_eq!(out, pflow_cel::canonical(&n, &want), "{at}");
+                    m = out;
+                }
+                (Err(v), false) => {
+                    assert_eq!(v.kind.as_str(), e["violation"], "{at}: {v}");
+                    assert_eq!(v.at, e["at"].as_str().unwrap_or(""), "{at}");
+                    assert_eq!(v.error, e["error"].as_str().unwrap_or(""), "{at}");
+                }
+                (got, _) => panic!("{at}: want {e}, got {got:?}"),
+            }
+        }
+    }
+}

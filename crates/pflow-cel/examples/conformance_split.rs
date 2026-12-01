@@ -8,8 +8,9 @@
 //! ```
 //!
 //! A slice holds the file's `version`, that one net (under `nets`) and the
-//! guards, initial markings and firings whose `net` is that net, in file
-//! order. Nothing else (not `about`), so a slice changes only when its own
+//! guards, initial markings, firings, invariants and traces whose `net` is
+//! that net, in file order, and the trace bounds (the shared domains and
+//! that net's graphs). Nothing else (not `about`), so a slice changes only when its own
 //! net's vectors do, and Bazel re-runs only that net's targets. It is
 //! written as the whole file is, `serde_json` pretty with sorted keys.
 //!
@@ -20,7 +21,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Map, Value};
 
-const SECTIONS: [&str; 3] = ["guards", "initial_markings", "firings"];
+const SECTIONS: [&str; 5] = ["guards", "initial_markings", "firings", "invariants", "traces"];
 
 fn main() {
     if let Err(e) = run(std::env::args().skip(1).collect()) {
@@ -67,6 +68,26 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 .cloned()
                 .collect();
             slice.insert(section.into(), Value::Array(entries));
+        }
+        // The bounds of the trace exploration: the shared domains, and this
+        // net's graphs and refuted invariants (nothing global, so one net's
+        // edit moves one slice).
+        if let Some(tb) = doc.get("trace_bounds").filter(|v| v.is_object()) {
+            let of_net = |key: &str| -> Value {
+                Value::Array(
+                    tb[key]
+                        .as_array()
+                        .map(|a| a.iter().filter(|e| e["net"].as_str() == Some(net.as_str())).cloned().collect())
+                        .unwrap_or_default(),
+                )
+            };
+            slice.insert(
+                "trace_bounds".into(),
+                json!({
+                    "integer": tb["integer"], "tiers": tb["tiers"],
+                    "graphs": of_net("graphs"), "invariants_refuted": of_net("invariants_refuted"),
+                }),
+            );
         }
         let mut text =
             serde_json::to_string_pretty(&Value::Object(slice)).map_err(|e| e.to_string())?;

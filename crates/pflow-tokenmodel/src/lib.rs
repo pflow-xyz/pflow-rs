@@ -7,6 +7,7 @@ pub mod erc;
 pub mod error;
 pub mod firing;
 pub mod guard;
+pub mod invariants;
 pub mod runtime;
 pub mod schema;
 pub mod shape_a;

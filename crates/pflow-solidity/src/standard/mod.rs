@@ -40,6 +40,7 @@ pub mod expr;
 pub mod manifest;
 pub mod mutants;
 pub mod plan;
+pub mod traces;
 pub mod vectors;
 
 use std::collections::BTreeSet;

@@ -57,7 +57,7 @@ pub const SUITE_NAME: &str = "pflow-cel/conformance.json";
 
 /// The suite label every manifest gives a vector of [`CONFORMANCE_JSON`]:
 /// [`SUITE_NAME`] `@` the file's own top-level `version`
-/// (`pflow-cel/conformance.json@5`). Read off the pinned file, so it moves
+/// (`pflow-cel/conformance.json@6`). Read off the pinned file, so it moves
 /// with it; pflow-solidity's and pflow-cel's manifests both use it.
 pub fn suite() -> &'static str {
     static SUITE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
@@ -71,7 +71,7 @@ pub fn suite() -> &'static str {
 
 /// The sha256 conformance v5 pins.
 pub const CONFORMANCE_SHA256: &str =
-    "cc41a9b3041963527ee4cea6f77bf178ecd91ac5069608906b3ecd7db15ee379";
+    "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d";
 
 /// Vectors whose outcome differs on the contract, with the reason: a
 /// vector whose `view` binding is not what the contract computes from its
@@ -221,7 +221,7 @@ pub fn plan_all_in(contract: &Contract, doc: &Value) -> Vec<VectorPlan> {
         .collect()
 }
 
-fn plan_one(contract: &Contract, net: &Net, x: &Value) -> VectorPlan {
+pub(super) fn plan_one(contract: &Contract, net: &Net, x: &Value) -> VectorPlan {
     let s = &net.schema;
     let name = x["name"].as_str().unwrap().to_string();
     let t = x["transition"].as_str().unwrap().to_string();
@@ -518,7 +518,7 @@ fn flatten(v: &Value, depth: usize, keys: &mut Vec<String>, out: &mut Vec<(Vec<S
     }
 }
 
-fn slots(s: &pflow_tokenmodel::Schema, m: &Marking) -> BTreeMap<(String, Vec<String>), Value> {
+pub(super) fn slots(s: &pflow_tokenmodel::Schema, m: &Marking) -> BTreeMap<(String, Vec<String>), Value> {
     let mut out = BTreeMap::new();
     for st in &s.states {
         let t = state_type(st);
@@ -532,7 +532,7 @@ fn slots(s: &pflow_tokenmodel::Schema, m: &Marking) -> BTreeMap<(String, Vec<Str
     out
 }
 
-fn ident(s: &str) -> String {
+pub(super) fn ident(s: &str) -> String {
     s.chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
         .collect()
@@ -549,14 +549,14 @@ pub fn genesis(net: &Net) -> Marking {
     firing::canonical(&net.schema, &m)
 }
 
-struct Arr {
-    pre: String,
-    n: usize,
+pub(super) struct Arr {
+    pub(super) pre: String,
+    pub(super) n: usize,
 }
 
 impl Arr {
     /// A literal for `v` of type `ty`, declaring an array first if needed.
-    fn arg(
+    pub(super) fn arg(
         &mut self,
         v: &Value,
         ty: &str,
@@ -588,7 +588,7 @@ impl Arr {
 
 /// The revert a contract outcome expects, as the argument of
 /// `vm.expectRevert`: the exact revert data.
-fn expected_revert(
+pub(super) fn expected_revert(
     c: &Contract,
     p: &ActionPlan,
     v: &VectorPlan,
@@ -887,11 +887,12 @@ pub fn test_file_in(contract: &Contract, doc: &Value, source: &str) -> (String, 
         }
         f.push_str("    }\n");
     }
+    super::traces::emit(&mut f, contract, doc, &net);
     f.push_str("}\n");
     (f, plans)
 }
 
-fn key_lit(k: &str, ty: &str) -> String {
+pub(super) fn key_lit(k: &str, ty: &str) -> String {
     match ty {
         "address" => addr_lit(k),
         "bytes32" => bytes32_lit(k),
@@ -901,7 +902,7 @@ fn key_lit(k: &str, ty: &str) -> String {
 
 /// An event argument's value: the expression over the input marking and
 /// the bindings.
-fn eval_expr(node: &Node, s: &pflow_tokenmodel::Schema, m: &Marking, b: &Bindings) -> Value {
+pub(super) fn eval_expr(node: &Node, s: &pflow_tokenmodel::Schema, m: &Marking, b: &Bindings) -> Value {
     if let Node::Call { func, args } = node {
         if func == "address" && matches!(args.first(), Some(Node::Number(0))) {
             return Value::String(firing::value::ZERO_ADDRESS.into());
