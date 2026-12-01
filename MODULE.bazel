@@ -30,14 +30,28 @@ use_repo(rust, "rust_toolchains")
 register_toolchains("@rust_toolchains//:all")
 
 # Third-party crates straight from Cargo.lock: crate_universe splices the
-# whole workspace (every member must be listed) and `@crates//:<name>` /
-# all_crate_deps() resolve to exactly the versions and features cargo uses.
-# Repin (after a Cargo.lock change) with `CARGO_BAZEL_REPIN=1 bazel mod tidy`;
-# MODULE.bazel.lock records the result, so CI fails on drift.
+# whole workspace (every member must be listed) and
+# `@pflow_rs_crates//:<name>` / all_crate_deps() resolve to exactly the
+# versions and features cargo uses.
+#
+# cargo-bazel-lock.json is the rendered resolution. rules_rust 0.75 requires
+# one of a crate_universe in a non-root module, so with it a module that
+# bazel_deps pflow_rs (pflow-cosmwasm, pflow-solana) can build this repo's
+# Rust targets (//crates/pflow-cel:conformance_split, //backends/cel:split);
+# there it is taken as-is, never repinned. Here, as the root, a stale one (a
+# Cargo.lock or member Cargo.toml change) fails every build until repinned:
+#     CARGO_BAZEL_REPIN=1 bazel mod tidy
+# Commit cargo-bazel-lock.json (and MODULE.bazel.lock) with the change.
+#
+# The hub is `pflow_rs_crates`, not the usual `crates`: hub names are global
+# to the crate extension, and a consumer's own `crates` would collide with
+# ours ("two crate universes with the same name in different MODULE.bazel
+# files") unless it isolated its extension usage.
 crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
 crate.from_cargo(
-    name = "crates",
+    name = "pflow_rs_crates",
     cargo_lockfile = "//:Cargo.lock",
+    lockfile = "//:cargo-bazel-lock.json",
     manifests = [
         "//:Cargo.toml",
         "//crates/pflow-core:Cargo.toml",
@@ -71,10 +85,11 @@ crate.from_cargo(
         "//crates/pflow-contract-manifest:Cargo.toml",
     ],
 )
-use_repo(crate, "crates")
+use_repo(crate, "pflow_rs_crates")
 
 # ---- Solidity: solc and Foundry, sha256-pinned (//backends/solidity) ----
 http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 # solc 0.8.28, the version every generated foundry.toml pins. The linux sha256

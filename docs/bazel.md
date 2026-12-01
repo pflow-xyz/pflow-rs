@@ -16,10 +16,19 @@ only what depends on it and the rest comes from cache.
   pflow-solana's `rust-toolchain.toml`; the same line in every Rust repo of the
   graph, so actions share remote-cache keys), Bazel 7.6.1 (`.bazelversion`, as
   go-pflow). Third-party crates come from Cargo.lock through crate_universe
-  (`crate.from_cargo`, every workspace member listed, as it requires);
-  `MODULE.bazel.lock` records the resolution, and CI runs with
-  `--lockfile_mode=error`, so a Cargo.lock change without the lock refreshed
-  fails. Any local `bazel` run refreshes it; commit it.
+  (`crate.from_cargo`, every workspace member listed, as it requires) into
+  the hub `@pflow_rs_crates`. `cargo-bazel-lock.json` (its `lockfile`) is the
+  rendered resolution: rules_rust 0.75 requires one of a crate_universe in a
+  non-root module, so it is what lets a module that `bazel_dep`s pflow_rs
+  build this repo's Rust targets (below, "Downstream"). rules_rust's digest
+  does not cover Cargo.lock, so `make bazel-lock-check` (CI's first `bazel`
+  step) repins (`make bazel-repin`: `CARGO_BAZEL_REPIN=1 bazel mod tidy`,
+  deterministic and host-independent) and fails on any change; after a
+  Cargo.lock or member Cargo.toml change, run `make bazel-repin` and commit
+  `cargo-bazel-lock.json`. `MODULE.bazel.lock` records the other extensions
+  (with a lockfile, rules_rust reports the crate extension reproducible, so
+  it is not in it), and CI runs with `--lockfile_mode=error`. Any local
+  `bazel` run refreshes it; commit it.
 - `.bazelrc`: Bzlmod only, a per-repo disk cache, `--config=remote` for
   `bazel.stackdump.com` (read-only unless CI pushes), and `--config=gir`, the
   resource cap for a shared laptop (6 jobs, 40% of RAM, half the cores). A
@@ -130,6 +139,26 @@ with a note otherwise; `BAZEL=none` skips it). `make verify-bazel STD=ERC20`
 filters by tag, `BACKEND=solidity` by package (`//backends/solidity/...`);
 both together intersect. `make bazel-test` is CI's `bazel` job
 (`bazel test --lockfile_mode=error //...`).
+
+## Downstream
+
+A module that `bazel_dep`s pflow_rs (pflow-cosmwasm, pflow-solana) can build
+its Rust targets, `//crates/pflow-cel:conformance_split` and
+`//backends/cel:split` among them: in a non-root module rules_rust takes
+`cargo-bazel-lock.json` as it is, never repinning. Before it existed,
+loading any pflow-rs package that builds Rust failed ("Transitive
+crate_universe repositories must ship a `lockfile = ...`"), so pflow-cosmwasm
+kept a copy of the splitter (`bazel/tools/conformance_split.rs`) and isolated
+its crate extension (`use_extension(..., isolate = True)`,
+`--experimental_isolated_extension_usages`). Both can go: build
+`@pflow_rs//crates/pflow-cel:conformance_split` or use
+`@pflow_rs//backends/cel:split` directly. The hub is `pflow_rs_crates` so a
+consumer's own `crates` does not collide with it (crate_universe hub names
+are global to the extension: "two crate universes with the same name in
+different MODULE.bazel files"). Checked with a scratch module on
+`local_path_override`: its own non-isolated `crates` hub, an isolated one,
+and none all build both targets; pflow-rs at 35f827f (no lockfile, hub
+`crates`) fails with the error above.
 
 ## Not done here
 

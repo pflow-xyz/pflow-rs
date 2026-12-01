@@ -185,12 +185,25 @@ verify-bazel:
 		"$(BAZEL)" test $(BAZEL_TARGETS); \
 	fi
 
-# What CI's bazel job runs: every target, failing if MODULE.bazel.lock (which
-# records crate_universe's resolution of Cargo.lock) is stale. After a
-# Cargo.lock or MODULE.bazel change, any local bazel run rewrites it: commit it.
-bazel-test:
-	@if [ "$(BAZEL)" = none ]; then echo "bazel-test needs bazelisk or bazel on PATH" >&2; exit 1; fi
+# What CI's bazel job runs: the crate_universe lockfile check, then every
+# target, failing if MODULE.bazel.lock is stale. After a Cargo.lock or
+# MODULE.bazel change, any local bazel run rewrites MODULE.bazel.lock and
+# `make bazel-repin` rewrites cargo-bazel-lock.json: commit both.
+bazel-test: bazel-lock-check
 	"$(BAZEL)" test --lockfile_mode=error //...
+
+# cargo-bazel-lock.json is crate_universe's rendering of Cargo.lock (MODULE.bazel,
+# docs/bazel.md). rules_rust's own digest does not cover Cargo.lock, so a
+# dependency bump would leave Bazel on the old versions: repin and require no
+# change. Repinning is deterministic and host-independent.
+.PHONY: bazel-repin bazel-lock-check
+bazel-repin:
+	@if [ "$(BAZEL)" = none ]; then echo "bazel-repin needs bazelisk or bazel on PATH" >&2; exit 1; fi
+	CARGO_BAZEL_REPIN=1 "$(BAZEL)" mod tidy
+
+bazel-lock-check: bazel-repin
+	git diff --exit-code -- cargo-bazel-lock.json MODULE.bazel.lock || \
+		{ echo "cargo-bazel-lock.json or MODULE.bazel.lock is stale: commit what make bazel-repin wrote" >&2; exit 1; }
 
 verify-cel:
 	cargo run -q --release -p pflow-cel --example gen_conformance | cmp - $(CEL_VECTORS)

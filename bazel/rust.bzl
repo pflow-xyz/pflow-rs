@@ -1,6 +1,6 @@
 """Shared shapes for the workspace crates' BUILD files (docs/bazel.md)."""
 
-load("@crates//:defs.bzl", "aliases", "all_crate_deps")
+load("@pflow_rs_crates//:defs.bzl", "aliases", "all_crate_deps")
 load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
 
 # [workspace.package] version in Cargo.toml: rules_rust sets CARGO_PKG_VERSION
