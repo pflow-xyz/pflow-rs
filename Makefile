@@ -185,19 +185,30 @@ cel-vectors:
 # them all with solc and run the tests. Needs Foundry (forge) on PATH; forge
 # downloads the pinned solc (0.8.28, foundry.toml) on first use.
 # crates/pflow-solidity/README.md and docs/solidity.md.
+#
+# Then the canonical standards (pflow_solidity::standard): every one of
+# standards::all() compiled, one Foundry test per pflow/* conformance v2
+# vector, and the generated Ownable, AccessControl, AccessControlEnumerable
+# and ERC20 run side by side with OpenZeppelin 5.1.0 (vendored, MIT) over
+# seeded call sequences. docs/solidity.md, "The canonical standards".
 SOLIDITY_VERIFY := target/solidity-verify
+SOLIDITY_STANDARDS := target/solidity-standards
 verify-solidity:
 	rm -rf $(SOLIDITY_VERIFY)/src $(SOLIDITY_VERIFY)/test $(SOLIDITY_VERIFY)/production
 	cargo run -q --release -p pflow-solidity --example verify -- $(SOLIDITY_VERIFY)
 	forge build --root $(SOLIDITY_VERIFY) --contracts production
 	forge test --root $(SOLIDITY_VERIFY)
+	rm -rf $(SOLIDITY_STANDARDS)/src $(SOLIDITY_STANDARDS)/test $(SOLIDITY_STANDARDS)/lib
+	cargo run -q --release -p pflow-solidity --example verify_standards -- $(SOLIDITY_STANDARDS)
+	forge test --root $(SOLIDITY_STANDARDS)
 
 # ---- Contract manifests (crates/pflow-contract-manifest) ----
 # The contract set as data for the pflow ontology's contract graph
 # (ontology-pflow-xyz docs/contract-manifest.md): the standards as nets, and
-# what pflow-solidity and pflow-cel emit for each net element. The crate's
-# tests fail when the committed files differ from what it generates; this
-# rewrites them. Review the diff.
+# what pflow-solidity and pflow-cel emit for each net element, and the
+# backend parity table in README.md, docs/solidity.md and
+# crates/pflow-solidity/README.md. The crate's tests fail when the committed
+# files differ from what it generates; this rewrites them. Review the diff.
 .PHONY: contract-manifests
 contract-manifests:
 	cargo run -q -p pflow-contract-manifest --example dump

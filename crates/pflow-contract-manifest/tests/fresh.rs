@@ -71,3 +71,41 @@ fn every_reference_names_an_element_of_the_dump() {
         }
     }
 }
+
+#[test]
+fn parity_tables_are_fresh() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let table = pflow_contract_manifest::current_parity_table();
+    for (doc, prefix) in pflow_contract_manifest::PARITY_DOCS {
+        let text = std::fs::read_to_string(root.join(doc)).unwrap();
+        let want = pflow_contract_manifest::with_parity_table(&text, &table, prefix)
+            .unwrap_or_else(|| panic!("{doc}: no parity table markers"));
+        assert_eq!(
+            text, want,
+            "{doc}: stale parity table (run make contract-manifests)"
+        );
+    }
+}
+
+#[test]
+fn every_standard_element_is_in_the_dump() {
+    let std: serde_json::Value =
+        serde_json::from_str(&pflow_contract_manifest::all()[0].1).unwrap();
+    for (st, s) in pflow_tokenmodel::standards::all()
+        .iter()
+        .zip(std["standards"].as_array().unwrap())
+    {
+        let dump: std::collections::BTreeSet<String> = s["elements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["id"].as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(
+            dump,
+            pflow_tokenmodel::standards::element_ids(&st.id, &st.schema),
+            "{}",
+            st.id
+        );
+    }
+}

@@ -80,8 +80,12 @@ jobs:
 
   # pflow-solidity: every ERC example contract compiled with solc (pinned
   # 0.8.28 in the generated foundry.toml) and the Foundry tests the harness
-  # derives from each net, through `make verify`; then the crate's own tests
-  # with forge required, so the forge test cannot silently skip.
+  # derives from each net; then every canonical standard (standards::all())
+  # compiled, one Foundry test per conformance v2 vector, and the
+  # OpenZeppelin 5.1.0 differential for Ownable, AccessControl,
+  # AccessControlEnumerable and ERC20, all through `make verify-solidity`;
+  # then the crate's own tests with forge required, so the forge tests cannot
+  # silently skip.
   solidity:
     runs-on: ubuntu-latest
     steps:

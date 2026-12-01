@@ -1,5 +1,6 @@
 //! Writes the contract manifests into a directory (default: this crate's
-//! `manifests/`): `cargo run -p pflow-contract-manifest --example dump -- <dir>`.
+//! `manifests/`), and the parity table into the docs that carry it:
+//! `cargo run -p pflow-contract-manifest --example dump -- <dir>`.
 fn main() -> std::io::Result<()> {
     let dir = std::env::args()
         .nth(1)
@@ -8,6 +9,19 @@ fn main() -> std::io::Result<()> {
     for (name, body) in pflow_contract_manifest::all() {
         std::fs::write(std::path::Path::new(&dir).join(name), body)?;
         println!("{dir}/{name}");
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let table = pflow_contract_manifest::current_parity_table();
+    for (doc, prefix) in pflow_contract_manifest::PARITY_DOCS {
+        let path = root.join(doc);
+        let text = std::fs::read_to_string(&path)?;
+        match pflow_contract_manifest::with_parity_table(&text, &table, prefix) {
+            Some(new) => {
+                std::fs::write(&path, new)?;
+                println!("{doc}: parity table");
+            }
+            None => eprintln!("{doc}: no parity table markers"),
+        }
     }
     Ok(())
 }

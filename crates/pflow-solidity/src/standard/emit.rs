@@ -1,0 +1,1530 @@
+//! The contract source for one canonical net.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+
+use pflow_tokenmodel::acl::Access;
+use pflow_tokenmodel::firing::value::{class_of, state_type, LeafClass, ValueType};
+use pflow_tokenmodel::guard::{self, Node};
+use pflow_tokenmodel::Schema;
+use serde_json::Value;
+
+use super::expr::{idents, Names, Printer};
+use super::plan::{
+    self, keys_and_leaf, needs_location, prefixed, sol_place_type, ActionPlan, Ctx, Derivation, Var,
+};
+use super::{Contract, EmitError, Realization};
+
+/// `0x..` (an address) as a Solidity expression that needs no checksum.
+pub fn addr_lit(hex: &str) -> String {
+    let h = hex.trim_start_matches("0x").to_ascii_lowercase();
+    if h.chars().all(|c| c == '0') {
+        return "address(0)".into();
+    }
+    format!("address(uint160(uint256(0x{:0>64})))", h)
+}
+
+/// `0x..` (32 bytes) as a bytes32 literal.
+pub fn bytes32_lit(hex: &str) -> String {
+    let h = hex.trim_start_matches("0x").to_ascii_lowercase();
+    format!("bytes32(0x{:0>64})", h)
+}
+
+pub(crate) struct Gen<'a> {
+    pub net: &'a str,
+    pub schema: &'a Schema,
+    pub name: String,
+    pub members: BTreeSet<String>,
+    pub plans: Vec<ActionPlan>,
+    /// Places the contract keeps an inverse index for.
+    pub inverse: BTreeSet<String>,
+    pub rs: Vec<Realization>,
+}
+
+fn el(net: &str, kind: &str, local: &str) -> String {
+    format!("{net}#{kind}:{local}")
+}
+
+impl<'a> Gen<'a> {
+    pub fn new(net: &'a str, schema: &'a Schema, name: &str) -> Result<Self, EmitError> {
+        let mut members: BTreeSet<String> = BTreeSet::new();
+        for s in &schema.states {
+            members.insert(s.id.clone());
+        }
+        for a in &schema.actions {
+            members.insert(a.id.clone());
+        }
+        for r in &schema.roles {
+            members.insert(r.name.clone());
+        }
+        for m in [
+            "maxWithdraw",
+            "maxRedeem",
+            "vestedPayout",
+            "balanceOf",
+            "allowance",
+            "ownerOf",
+            "getApproved",
+            "isApprovedForAll",
+            "hasRole",
+            "getRoleAdmin",
+            "getRoleMember",
+            "getRoleMemberCount",
+            "getRoleMembers",
+            "userOf",
+            "DOMAIN_SEPARATOR",
+            "pflowVerifier",
+            "totalSupply",
+        ] {
+            members.insert(m.into());
+        }
+        let ctx = Ctx {
+            schema,
+            members: &members,
+        };
+        let plans = schema
+            .actions
+            .iter()
+            .map(|a| plan::plan(&ctx, a))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut inverse = BTreeSet::new();
+        for p in &plans {
+            for (_, d) in &p.derived {
+                if let Derivation::Inverse { place, .. } = d {
+                    inverse.insert(place.clone());
+                }
+            }
+        }
+        Ok(Gen {
+            net,
+            schema,
+            name: name.to_string(),
+            members,
+            plans,
+            inverse,
+            rs: Vec::new(),
+        })
+    }
+
+    fn ctx(&self) -> Ctx<'_> {
+        Ctx {
+            schema: self.schema,
+            members: &self.members,
+        }
+    }
+
+    fn real(&mut self, element: String, kind: &str, symbol: String, text: Option<String>) {
+        self.rs.push(Realization {
+            element,
+            artifact_kind: kind.into(),
+            symbol,
+            text,
+        });
+    }
+
+    /// Names in a plan's context: inside the firing (`caller`) or in the
+    /// external function (`msg.sender`).
+    fn namer(&self, p: &ActionPlan, wrapper: bool) -> NameMap {
+        let mut vars = BTreeMap::new();
+        for v in p
+            .abi
+            .iter()
+            .chain(p.derived.iter().map(|(v, _)| v))
+            .chain(p.clock.iter())
+            .chain(p.views.iter().map(|v| &v.var))
+            .chain(p.callbacks.iter().map(|c| &c.var))
+            .chain(p.signature.iter())
+            .chain(p.verifier.iter())
+        {
+            vars.entry(v.net.clone()).or_insert_with(|| v.sol.clone());
+        }
+        let mut fixed: BTreeSet<String> = self.schema.states.iter().map(|s| s.id.clone()).collect();
+        fixed.extend(self.schema.roles.iter().map(|r| r.name.clone()));
+        NameMap {
+            caller: if wrapper {
+                "msg.sender".into()
+            } else {
+                "caller".into()
+            },
+            fixed,
+            vars,
+            members: self.members.clone(),
+        }
+    }
+
+    pub fn generate(mut self, title: &str) -> Result<Contract, EmitError> {
+        let s = self.schema;
+        let mut b = String::new();
+        let _ = writeln!(b, "// SPDX-License-Identifier: MIT");
+        let _ = writeln!(
+            b,
+            "// Generated by pflow-solidity from the canonical net {} (pflow_tokenmodel::standards::all()).",
+            self.net
+        );
+        let _ = writeln!(
+            b,
+            "// Do not edit: regenerate. docs/solidity.md describes the mapping."
+        );
+        let _ = writeln!(b, "pragma solidity ^0.8.20;\n");
+        b.push_str(&self.interfaces());
+        let _ = writeln!(b, "/// @title {}", self.name);
+        let _ = writeln!(b, "/// @notice {title}");
+        let _ = writeln!(
+            b,
+            "/// @dev The net {} (schema {} {}): every transition is an external function that fires it.",
+            self.net,
+            s.name,
+            s.version
+        );
+        let _ = writeln!(b, "contract {} {{", self.name);
+        b.push_str(&self.errors());
+        b.push_str(&self.events());
+        b.push_str(&self.structs());
+        b.push_str(&self.roles());
+        b.push_str(&self.places());
+        b.push_str(&self.constructor()?);
+        for i in 0..self.plans.len() {
+            let p = self.plans[i].clone();
+            let w = self.wrapper(&p)?;
+            b.push_str(&w);
+            let f = self.firing(&p)?;
+            b.push_str(&f);
+        }
+        b.push_str(&self.views());
+        b.push_str(&self.inverse_setters());
+        b.push_str(HELPERS);
+        b.push_str("}\n");
+        let harness = self.harness()?;
+        let constructor = self.constructor_params();
+        Ok(Contract {
+            net: self.net.to_string(),
+            name: self.name.clone(),
+            source: b,
+            harness,
+            plans: self.plans,
+            inverse: self.inverse,
+            realizations: self.rs,
+            constructor,
+        })
+    }
+
+    fn interfaces(&self) -> String {
+        let used: BTreeSet<&str> = self
+            .plans
+            .iter()
+            .flat_map(|p| p.callbacks.iter().map(|c| c.iface.as_str()))
+            .collect();
+        let mut b = String::new();
+        if used.contains("IERC721Receiver") {
+            b.push_str("interface IERC721Receiver {\n    function onERC721Received(address operator, address from, uint256 tokenId, bytes calldata data) external returns (bytes4);\n}\n\n");
+        }
+        if used.contains("IERC1155Receiver") {
+            b.push_str("interface IERC1155Receiver {\n    function onERC1155Received(address operator, address from, uint256 id, uint256 value, bytes calldata data) external returns (bytes4);\n    function onERC1155BatchReceived(address operator, address from, uint256[] calldata ids, uint256[] calldata values, bytes calldata data) external returns (bytes4);\n}\n\n");
+        }
+        if used.contains("IERC1363Receiver") {
+            b.push_str("interface IERC1363Receiver {\n    function onTransferReceived(address operator, address from, uint256 value, bytes calldata data) external returns (bytes4);\n}\n\n");
+        }
+        if used.contains("IERC1363Spender") {
+            b.push_str("interface IERC1363Spender {\n    function onApprovalReceived(address owner, uint256 value, bytes calldata data) external returns (bytes4);\n}\n\n");
+        }
+        if self.plans.iter().any(|p| p.verifier.is_some()) {
+            b.push_str("/// The proof verifier a `verifier` binding calls. pflow-solidity does not\n/// generate circuits: deploy a Groth16 verifier behind this interface.\ninterface IPflowVerifier {\n    function verifyProof(bytes calldata proof, uint256[] calldata publicInputs) external view returns (bool);\n}\n\n");
+        }
+        b
+    }
+
+    fn errors(&mut self) -> String {
+        let mut b = String::from("    // ============ Errors ============\n\n");
+        for e in &self.schema.errors {
+            let ps: Vec<String> = e
+                .parameters
+                .iter()
+                .map(|p| format!("{} {}", p.typ, p.name))
+                .collect();
+            let _ = writeln!(b, "    error {}({});", e.id, ps.join(", "));
+        }
+        b.push_str(concat!(
+            "    /// A guard clause (1-based, as written) is false.\n",
+            "    error PflowGuardFalse(uint256 clause);\n",
+            "    /// Guard arithmetic left int64, divided by zero or went negative where a uint256 is wanted.\n",
+            "    error PflowGuardError();\n",
+            "    /// An unsigned place would go below zero.\n",
+            "    error PflowUnderflow();\n",
+            "    /// A place would hold more than int64 allows.\n",
+            "    error PflowOverflow();\n",
+            "    /// A token place lacks the tokens an input arc takes.\n",
+            "    error PflowInsufficientTokens();\n",
+            "    /// An inhibitor arc's place holds its weight.\n",
+            "    error PflowInhibited();\n",
+            "    /// A token place would exceed its capacity.\n",
+            "    error PflowCapacityExceeded();\n\n",
+        ));
+        b
+    }
+
+    fn events(&mut self) -> String {
+        let mut b = String::from("    // ============ Events ============\n\n");
+        let name = self.name.clone();
+        for e in &self.schema.events.clone() {
+            let ps: Vec<String> = e
+                .parameters
+                .iter()
+                .map(|p| {
+                    format!(
+                        "{}{} {}",
+                        p.typ,
+                        if p.indexed { " indexed" } else { "" },
+                        p.name
+                    )
+                })
+                .collect();
+            let line = format!("event {}({});", e.id, ps.join(", "));
+            let _ = writeln!(b, "    {line}");
+            self.real(
+                el(self.net, "event", &e.id),
+                "solidity.event",
+                format!("{name}.{}", e.id),
+                Some(line),
+            );
+        }
+        b.push('\n');
+        b
+    }
+
+    fn structs(&self) -> String {
+        let mut b = String::new();
+        for t in &self.schema.types {
+            let _ = writeln!(b, "    struct {} {{", t.name);
+            for f in &t.fields {
+                let _ = writeln!(b, "        {} {};", plan::sol_scalar(&f.typ), f.name);
+            }
+            b.push_str("    }\n\n");
+        }
+        b
+    }
+
+    fn roles(&mut self) -> String {
+        if self.schema.roles.is_empty() {
+            return String::new();
+        }
+        let mut b = String::from(
+            "    // ============ Roles: keccak256(name), DEFAULT_ADMIN_ROLE zero ============\n\n",
+        );
+        let name = self.name.clone();
+        for r in &self.schema.roles.clone() {
+            let line = format!(
+                "bytes32 public constant {} = 0x{};",
+                r.name,
+                r.id.trim_start_matches("0x")
+            );
+            let _ = writeln!(b, "    {line}");
+            self.real(
+                el(self.net, "role", &r.name),
+                "solidity.constant",
+                format!("{name}.{}", r.name),
+                Some(line),
+            );
+        }
+        b.push('\n');
+        b
+    }
+
+    fn places(&mut self) -> String {
+        let mut b = String::from("    // ============ Places ============\n\n");
+        let name = self.name.clone();
+        for st in &self.schema.states.clone() {
+            let t = state_type(st);
+            let line = format!("{} public {};", sol_place_type(&t), st.id);
+            let _ = writeln!(b, "    {line}");
+            let kind = if t.is_map() {
+                "solidity.mapping"
+            } else {
+                "solidity.state_var"
+            };
+            self.real(
+                el(self.net, "place", &st.id),
+                kind,
+                format!("{name}.{}", st.id),
+                Some(line),
+            );
+        }
+        for m in &self.inverse {
+            let st = self.schema.state_by_id(m).unwrap();
+            let (keys, _) = keys_and_leaf(&state_type(st));
+            let mut t = String::from("uint256");
+            t = format!("mapping(address => {t})");
+            for k in keys[..keys.len() - 1].iter().rev() {
+                t = format!("mapping({k} => {t})");
+            }
+            let _ = writeln!(
+                b,
+                "    /// Where each address sits in `{m}` (0: absent), kept with it."
+            );
+            let _ = writeln!(b, "    {t} internal _pflowPos_{m};");
+        }
+        if self.plans.iter().any(|p| p.verifier.is_some()) {
+            b.push_str("    IPflowVerifier public immutable pflowVerifier;\n");
+        }
+        if self.plans.iter().any(|p| p.signature.is_some()) {
+            b.push_str("    bytes32 private constant PFLOW_PERMIT_TYPEHASH = keccak256(\"Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)\");\n");
+        }
+        b.push('\n');
+        b
+    }
+
+    pub fn constructor_params(&self) -> Vec<(String, String)> {
+        let mut v: Vec<(String, String)> = self
+            .schema
+            .genesis
+            .iter()
+            .map(|p| (p.name.clone(), plan::sol_scalar(&p.typ)))
+            .collect();
+        if self.plans.iter().any(|p| p.verifier.is_some()) {
+            v.push(("verifier".into(), "address".into()));
+        }
+        v
+    }
+
+    fn init_lit(&self, v: &Value, ty: &str) -> String {
+        match v {
+            Value::String(s) if s.starts_with('$') => self.ctx().sol_name(&s[1..]),
+            Value::String(s) if ty == "address" => addr_lit(s),
+            Value::String(s) if ty == "bytes32" => self.role_or_bytes32(s),
+            Value::String(s) => format!("{s:?}"),
+            Value::Bool(b) => b.to_string(),
+            Value::Number(n) => n.to_string(),
+            _ => "0".into(),
+        }
+    }
+
+    fn role_or_bytes32(&self, s: &str) -> String {
+        match self
+            .schema
+            .roles
+            .iter()
+            .find(|r| r.id.eq_ignore_ascii_case(s))
+        {
+            Some(r) => r.name.clone(),
+            None => bytes32_lit(s),
+        }
+    }
+
+    fn key_lit(&self, k: &str, ty: &str) -> String {
+        if let Some(p) = k.strip_prefix('$') {
+            return self.ctx().sol_name(p);
+        }
+        match ty {
+            "address" => addr_lit(k),
+            "bytes32" => self.role_or_bytes32(k),
+            _ => k.to_string(),
+        }
+    }
+
+    fn init_assign(
+        &self,
+        place: &str,
+        t: &ValueType,
+        keys: &mut Vec<String>,
+        v: &Value,
+        out: &mut String,
+    ) {
+        match (t, v) {
+            (ValueType::Map { key, elem }, Value::Object(m)) => {
+                for (k, e) in m {
+                    keys.push(self.key_lit(k, &plan::sol_scalar(key)));
+                    self.init_assign(place, elem, keys, e, out);
+                    keys.pop();
+                }
+            }
+            (ValueType::Scalar(s), v) => {
+                let lit = self.init_lit(v, &plan::sol_scalar(s));
+                if self.inverse.contains(place) {
+                    let _ = writeln!(
+                        out,
+                        "        _pflowSet_{place}({}, {lit});",
+                        keys.join(", ")
+                    );
+                } else {
+                    let acc: String = keys.iter().map(|k| format!("[{k}]")).collect();
+                    let _ = writeln!(out, "        {place}{acc} = {lit};");
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn constructor(&mut self) -> Result<String, EmitError> {
+        let s = self.schema;
+        let params: Vec<String> = self
+            .constructor_params()
+            .iter()
+            .map(|(n, t)| {
+                format!(
+                    "{t} {}",
+                    if n == "verifier" {
+                        "verifier".to_string()
+                    } else {
+                        self.ctx().sol_name(n)
+                    }
+                )
+            })
+            .collect();
+        let mut b = String::from("    // ============ Genesis ============\n\n");
+        let _ = writeln!(
+            b,
+            "    /// @notice The net's initial marking; the genesis parameters are the arguments."
+        );
+        let _ = writeln!(b, "    constructor({}) {{", params.join(", "));
+        let has_err = |n: &str| s.errors.iter().any(|e| e.id == n);
+        if let Some(st) = s.state_by_id("owner") {
+            if let Some(Value::String(p)) = &st.initial {
+                if let Some(p) = p.strip_prefix('$') {
+                    if has_err("OwnableInvalidOwner") {
+                        let _ = writeln!(
+                            b,
+                            "        if ({} == address(0)) revert OwnableInvalidOwner(address(0));",
+                            self.ctx().sol_name(p)
+                        );
+                    }
+                }
+            }
+        }
+        if self.plans.iter().any(|p| p.verifier.is_some()) {
+            b.push_str("        pflowVerifier = IPflowVerifier(verifier);\n");
+        }
+        for st in &s.states {
+            if let Some(v) = &st.initial {
+                let t = state_type(st);
+                let mut keys = Vec::new();
+                self.init_assign(&st.id, &t, &mut keys, v, &mut b);
+            }
+        }
+        if let (Some(st), Some(_)) = (
+            s.state_by_id("owner"),
+            s.event_by_id("OwnershipTransferred"),
+        ) {
+            if let Some(Value::String(p)) = &st.initial {
+                let _ = writeln!(
+                    b,
+                    "        emit OwnershipTransferred(address(0), {});",
+                    self.init_lit(&Value::String(p.clone()), "address")
+                );
+            }
+        }
+        if let (Some(st), Some(_)) = (s.state_by_id("roles"), s.event_by_id("RoleGranted")) {
+            if let Some(Value::Object(m)) = &st.initial {
+                for (r, accts) in m {
+                    if let Value::Object(a) = accts {
+                        for (acct, v) in a {
+                            if v == &Value::Bool(true) {
+                                let _ = writeln!(
+                                    b,
+                                    "        emit RoleGranted({}, {}, msg.sender);",
+                                    self.key_lit(r, "bytes32"),
+                                    self.key_lit(acct, "address")
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        b.push_str("    }\n\n");
+        Ok(b)
+    }
+
+    // ---------------------------------------------------------------- wrapper
+
+    fn wrapper(&mut self, p: &ActionPlan) -> Result<String, EmitError> {
+        let names = self.namer(p, true);
+        let pr = Printer { names: &names };
+        let mut b = String::new();
+        let _ = writeln!(b, "    // ============ {} ============\n", p.action);
+        let params: Vec<String> = p.abi.iter().map(Var::decl).collect();
+        let ret = match &p.returns {
+            Some((t, _)) => format!(" returns ({t})"),
+            None => String::new(),
+        };
+        let sig_line = format!("function {}({}) public{ret}", p.action, params.join(", "));
+        let _ = writeln!(b, "    {sig_line} {{");
+        // Computed bindings the derivations read.
+        let needed: BTreeSet<String> = p
+            .derived
+            .iter()
+            .flat_map(|(_, d)| derivation_idents(d))
+            .collect();
+        if let Some(c) = &p.clock {
+            if needed.contains(&c.net) {
+                let _ = writeln!(b, "        uint256 {} = block.timestamp;", c.sol);
+            }
+        }
+        for v in &p.views {
+            if needed.contains(&v.var.net) {
+                let args: Vec<String> = v.args.iter().map(|a| names.name(a)).collect();
+                let _ = writeln!(
+                    b,
+                    "        {} = {}({});",
+                    v.var.decl(),
+                    v.func,
+                    args.join(", ")
+                );
+            }
+        }
+        for (v, d) in &p.derived {
+            let _ = writeln!(b, "        {} = {};", v.decl(), self.derivation(&pr, v, d)?);
+        }
+        if let Some(sv) = &p.signature {
+            let n = |x: &str| names.name(x);
+            let _ = writeln!(b, "        bool {};", sv.sol);
+            b.push_str("        {\n");
+            let _ = writeln!(
+                b,
+                "            bytes32 structHash = keccak256(abi.encode(PFLOW_PERMIT_TYPEHASH, {}, {}, {}, nonces[{}], {}));",
+                n("owner"), n("spender"), n("value"), n("owner"), n("deadline")
+            );
+            b.push_str("            bytes32 digest = keccak256(abi.encodePacked(hex\"1901\", DOMAIN_SEPARATOR(), structHash));\n");
+            let _ = writeln!(
+                b,
+                "            address signer = ecrecover(digest, {}, {}, {});",
+                n("v"),
+                n("r"),
+                n("s")
+            );
+            // OZ's ECDSA.recover also refuses an s in the upper half (a
+            // malleable signature).
+            let _ = writeln!(
+                b,
+                "            {} = uint256({}) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0 && signer != address(0) && signer == {};",
+                sv.sol,
+                n("s"),
+                n("owner")
+            );
+            b.push_str("        }\n");
+        }
+        if let Some(vv) = &p.verifier {
+            let inputs: Vec<&Var> = p
+                .abi
+                .iter()
+                .filter(|v| !p.extras.contains(&v.net) && v.ty == "uint256")
+                .collect();
+            let _ = writeln!(
+                b,
+                "        uint256[] memory pflowInputs = new uint256[]({});",
+                inputs.len()
+            );
+            for (i, v) in inputs.iter().enumerate() {
+                let _ = writeln!(b, "        pflowInputs[{i}] = {};", v.sol);
+            }
+            let _ = writeln!(
+                b,
+                "        bool {} = pflowVerifier.verifyProof({}, pflowInputs);",
+                vv.sol,
+                names.name("proof")
+            );
+        }
+        let args: Vec<String> = std::iter::once("msg.sender".to_string())
+            .chain(p.net_params.iter().map(|v| v.sol.clone()))
+            .collect();
+        let _ = writeln!(b, "        _pflow_{}({});", p.action, args.join(", "));
+        if !p.callbacks.is_empty() {
+            for c in &p.callbacks {
+                b.push_str(&self.callback(p, c, &names)?);
+            }
+            let cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
+            let _ = writeln!(b, "        _pflow_{}_after({});", p.action, cbs.join(", "));
+        }
+        if let Some((_, v)) = &p.returns {
+            let _ = writeln!(
+                b,
+                "        return {};",
+                if v == "true" {
+                    v.clone()
+                } else {
+                    names.name(v)
+                }
+            );
+        }
+        b.push_str("    }\n\n");
+        if p.extras.contains("data") {
+            // The overload without data, as OZ and the EIPs have it.
+            let short: Vec<&Var> = p.abi.iter().filter(|v| v.net != "data").collect();
+            let ps: Vec<String> = short.iter().map(|v| v.decl()).collect();
+            let args: Vec<String> = p
+                .abi
+                .iter()
+                .map(|v| {
+                    if v.net == "data" {
+                        "\"\"".to_string()
+                    } else {
+                        v.sol.clone()
+                    }
+                })
+                .collect();
+            let _ = writeln!(
+                b,
+                "    function {}({}) public{ret} {{",
+                p.action,
+                ps.join(", ")
+            );
+            let _ = writeln!(
+                b,
+                "        {}{}({});",
+                if p.returns.is_some() { "return " } else { "" },
+                p.action,
+                args.join(", ")
+            );
+            b.push_str("    }\n\n");
+        }
+        let name = self.name.clone();
+        self.real(
+            el(self.net, "transition", &p.action),
+            "solidity.function",
+            format!("{name}.{}", p.action),
+            Some(sig_line),
+        );
+        Ok(b)
+    }
+
+    fn derivation(&self, pr: &Printer, v: &Var, d: &Derivation) -> Result<String, EmitError> {
+        let val = |n: &Node| -> Result<String, EmitError> {
+            if super::expr::is_arith(n) {
+                Ok(format!("_pflowU({})", pr.int(n)?))
+            } else {
+                pr.raw(n)
+            }
+        };
+        Ok(match d {
+            Derivation::Expr(e) => val(e)?,
+            Derivation::Struct(s, fields) => {
+                let fs: Vec<String> = fields
+                    .iter()
+                    .map(|(f, e)| Ok(format!("{f}: {}", val(e)?)))
+                    .collect::<Result<_, EmitError>>()?;
+                format!("{s}({{{}}})", fs.join(", "))
+            }
+            Derivation::Choice(cases) => {
+                let mut out = String::new();
+                let n = cases.len();
+                for (i, (conds, value)) in cases.iter().enumerate() {
+                    if i + 1 == n {
+                        out.push_str(&val(value)?);
+                    } else {
+                        let c: Vec<String> =
+                            conds.iter().map(|c| pr.cond(c)).collect::<Result<_, _>>()?;
+                        let c = if c.is_empty() {
+                            "true".to_string()
+                        } else {
+                            c.join(" && ")
+                        };
+                        let _ = write!(out, "{c} ? {} : ", val(value)?);
+                    }
+                }
+                let _ = v;
+                out
+            }
+            Derivation::Inverse { place, keys, value } => {
+                let mut s = format!("_pflowPos_{place}");
+                for k in keys {
+                    let _ = write!(s, "[{}]", pr.raw(k)?);
+                }
+                let _ = write!(s, "[{}]", pr.raw(value)?);
+                s
+            }
+        })
+    }
+
+    fn callback(
+        &self,
+        p: &ActionPlan,
+        c: &plan::Callback,
+        names: &NameMap,
+    ) -> Result<String, EmitError> {
+        let action = self.schema.action_by_id(&p.action).unwrap();
+        let arg = |a: &str| -> Result<String, EmitError> {
+            if a == "\"\"" || a == "''" {
+                return Ok("\"\"".into());
+            }
+            if a == "data" {
+                return Ok(names.name("data"));
+            }
+            let n = guard::parse(a).map_err(|e| EmitError::Action {
+                action: p.action.clone(),
+                message: format!("callback argument {a}: {}", e.message),
+            })?;
+            // A name the transition does not have (ERC-1155 mint's `from`)
+            // is what its event says it is.
+            let known = |i: &str| {
+                i == "caller"
+                    || self.schema.state_by_id(i).is_some()
+                    || p.abi
+                        .iter()
+                        .chain(p.derived.iter().map(|(v, _)| v))
+                        .any(|v| v.net == i)
+            };
+            let n = match &n {
+                Node::Identifier(i) if !known(i) => {
+                    let eb = action
+                        .event_bindings
+                        .as_ref()
+                        .and_then(|m| m.get(i))
+                        .ok_or_else(|| EmitError::Action {
+                            action: p.action.clone(),
+                            message: format!(
+                                "callback argument {i} is not a name of the transition"
+                            ),
+                        })?;
+                    guard::parse(eb).map_err(|e| EmitError::Unsupported(e.message))?
+                }
+                _ => n,
+            };
+            Printer { names }.raw(&n)
+        };
+        let args: Vec<String> = c.args.iter().map(|a| arg(a)).collect::<Result<_, _>>()?;
+        let recv = names.name(&c.recv);
+        let mut b = String::new();
+        let _ = writeln!(b, "        bool {};", c.var.sol);
+        let _ = writeln!(b, "        if ({recv}.code.length == 0) {{");
+        let _ = writeln!(b, "            {} = {};", c.var.sol, c.eoa_accepts);
+        b.push_str("        } else {\n");
+        let _ = writeln!(
+            b,
+            "            try {}({recv}).{}({}) returns (bytes4 answer) {{",
+            c.iface,
+            c.method,
+            args.join(", ")
+        );
+        let _ = writeln!(
+            b,
+            "                {} = answer == {}.{}.selector;",
+            c.var.sol, c.iface, c.method
+        );
+        b.push_str("            } catch {\n");
+        let _ = writeln!(b, "                {} = false;", c.var.sol);
+        b.push_str("            }\n        }\n");
+        Ok(b)
+    }
+
+    // ----------------------------------------------------------------- firing
+
+    fn firing(&mut self, p: &ActionPlan) -> Result<String, EmitError> {
+        let s = self.schema;
+        let action = s.action_by_id(&p.action).unwrap();
+        let name = self.name.clone();
+        let names = self.namer(p, false);
+        let pr = Printer { names: &names };
+        let mut b = String::new();
+        let mut rs: Vec<Realization> = Vec::new();
+        let mut params = vec!["address caller".to_string()];
+        params.extend(p.net_params.iter().map(Var::decl));
+        let _ = writeln!(
+            b,
+            "    /// @dev Fires {}: enablement, access, guard, effect, event.",
+            p.action
+        );
+        let _ = writeln!(
+            b,
+            "    function _pflow_{}({}) internal {{",
+            p.action,
+            params.join(", ")
+        );
+        let sym = format!("{name}._pflow_{}", p.action);
+
+        // (a) Token places.
+        let mut delta: BTreeMap<String, i64> = BTreeMap::new();
+        for arc in &s.arcs {
+            if arc.target == p.action {
+                if let Some(st) = s.state_by_id(&arc.source).filter(|st| st.is_token()) {
+                    let w = arc.effective_weight();
+                    let line = if arc.is_inhibitor() {
+                        format!("if ({} >= {w}) revert PflowInhibited();", st.id)
+                    } else {
+                        format!("if ({} < {w}) revert PflowInsufficientTokens();", st.id)
+                    };
+                    let _ = writeln!(b, "        {line}");
+                    if !arc.is_read_only() {
+                        *delta.entry(st.id.clone()).or_default() -= w;
+                    }
+                }
+            }
+            if arc.source == p.action {
+                if let Some(st) = s.state_by_id(&arc.target).filter(|st| st.is_token()) {
+                    *delta.entry(st.id.clone()).or_default() += arc.effective_weight();
+                }
+            }
+        }
+        for st in s
+            .states
+            .iter()
+            .filter(|st| st.is_token() && st.capacity > 0)
+        {
+            if let Some(d) = delta.get(&st.id).filter(|d| **d > 0) {
+                let _ = writeln!(
+                    b,
+                    "        if ({} + {d} > {}) revert PflowCapacityExceeded();",
+                    st.id, st.capacity
+                );
+            }
+        }
+
+        // Access.
+        match &p.access {
+            Access::Anyone => {}
+            Access::OnlyOwner => {
+                let line =
+                    "if (caller != owner) revert OwnableUnauthorizedAccount(caller);".to_string();
+                let _ = writeln!(b, "        {line}");
+                rs_push(
+                    &mut rs,
+                    el(self.net, "acl", &format!("{}/onlyOwner", p.action)),
+                    "solidity.revert",
+                    sym.clone(),
+                    Some(line),
+                );
+            }
+            Access::OnlyRole(r) => {
+                let role = pr.raw(r)?;
+                let _ = writeln!(b, "        bytes32 pflowRole = {role};");
+                let line = "if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);".to_string();
+                let _ = writeln!(b, "        {line}");
+                rs_push(
+                    &mut rs,
+                    el(self.net, "acl", &format!("{}/onlyRole", p.action)),
+                    "solidity.revert",
+                    sym.clone(),
+                    Some(format!("bytes32 pflowRole = {role}; {line}")),
+                );
+            }
+        }
+
+        // Computed bindings.
+        if let Some(c) = &p.clock {
+            let _ = writeln!(b, "        uint256 {} = block.timestamp;", c.sol);
+        }
+        for v in &p.views {
+            let args: Vec<String> = v.args.iter().map(|a| names.name(a)).collect();
+            let _ = writeln!(
+                b,
+                "        {} = {}({});",
+                v.var.decl(),
+                v.func,
+                args.join(", ")
+            );
+        }
+
+        // (b) The guard, clause by clause.
+        let mut guard_lines = Vec::new();
+        for c in p.clauses.iter().filter(|c| !c.deferred) {
+            let line = format!("if (!{}) revert {};", wrap(&pr.cond(&c.node)?), c.error);
+            let _ = writeln!(b, "        {line}");
+            rs_push(
+                &mut rs,
+                el(self.net, "clause", &format!("{}/{}", p.action, c.index)),
+                "solidity.revert",
+                sym.clone(),
+                Some(line.clone()),
+            );
+            guard_lines.push(line);
+        }
+
+        // Event arguments that read places are taken before the effect.
+        let mut ev_args: Vec<String> = Vec::new();
+        let event = if action.event_id.is_empty() {
+            None
+        } else {
+            Some(
+                s.event_by_id(&action.event_id)
+                    .ok_or_else(|| EmitError::Action {
+                        action: p.action.clone(),
+                        message: format!("event {} is not declared", action.event_id),
+                    })?,
+            )
+        };
+        if let Some(ev) = event {
+            let eb = action.event_bindings.clone().unwrap_or_default();
+            for (i, prm) in ev.parameters.iter().enumerate() {
+                let src = eb.get(&prm.name).ok_or_else(|| EmitError::Action {
+                    action: p.action.clone(),
+                    message: format!("event {} parameter {} is not bound", ev.id, prm.name),
+                })?;
+                let node = guard::parse(src).map_err(|e| EmitError::Unsupported(e.message))?;
+                let mut expr = pr.raw(&node)?;
+                let narrow =
+                    prm.typ.starts_with("uint") && prm.typ != "uint256" && !prm.typ.ends_with("[]");
+                if narrow {
+                    expr = format!("{}({expr})", prm.typ);
+                }
+                if idents(&node).iter().any(|n| s.state_by_id(n).is_some()) {
+                    let ty = if needs_location(&prm.typ) {
+                        format!("{} memory", prm.typ)
+                    } else {
+                        prm.typ.clone()
+                    };
+                    let _ = writeln!(b, "        {ty} pflowEv{i} = {expr};");
+                    ev_args.push(format!("pflowEv{i}"));
+                } else {
+                    ev_args.push(expr);
+                }
+            }
+        }
+
+        // (c) The effect: token places, then data arcs, inputs then outputs.
+        for (id, d) in &delta {
+            match d.cmp(&0) {
+                std::cmp::Ordering::Less => {
+                    let _ = writeln!(b, "        {id} -= {};", -d);
+                }
+                std::cmp::Ordering::Greater => {
+                    let _ = writeln!(b, "        {id} = _pflowInc({id}, {d});");
+                }
+                _ => {}
+            }
+        }
+        let free: BTreeSet<String> = p.types.keys().cloned().collect();
+        let mut seen: BTreeMap<(String, String), usize> = BTreeMap::new();
+        let mut arc_ids: Vec<String> = Vec::new();
+        for arc in &s.arcs {
+            let k = seen
+                .entry((arc.source.clone(), arc.target.clone()))
+                .or_insert(0);
+            *k += 1;
+            arc_ids.push(if *k == 1 {
+                format!("{}->{}", arc.source, arc.target)
+            } else {
+                format!("{}->{}~{k}", arc.source, arc.target)
+            });
+        }
+        for output in [false, true] {
+            for (ai, arc) in s.arcs.iter().enumerate() {
+                let place = match output {
+                    false if arc.target == p.action => &arc.source,
+                    true if arc.source == p.action => &arc.target,
+                    _ => continue,
+                };
+                let Some(st) = s.state_by_id(place).filter(|st| !st.is_token()) else {
+                    if s.state_by_id(place).is_some() {
+                        rs_push(
+                            &mut rs,
+                            el(self.net, "arc", &arc_ids[ai]),
+                            "solidity.statement",
+                            sym.clone(),
+                            Some(format!(
+                                "token place {place}: see the enablement and effect lines"
+                            )),
+                        );
+                    }
+                    continue;
+                };
+                let t = state_type(st);
+                let (_, leaf) = keys_and_leaf(&t);
+                let vname = self.ctx().arc_value(arc, &free);
+                let is_arr = |n: &str| p.types.get(n).is_some_and(|t| t.ends_with("[]"));
+                let loop_over = if arc.batch {
+                    arc.keys
+                        .iter()
+                        .chain(std::iter::once(&vname))
+                        .find(|n| is_arr(n))
+                        .cloned()
+                } else {
+                    None
+                };
+                let elem = |n: &str| -> String {
+                    let base = names.name(n);
+                    if loop_over.is_some() && is_arr(n) {
+                        format!("{base}[i]")
+                    } else {
+                        base
+                    }
+                };
+                let keys: Vec<String> = arc.keys.iter().map(|k| elem(k)).collect();
+                let acc: String = keys.iter().map(|k| format!("[{k}]")).collect();
+                let slot = format!("{}{acc}", st.id);
+                let value = if vname.parse::<i64>().is_ok() || vname == "true" || vname == "false" {
+                    vname.clone()
+                } else {
+                    elem(&vname)
+                };
+                let numeric = class_of(s, t.leaf()).is_numeric();
+                let unsigned =
+                    class_of(s, t.leaf()) == LeafClass::Unsigned || leaf.starts_with("uint");
+                let stmt = if numeric {
+                    if output {
+                        format!("{slot} = _pflowInc({slot}, {value});")
+                    } else if unsigned {
+                        format!("{slot} = _pflowDec({slot}, {value});")
+                    } else {
+                        format!("{slot} -= {value};")
+                    }
+                } else if self.inverse.contains(place) {
+                    let v = if output {
+                        value.clone()
+                    } else {
+                        "address(0)".into()
+                    };
+                    format!("_pflowSet_{place}({}, {v});", keys.join(", "))
+                } else if output {
+                    format!("{slot} = {value};")
+                } else {
+                    format!("delete {slot};")
+                };
+                match &loop_over {
+                    Some(arr) => {
+                        let _ = writeln!(
+                            b,
+                            "        for (uint256 i = 0; i < {}.length; ++i) {{",
+                            names.name(arr)
+                        );
+                        let _ = writeln!(b, "            {stmt}");
+                        b.push_str("        }\n");
+                    }
+                    None => {
+                        let _ = writeln!(b, "        {stmt}");
+                    }
+                }
+                rs_push(
+                    &mut rs,
+                    el(self.net, "arc", &arc_ids[ai]),
+                    "solidity.statement",
+                    sym.clone(),
+                    Some(stmt),
+                );
+            }
+        }
+        // Token arcs' realizations.
+        for (ai, arc) in s.arcs.iter().enumerate() {
+            let touches = arc.source == p.action || arc.target == p.action;
+            let other = if arc.source == p.action {
+                &arc.target
+            } else {
+                &arc.source
+            };
+            if touches && s.state_by_id(other).is_some_and(|st| st.is_token()) {
+                rs_push(
+                    &mut rs,
+                    el(self.net, "arc", &arc_ids[ai]),
+                    "solidity.statement",
+                    sym.clone(),
+                    Some(format!("token place {other}")),
+                );
+            }
+        }
+        if let Some(ev) = event {
+            let line = format!("emit {}({});", ev.id, ev_args.join(", "));
+            let _ = writeln!(b, "        {line}");
+        }
+        b.push_str("    }\n\n");
+        let cut = b.find(") internal {").expect("signature");
+        if !contains_word(&b[cut..], "caller") {
+            let head = b[..cut].replacen("address caller", "address /* caller */", 1);
+            b = head + &b[cut..];
+        }
+        if !p.clauses.is_empty() {
+            let deferred: Vec<&plan::Clause> = p.clauses.iter().filter(|c| c.deferred).collect();
+            if !deferred.is_empty() {
+                let params: Vec<String> = p.callbacks.iter().map(|c| c.var.decl()).collect();
+                let _ = writeln!(
+                    b,
+                    "    /// @dev The clauses of {} that read the receiver's answer.",
+                    p.action
+                );
+                let _ = writeln!(
+                    b,
+                    "    function _pflow_{}_after({}) internal pure {{",
+                    p.action,
+                    params.join(", ")
+                );
+                for c in deferred {
+                    let line = format!("if (!{}) revert {};", wrap(&pr.cond(&c.node)?), c.error);
+                    let _ = writeln!(b, "        {line}");
+                    rs_push(
+                        &mut rs,
+                        el(self.net, "clause", &format!("{}/{}", p.action, c.index)),
+                        "solidity.revert",
+                        format!("{name}._pflow_{}_after", p.action),
+                        Some(line.clone()),
+                    );
+                    guard_lines.push(line);
+                }
+                b.push_str("    }\n\n");
+            }
+            rs_push(
+                &mut rs,
+                el(self.net, "guard", &p.action),
+                "solidity.function",
+                sym.clone(),
+                Some(guard_lines.join("\n")),
+            );
+        }
+        drop(pr);
+        self.rs.extend(rs);
+        Ok(b)
+    }
+
+    // ------------------------------------------------------------------ views
+
+    fn views(&mut self) -> String {
+        let s = self.schema;
+        let mut b = String::from("    // ============ Views ============\n\n");
+        let mut done: BTreeSet<String> = BTreeSet::new();
+        for p in &self.plans {
+            for v in &p.views {
+                if !done.insert(v.func.clone()) {
+                    continue;
+                }
+                let px = |n: &str| prefixed(&p.prefix, n);
+                match v.func.as_str() {
+                    "maxWithdraw" => {
+                        let _ = writeln!(b, "    /// @notice ERC-4626 maxWithdraw: the owner's shares as assets, rounded down (OZ, decimals offset 0).");
+                        let _ = writeln!(b, "    function maxWithdraw(address account) public view returns (uint256) {{");
+                        let _ = writeln!(
+                            b,
+                            "        return {}[account] * ({} + 1) / ({} + 1);",
+                            px("balances"),
+                            px("totalAssets"),
+                            px("totalSupply")
+                        );
+                        b.push_str("    }\n\n");
+                    }
+                    "maxRedeem" => {
+                        let _ =
+                            writeln!(b, "    /// @notice ERC-4626 maxRedeem: the owner's shares.");
+                        let _ = writeln!(b, "    function maxRedeem(address account) public view returns (uint256) {{");
+                        let _ = writeln!(b, "        return {}[account];", px("balances"));
+                        b.push_str("    }\n\n");
+                    }
+                    "vestedPayout" => {
+                        let _ = writeln!(
+                            b,
+                            "    /// @notice ERC-5725 vestedPayout at the block time."
+                        );
+                        let _ = writeln!(b, "    function vestedPayout(uint256 tokenId) public view returns (uint256) {{");
+                        let _ = writeln!(
+                            b,
+                            "        VestingSchedule memory sc = {}[tokenId];",
+                            px("schedules")
+                        );
+                        b.push_str("        uint256 t = block.timestamp;\n");
+                        b.push_str("        if (sc.revokedAt != 0) return sc.total;\n");
+                        b.push_str("        if (t < sc.start) return 0;\n");
+                        b.push_str("        if (t >= sc.end) return sc.total;\n");
+                        b.push_str(
+                            "        return sc.total * (t - sc.start) / (sc.end - sc.start);\n",
+                        );
+                        b.push_str("    }\n\n");
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let ty = |id: &str| {
+            s.state_by_id(id)
+                .map(|st| st.typ.clone())
+                .unwrap_or_default()
+        };
+        let err = |n: &str| s.errors.iter().any(|e| e.id == n);
+        if ty("balances") == "map[address]uint256" {
+            b.push_str("    function balanceOf(address account) public view returns (uint256) {\n        return balances[account];\n    }\n\n");
+        }
+        if ty("balances") == "map[uint256]map[address]uint256" {
+            b.push_str("    function balanceOf(address account, uint256 id) public view returns (uint256) {\n        return balances[id][account];\n    }\n\n");
+        }
+        if ty("allowances") == "map[address]map[address]uint256" {
+            b.push_str("    function allowance(address account, address spender) public view returns (uint256) {\n        return allowances[account][spender];\n    }\n\n");
+        }
+        if ty("owners") == "map[uint256]address" {
+            b.push_str("    function ownerOf(uint256 tokenId) public view returns (address) {\n        address o = owners[tokenId];\n");
+            if err("ERC721NonexistentToken") {
+                b.push_str(
+                    "        if (o == address(0)) revert ERC721NonexistentToken(tokenId);\n",
+                );
+            }
+            b.push_str("        return o;\n    }\n\n");
+            if ty("tokenApprovals") == "map[uint256]address" {
+                b.push_str(
+                    "    function getApproved(uint256 tokenId) public view returns (address) {\n",
+                );
+                if err("ERC721NonexistentToken") {
+                    b.push_str("        if (owners[tokenId] == address(0)) revert ERC721NonexistentToken(tokenId);\n");
+                }
+                b.push_str("        return tokenApprovals[tokenId];\n    }\n\n");
+            }
+        }
+        if ty("operatorApprovals") == "map[address]map[address]bool" {
+            b.push_str("    function isApprovedForAll(address account, address operator) public view returns (bool) {\n        return operatorApprovals[account][operator];\n    }\n\n");
+        }
+        if ty("roles") == "map[bytes32]map[address]bool" {
+            b.push_str("    function hasRole(bytes32 role, address account) public view returns (bool) {\n        return roles[role][account];\n    }\n\n");
+        }
+        if ty("roleAdmin") == "map[bytes32]bytes32" {
+            b.push_str("    function getRoleAdmin(bytes32 role) public view returns (bytes32) {\n        return roleAdmin[role];\n    }\n\n");
+        }
+        if ty("roleMembers") == "map[bytes32]map[uint256]address"
+            && ty("roleMemberCount") == "map[bytes32]uint256"
+        {
+            b.push_str("    /// @notice OZ AccessControlEnumerable: 0-based; the net numbers members from 1.\n");
+            b.push_str("    function getRoleMember(bytes32 role, uint256 index) public view returns (address) {\n        return roleMembers[role][index + 1];\n    }\n\n");
+            b.push_str("    function getRoleMemberCount(bytes32 role) public view returns (uint256) {\n        return roleMemberCount[role];\n    }\n\n");
+            b.push_str("    function getRoleMembers(bytes32 role) public view returns (address[] memory out) {\n        out = new address[](roleMemberCount[role]);\n        for (uint256 i = 0; i < out.length; ++i) out[i] = roleMembers[role][i + 1];\n    }\n\n");
+        }
+        if ty("tokenSupply") == "map[uint256]uint256" && s.state_by_id("totalSupply").is_none() {
+            b.push_str("    /// @notice OZ ERC1155Supply.totalSupply(id).\n    function totalSupply(uint256 id) public view returns (uint256) {\n        return tokenSupply[id];\n    }\n\n");
+        }
+        if ty("users") == "map[uint256]address" && ty("userExpires") == "map[uint256]uint256" {
+            b.push_str("    /// @notice EIP-4907: the user, while unexpired.\n    function userOf(uint256 tokenId) public view returns (address) {\n        return userExpires[tokenId] >= block.timestamp ? users[tokenId] : address(0);\n    }\n\n");
+        }
+        if self.plans.iter().any(|p| p.signature.is_some()) {
+            let _ = writeln!(
+                b,
+                "    /// @notice EIP-712 domain (name {:?}, version \"1\"), as OZ ERC20Permit.",
+                s.name
+            );
+            b.push_str("    function DOMAIN_SEPARATOR() public view returns (bytes32) {\n");
+            let _ = writeln!(
+                b,
+                "        return keccak256(abi.encode(keccak256(\"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)\"), keccak256(bytes({:?})), keccak256(bytes(\"1\")), block.chainid, address(this)));",
+                s.name
+            );
+            b.push_str("    }\n\n");
+        }
+        b
+    }
+
+    fn inverse_setters(&self) -> String {
+        let mut b = String::new();
+        for m in &self.inverse {
+            let st = self.schema.state_by_id(m).unwrap();
+            let (keys, _) = keys_and_leaf(&state_type(st));
+            let ks: Vec<String> = keys
+                .iter()
+                .enumerate()
+                .map(|(i, t)| format!("{t} k{i}"))
+                .collect();
+            let outer: String = (0..keys.len() - 1).map(|i| format!("[k{i}]")).collect();
+            let last = format!("k{}", keys.len() - 1);
+            let _ = writeln!(
+                b,
+                "    /// @dev Writes `{m}` and its inverse index together."
+            );
+            let _ = writeln!(
+                b,
+                "    function _pflowSet_{m}({}, address v) internal {{",
+                ks.join(", ")
+            );
+            let _ = writeln!(b, "        address old = {m}{outer}[{last}];");
+            let _ = writeln!(b, "        if (old != address(0) && _pflowPos_{m}{outer}[old] == {last}) delete _pflowPos_{m}{outer}[old];");
+            let _ = writeln!(b, "        {m}{outer}[{last}] = v;");
+            let _ = writeln!(
+                b,
+                "        if (v != address(0)) _pflowPos_{m}{outer}[v] = {last};"
+            );
+            b.push_str("    }\n\n");
+        }
+        b
+    }
+
+    // ---------------------------------------------------------------- harness
+
+    fn harness(&self) -> Result<String, EmitError> {
+        let s = self.schema;
+        let n = &self.name;
+        let mut b = String::new();
+        let _ = writeln!(b, "// SPDX-License-Identifier: MIT");
+        let _ = writeln!(
+            b,
+            "// The conformance harness for {n}: the internal firings with every argument"
+        );
+        let _ = writeln!(
+            b,
+            "// explicit (the caller, the derived values, the hook's answer, the signature"
+        );
+        let _ = writeln!(
+            b,
+            "// and proof verdicts), and setters that load a marking. Test code only."
+        );
+        let _ = writeln!(b, "pragma solidity ^0.8.20;\n");
+        let _ = writeln!(b, "import \"../src/{n}.sol\";\n");
+        let _ = writeln!(b, "contract {n}Harness is {n} {{");
+        let cp = self.constructor_params();
+        let decl: Vec<String> = cp.iter().map(|(n, t)| format!("{t} {n}")).collect();
+        let args: Vec<String> = cp.iter().map(|(n, _)| n.clone()).collect();
+        let _ = writeln!(
+            b,
+            "    constructor({}) {n}({}) {{}}\n",
+            decl.join(", "),
+            args.join(", ")
+        );
+        for p in &self.plans {
+            let mut params = vec!["address caller".to_string()];
+            params.extend(p.net_params.iter().map(Var::decl));
+            params.extend(p.callbacks.iter().map(|c| c.var.decl()));
+            let _ = writeln!(
+                b,
+                "    function pflowFire_{}({}) external {{",
+                p.action,
+                params.join(", ")
+            );
+            let args: Vec<String> = std::iter::once("caller".to_string())
+                .chain(p.net_params.iter().map(|v| v.sol.clone()))
+                .collect();
+            let _ = writeln!(b, "        _pflow_{}({});", p.action, args.join(", "));
+            if p.clauses.iter().any(|c| c.deferred) {
+                let cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
+                let _ = writeln!(b, "        _pflow_{}_after({});", p.action, cbs.join(", "));
+            }
+            b.push_str("    }\n\n");
+        }
+        for st in &s.states {
+            let t = state_type(st);
+            let (keys, leaf) = keys_and_leaf(&t);
+            let mut ps: Vec<String> = keys
+                .iter()
+                .enumerate()
+                .map(|(i, t)| format!("{t} k{i}"))
+                .collect();
+            let vt = if needs_location(&leaf) {
+                format!("{leaf} memory")
+            } else {
+                leaf.clone()
+            };
+            ps.push(format!("{vt} v"));
+            let acc: String = (0..keys.len()).map(|i| format!("[k{i}]")).collect();
+            let _ = writeln!(
+                b,
+                "    function pflowSet_{}({}) external {{",
+                st.id,
+                ps.join(", ")
+            );
+            if self.inverse.contains(&st.id) {
+                let ks: Vec<String> = (0..keys.len()).map(|i| format!("k{i}")).collect();
+                let _ = writeln!(b, "        _pflowSet_{}({}, v);", st.id, ks.join(", "));
+            } else {
+                let _ = writeln!(b, "        {}{acc} = v;", st.id);
+            }
+            b.push_str("    }\n\n");
+        }
+        b.push_str("}\n");
+        Ok(b)
+    }
+}
+
+/// How identifiers print in one context.
+pub(crate) struct NameMap {
+    caller: String,
+    fixed: BTreeSet<String>,
+    vars: BTreeMap<String, String>,
+    members: BTreeSet<String>,
+}
+
+impl super::expr::Names for NameMap {
+    fn name(&self, n: &str) -> String {
+        if n == "caller" {
+            return self.caller.clone();
+        }
+        if self.fixed.contains(n) {
+            return n.to_string();
+        }
+        if let Some(v) = self.vars.get(n) {
+            return v.clone();
+        }
+        Ctx::mangle(n, &self.members)
+    }
+}
+
+/// Whether `word` occurs in `code` delimited by non-identifier bytes.
+fn contains_word(code: &str, word: &str) -> bool {
+    let is_word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    let bytes = code.as_bytes();
+    let mut from = 0;
+    while let Some(off) = code[from..].find(word) {
+        let pos = from + off;
+        let end = pos + word.len();
+        if (pos == 0 || !is_word(bytes[pos - 1])) && (end >= bytes.len() || !is_word(bytes[end])) {
+            return true;
+        }
+        from = pos + 1;
+    }
+    false
+}
+
+fn rs_push(
+    rs: &mut Vec<Realization>,
+    element: String,
+    kind: &str,
+    symbol: String,
+    text: Option<String>,
+) {
+    rs.push(Realization {
+        element,
+        artifact_kind: kind.into(),
+        symbol,
+        text,
+    });
+}
+
+fn wrap(s: &str) -> String {
+    if s.starts_with('(') && s.ends_with(')') {
+        s.to_string()
+    } else {
+        format!("({s})")
+    }
+}
+
+fn derivation_idents(d: &Derivation) -> Vec<String> {
+    match d {
+        Derivation::Expr(e) => idents(e),
+        Derivation::Struct(_, f) => f.iter().flat_map(|(_, e)| idents(e)).collect(),
+        Derivation::Choice(c) => c
+            .iter()
+            .flat_map(|(cs, v)| cs.iter().flat_map(idents).chain(idents(v)))
+            .collect(),
+        Derivation::Inverse { keys, value, .. } => {
+            keys.iter().flat_map(idents).chain(idents(value)).collect()
+        }
+    }
+}
+
+const HELPERS: &str = r#"    // ============ Integer helpers: the firing rule's int64 ============
+
+    uint256 private constant PFLOW_MAX = uint256(uint64(type(int64).max));
+
+    function _pflowChk(int256 a) private pure returns (int256) {
+        if (a > type(int64).max || a < type(int64).min) revert PflowGuardError();
+        return a;
+    }
+
+    function _pflowAdd(int256 a, int256 b) private pure returns (int256) {
+        return _pflowChk(_pflowChk(a) + _pflowChk(b));
+    }
+
+    function _pflowSub(int256 a, int256 b) private pure returns (int256) {
+        return _pflowChk(_pflowChk(a) - _pflowChk(b));
+    }
+
+    function _pflowMul(int256 a, int256 b) private pure returns (int256) {
+        return _pflowChk(_pflowChk(a) * _pflowChk(b));
+    }
+
+    function _pflowDiv(int256 a, int256 b) private pure returns (int256) {
+        if (_pflowChk(b) == 0) revert PflowGuardError();
+        return _pflowChk(_pflowChk(a) / b);
+    }
+
+    function _pflowMod(int256 a, int256 b) private pure returns (int256) {
+        if (_pflowChk(b) == 0) revert PflowGuardError();
+        return _pflowChk(_pflowChk(a) % b);
+    }
+
+    function _pflowU(int256 a) private pure returns (uint256) {
+        if (a < 0) revert PflowGuardError();
+        return uint256(a);
+    }
+
+    function _pflowInc(uint256 a, uint256 b) private pure returns (uint256) {
+        if (b > PFLOW_MAX || a > PFLOW_MAX - b) revert PflowOverflow();
+        return a + b;
+    }
+
+    function _pflowDec(uint256 a, uint256 b) private pure returns (uint256) {
+        if (b > a) revert PflowUnderflow();
+        return a - b;
+    }
+"#;
