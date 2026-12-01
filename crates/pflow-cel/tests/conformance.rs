@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 /// The sha256 of `testdata/conformance.json`. go-pflow's
 /// `cel/conformance_test.go` pins the same value: change the file in one
 /// repo and both tests fail until the copies, and both pins, agree again.
-const CONFORMANCE_SHA256: &str = "f98e566d9595e7a8d631c5a49a31dd207d73aa6df882a226ff4e415339cfde47";
+const CONFORMANCE_SHA256: &str = "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d";
 
 fn load() -> (Vec<u8>, Value) {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/conformance.json");

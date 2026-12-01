@@ -150,7 +150,7 @@ fn traces() {
             match (got, e["valid"].as_bool().unwrap()) {
                 (Ok(out), true) => {
                     let want: Marking = object(&s["marking"]);
-                    assert_eq!(out, pflow_tokenmodel::firing::canonical(&n.schema, &want), "{at}");
+                    assert_eq!(out, pflow_cel::canonical(&n, &want), "{at}");
                     m = out;
                 }
                 (Err(v), false) => {

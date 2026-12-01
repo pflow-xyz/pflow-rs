@@ -21,7 +21,7 @@ fn load() -> Value {
 /// pinned as pflow-cel's `tests/conformance.rs`, pflow-solidity's
 /// `vectors::CONFORMANCE_SHA256` and go-pflow's `cel/conformance_test.go`
 /// pin it.
-const CONFORMANCE_SHA256: &str = "f98e566d9595e7a8d631c5a49a31dd207d73aa6df882a226ff4e415339cfde47";
+const CONFORMANCE_SHA256: &str = "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d";
 
 #[test]
 fn checksum_is_pinned() {

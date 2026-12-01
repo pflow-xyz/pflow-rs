@@ -1305,6 +1305,7 @@ fn trace_sections(by_key: &BTreeMap<String, Net>, keys: &[String]) -> (Vec<Value
             graphs.push(json!({
                 "net": key, "tier": tier.dom.name, "states": g.nodes.len(), "edges": g.edge_count(),
                 "valid_edges": g.valid_count(), "complete": g.complete,
+                "invariants_checked": g.nodes.len() * invs.len(),
                 "valid_edges_not_a_call": g.excluded,
                 "outcomes": sel.outcomes_offered, "outcomes_missing": sel.outcomes_missing,
                 "outcomes": sel.outcomes_offered, "outcomes_missing": sel.outcomes_missing,
@@ -1350,7 +1351,6 @@ fn trace_sections(by_key: &BTreeMap<String, Net>, keys: &[String]) -> (Vec<Value
         "tiers": tier_json,
         "graphs": graphs,
         "invariants_refuted": rejected,
-        "invariant_states_checked": checked_states,
     });
     (traces, invariants, bounds)
 }

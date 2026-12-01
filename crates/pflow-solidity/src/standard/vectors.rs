@@ -71,7 +71,7 @@ pub fn suite() -> &'static str {
 
 /// The sha256 conformance v5 pins.
 pub const CONFORMANCE_SHA256: &str =
-    "f98e566d9595e7a8d631c5a49a31dd207d73aa6df882a226ff4e415339cfde47";
+    "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d";
 
 /// Vectors whose outcome differs on the contract, with the reason: a
 /// vector whose `view` binding is not what the contract computes from its
