@@ -142,11 +142,21 @@ impl std::fmt::Display for Kind {
 /// binding kind, the binding; for an access or guard kind, the
 /// transition) the rule failed at; `detail` is for people and differs
 /// between implementations.
+///
+/// `error` is the custom error the standard mandates for the refusal, when
+/// it has one, as every contract backend reverts: for `unauthorized`,
+/// OpenZeppelin's `OwnableUnauthorizedAccount` or
+/// `AccessControlUnauthorizedAccount` (when the schema declares it); for
+/// `guard_false`, the [`ClauseError`] of the first clause (top-level `&&`
+/// conjunct, in order) that does not hold. Empty otherwise.
+///
+/// [`ClauseError`]: crate::schema::ClauseError
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Violation {
     pub kind: Kind,
     pub at: String,
     pub detail: String,
+    pub error: String,
 }
 
 impl Violation {
@@ -155,7 +165,14 @@ impl Violation {
             kind,
             at: at.into(),
             detail: detail.into(),
+            error: String::new(),
         }
+    }
+
+    /// The same violation, naming the standard's custom error.
+    pub fn with_error(mut self, error: impl Into<String>) -> Self {
+        self.error = error.into();
+        self
     }
 }
 
@@ -387,7 +404,8 @@ pub fn propose(
         match ev.evaluate(s, &node, &mk, bindings) {
             GuardOutcome::True => {}
             GuardOutcome::False(src) => {
-                return Err(Violation::new(Kind::Unauthorized, transition, src))
+                let e = access_error(s, action);
+                return Err(Violation::new(Kind::Unauthorized, transition, src).with_error(e));
             }
             GuardOutcome::Error(e) => return Err(Violation::new(Kind::GuardError, transition, e)),
             GuardOutcome::Untranslatable(e) => {
@@ -399,7 +417,8 @@ pub fn propose(
         match ev.evaluate(s, &node, &mk, bindings) {
             GuardOutcome::True => {}
             GuardOutcome::False(src) => {
-                return Err(Violation::new(Kind::GuardFalse, transition, src))
+                let e = clause_error(s, action, &node, &mk, bindings, ev);
+                return Err(Violation::new(Kind::GuardFalse, transition, src).with_error(e));
             }
             GuardOutcome::Error(e) => return Err(Violation::new(Kind::GuardError, transition, e)),
             GuardOutcome::Untranslatable(e) => {
@@ -432,6 +451,61 @@ pub fn propose(
         }
     }
     Ok(canonical(s, &next))
+}
+
+/// The custom error a refused access modifier reverts with, when the schema
+/// declares OpenZeppelin's.
+pub fn access_error(s: &Schema, action: &crate::schema::Action) -> String {
+    let e = match acl::parse_access(&action.access) {
+        Ok(acl::Access::OnlyOwner) => "OwnableUnauthorizedAccount",
+        Ok(acl::Access::OnlyRole(_)) => "AccessControlUnauthorizedAccount",
+        _ => return String::new(),
+    };
+    if s.errors.iter().any(|d| d.id == e) {
+        e.to_string()
+    } else {
+        String::new()
+    }
+}
+
+/// The first clause (1-based top-level `&&` conjunct of the desugared
+/// guard, in order) that does not evaluate to true, when the whole guard is
+/// false.
+pub fn failing_clause(
+    s: &Schema,
+    guard: &Node,
+    m: &Marking,
+    b: &Bindings,
+    ev: &dyn GuardEvaluator,
+) -> Option<usize> {
+    guard
+        .conjuncts()
+        .into_iter()
+        .position(|c| ev.evaluate(s, c, m, b) != GuardOutcome::True)
+        .map(|i| i + 1)
+}
+
+/// The custom error of the first failing clause, if the action maps one.
+fn clause_error(
+    s: &Schema,
+    action: &crate::schema::Action,
+    guard: &Node,
+    m: &Marking,
+    b: &Bindings,
+    ev: &dyn GuardEvaluator,
+) -> String {
+    if action.errors.is_empty() {
+        return String::new();
+    }
+    let Some(n) = failing_clause(s, guard, m, b, ev) else {
+        return String::new();
+    };
+    action
+        .errors
+        .iter()
+        .find(|e| e.clause == n)
+        .map(|e| e.error.clone())
+        .unwrap_or_default()
 }
 
 /// The value name an arc carries: [`Arc::value`] or, when it names none,

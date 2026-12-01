@@ -41,6 +41,7 @@ pub fn ownable(b: &mut B) {
         "transferOwnership",
         &[("previousOwner", "caller"), ("newOwner", "newOwner")],
     );
+    b.err("transferOwnership", 1, "OwnableInvalidOwner", &["address(0)"]);
     b.arc(OWNER, "transferOwnership", &[], "");
     b.arc("transferOwnership", OWNER, &[], "newOwner");
 
@@ -74,11 +75,6 @@ pub fn ownable(b: &mut B) {
             ozr("renounceOwnership--"),
         )
         .r(
-            "clause",
-            "transferOwnership/1",
-            ozr("OwnableInvalidOwner-address-"),
-        )
-        .r(
             "event",
             "OwnershipTransferred",
             ozr("OwnershipTransferred-address-address-"),
@@ -93,7 +89,16 @@ pub fn ownable(b: &mut B) {
 /// name, role id, genesis parameter)`, as OZ's wizard constructors take
 /// `(defaultAdmin, minter)`. Every declared role is administered by
 /// `DEFAULT_ADMIN_ROLE`; OZ's `_setRoleAdmin` is internal, so the net has
-/// no action for it.
+/// no action for it. The deployment declares each granted role's admin as
+/// an OZ constructor does with `_setRoleAdmin(role, DEFAULT_ADMIN_ROLE)`,
+/// so `RoleAdminChanged(role, DEFAULT_ADMIN_ROLE, DEFAULT_ADMIN_ROLE)` is
+/// emitted at genesis for it (`Schema::genesis_events`).
+///
+/// With `enumerable`, membership is kept as OZ's `EnumerableSet` keeps it:
+/// `roleMembers[role]` (1-based slots), `roleMemberCount[role]` and
+/// `roleMemberPositions[role][account]`, the account's slot (0: absent),
+/// so `address(0)` can be a member and a revoke finds its slot in the
+/// net. The last member moves into a revoked slot (swap and pop).
 ///
 /// Granting a role an account holds, or revoking one it does not, is a
 /// silent no-op in OpenZeppelin; here it is not a firing (the guard
@@ -104,15 +109,26 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
     let mut roles = serde_json::Map::new();
     let mut members = serde_json::Map::new();
     let mut counts = serde_json::Map::new();
+    let mut positions = serde_json::Map::new();
     roles.insert(DEFAULT_ADMIN_ROLE_ID.into(), json!({"$defaultAdmin": true}));
     members.insert(DEFAULT_ADMIN_ROLE_ID.into(), json!({"1": "$defaultAdmin"}));
     counts.insert(DEFAULT_ADMIN_ROLE_ID.into(), json!(1));
+    positions.insert(DEFAULT_ADMIN_ROLE_ID.into(), json!({"$defaultAdmin": 1}));
     for (name, id, param) in grants {
         b.role(name, id, "");
         b.genesis(param, "address");
         roles.insert(id.to_string(), json!({ format!("${param}"): true }));
         members.insert(id.to_string(), json!({ "1": format!("${param}") }));
         counts.insert(id.to_string(), json!(1));
+        positions.insert(id.to_string(), json!({ format!("${param}"): 1 }));
+        b.genesis_event(
+            "RoleAdminChanged",
+            &[
+                ("role", name),
+                ("previousAdminRole", "DEFAULT_ADMIN_ROLE"),
+                ("newAdminRole", "DEFAULT_ADMIN_ROLE"),
+            ],
+        );
     }
     b.place(
         ROLES,
@@ -133,6 +149,12 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
             "map[bytes32]uint256",
             true,
             Some(serde_json::Value::Object(counts)),
+        );
+        b.place(
+            "roleMemberPositions",
+            "map[bytes32]map[address]uint256",
+            true,
+            Some(serde_json::Value::Object(positions)),
         );
     }
     let admin = "onlyRole(getRoleAdmin(role))";
@@ -156,6 +178,7 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
     if enumerable {
         b.arc("grantRole", "roleMembers", &["role", "index"], "account");
         b.arc("grantRole", "roleMemberCount", &["role"], "1");
+        b.arc("grantRole", "roleMemberPositions", &["role", "account"], "index");
     }
 
     // revokeRole(role, account) and renounceRole(role, callerConfirmation)
@@ -167,9 +190,12 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
             "callerConfirmation == caller && ",
         ),
     ] {
+        // EnumerableSet._remove: the account's slot from its position; the
+        // last member moves there (its position drops by `shift`), or
+        // nothing moves when the account was last.
         let g = if enumerable {
             format!(
-                "{pre}hasRole(role, {who}) && roleMembers[role][index] == {who} && count == roleMemberCount[role] && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))"
+                "{pre}hasRole(role, {who}) && index == roleMemberPositions[role][{who}] && count == roleMemberCount[role] && shift == roleMemberCount[role] - index && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))"
             )
         } else {
             format!("{pre}hasRole(role, {who})")
@@ -188,7 +214,12 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
         if enumerable {
             b.arc("roleMembers", t, &["role", "count"], "");
             b.arc("roleMemberCount", t, &["role"], "1");
+            b.arc("roleMemberPositions", t, &["role", who], "index");
+            b.arc("roleMemberPositions", t, &["role", "moved"], "shift");
             b.arc(t, "roleMembers", &["role", "index"], "moved");
+        }
+        if t == "renounceRole" {
+            b.err(t, 1, "AccessControlBadConfirmation", &[]);
         }
     }
 
@@ -221,6 +252,10 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
         &[("account", "address"), ("neededRole", "bytes32")],
     );
     b.error("AccessControlBadConfirmation", &[]);
+    b.interface("IAccessControl", "0x7965db0b");
+    if enumerable {
+        b.interface("IAccessControlEnumerable", "0x5a05180f");
+    }
 
     let c = "AccessControl";
     b.r("place", ROLES, acr(c, "_roles"))
@@ -245,11 +280,6 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
             "transition",
             "renounceRole",
             acr(c, "renounceRole-bytes32-address-"),
-        )
-        .r(
-            "clause",
-            "renounceRole/1",
-            acr(c, "AccessControlBadConfirmation--"),
         )
         .r(
             "event",
@@ -284,6 +314,12 @@ pub fn access_control(b: &mut B, enumerable: bool, grants: &[(&str, &str, &str)]
             "place",
             "roleMemberCount",
             acr(e, "getRoleMemberCount-bytes32-"),
+        )
+        .r("place", "roleMemberPositions", acr(e, "_roleMembers"))
+        .r(
+            "place",
+            "roleMemberPositions",
+            oz("utils", "EnumerableSet", "_positions"),
         );
     }
 }
@@ -311,7 +347,7 @@ pub(super) fn access_control_standard(enumerable: bool) -> Standard {
         vec!["OpenZeppelin Contracts 5.x access/AccessControl.sol (MIT): names, events, errors"];
     if enumerable {
         refs.push(oz("access", "AccessControlEnumerable", ""));
-        prov.push("OpenZeppelin Contracts 5.x access/extensions/AccessControlEnumerable.sol (MIT): getRoleMember / getRoleMemberCount; members are kept 1-based by index and the last member moves into a revoked slot, as EnumerableSet does");
+        prov.push("OpenZeppelin Contracts 5.x access/extensions/AccessControlEnumerable.sol and utils/structs/EnumerableSet.sol (MIT): getRoleMember / getRoleMemberCount; members are kept in 1-based slots with a 1-based position per account (0: absent), and the last member moves into a revoked slot, as EnumerableSet does");
         b.part("pflow/AccessControl");
     }
     b.finish(

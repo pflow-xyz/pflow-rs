@@ -53,7 +53,7 @@ pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/con
 
 /// The sha256 conformance v2 pins.
 pub const CONFORMANCE_SHA256: &str =
-    "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b";
+    "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
 
 /// Vectors whose outcome differs on the contract, with the reason. Each
 /// is a vector with a `view` binding the generated walk picked at random

@@ -6,8 +6,8 @@ use serde_json::Value;
 
 use super::{Include, Link, Standard};
 use crate::schema::{
-    Action, Arc, Binding, BindingSource, Constraint, ErrorDecl, Event, EventParameter, Field, Kind,
-    Param, Role, Schema, State, StructType,
+    Action, Arc, Binding, BindingSource, ClauseError, Constraint, Emit, ErrorDecl, Event,
+    EventParameter, Field, Interface, Kind, Param, Role, Schema, State, StructType, View,
 };
 
 /// The IRI of an EIP, or of one of its terms (`eip(20, "transfer")`).
@@ -29,6 +29,28 @@ pub fn oz(page: &str, contract: &str, member: &str) -> String {
     } else {
         format!("https://docs.openzeppelin.com/contracts/5.x/api/{page}#{contract}-{member}")
     }
+}
+
+/// The OpenZeppelin API page and contract an error of `draft-IERC6093`
+/// (or of an access contract) is documented under.
+fn oz_error_page(e: &str) -> Option<(&'static str, &'static str)> {
+    Some(if e.starts_with("ERC20") {
+        ("token/ERC20", "ERC20")
+    } else if e.starts_with("ERC721") {
+        ("token/ERC721", "ERC721")
+    } else if e.starts_with("ERC1155") {
+        ("token/ERC1155", "ERC1155")
+    } else if e.starts_with("ERC4626") {
+        ("token/ERC20", "ERC4626")
+    } else if e.starts_with("ERC2612") {
+        ("token/ERC20", "ERC20Permit")
+    } else if e.starts_with("Ownable") {
+        ("access", "Ownable")
+    } else if e.starts_with("AccessControl") {
+        ("access", "AccessControl")
+    } else {
+        return None;
+    })
 }
 
 /// A naming prefix: the empty prefix for a standalone standard, `vault` for
@@ -156,6 +178,80 @@ impl B {
         let m = a.event_bindings.get_or_insert_with(Default::default);
         for (k, v) in pairs {
             m.insert(k.to_string(), v.to_string());
+        }
+    }
+
+    /// Clause `clause` of `action` reverts with OZ's `error(args...)`.
+    /// The error must be declared ([`B::error`]) by the time the standard
+    /// is finished.
+    pub fn err(&mut self, action: &str, clause: usize, error: &str, args: &[&str]) {
+        let a = self.act_mut(action);
+        a.errors.retain(|e| e.clause != clause);
+        a.errors.push(ClauseError {
+            clause,
+            error: error.into(),
+            args: args.iter().map(|x| x.to_string()).collect(),
+        });
+        a.errors.sort_by_key(|e| e.clause);
+    }
+
+    /// `action` also emits `event` (parameter, expression pairs) when
+    /// `when` holds.
+    pub fn emit(&mut self, action: &str, event: &str, when: &str, pairs: &[(&str, &str)]) {
+        let e = Emit {
+            event: event.into(),
+            bindings: pairs
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+            when: when.into(),
+        };
+        self.act_mut(action).emits.push(e);
+    }
+
+    /// The deployment emits `event`.
+    pub fn genesis_event(&mut self, event: &str, pairs: &[(&str, &str)]) {
+        self.s.genesis_events.push(Emit {
+            event: event.into(),
+            bindings: pairs
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+            when: String::new(),
+        });
+    }
+
+    /// A declared view; replaces one of the same name.
+    pub fn view(&mut self, v: View) {
+        self.s.views.retain(|x| x.name != v.name);
+        self.s.views.push(v);
+    }
+
+    /// A constant view backed by the genesis parameter `param` of type `ty`.
+    pub fn const_view(&mut self, name: &str, ty: &str, param: &str) {
+        self.genesis(param, ty);
+        self.view(View {
+            name: name.into(),
+            returns: ty.into(),
+            value: format!("${param}"),
+            ..Default::default()
+        });
+    }
+
+    /// An ERC-165 interface `supportsInterface` reports (IERC165 is added
+    /// with the first).
+    pub fn interface(&mut self, name: &str, id: &str) {
+        if self.s.interfaces.is_empty() {
+            self.s.interfaces.push(Interface {
+                name: "IERC165".into(),
+                id: "0x01ffc9a7".into(),
+            });
+        }
+        if !self.s.interfaces.iter().any(|i| i.name == name) {
+            self.s.interfaces.push(Interface {
+                name: name.into(),
+                id: id.into(),
+            });
         }
     }
 
@@ -310,6 +406,57 @@ impl B {
     }
 
     pub fn finish(mut self, title: &str, refs: Vec<String>, provenance: &[&str]) -> Standard {
+        // Every clause error is declared and names a clause that exists.
+        for a in &self.s.actions {
+            let n = crate::guard::compile(&a.guard)
+                .ok()
+                .flatten()
+                .map(|g| g.conjuncts().len())
+                .unwrap_or(0);
+            for e in &a.errors {
+                assert!(
+                    e.clause >= 1 && e.clause <= n,
+                    "{}: {} clause {} of {n}",
+                    self.id,
+                    a.id,
+                    e.clause
+                );
+                assert!(
+                    self.s.errors.iter().any(|d| d.id == e.error),
+                    "{}: {} names undeclared error {}",
+                    self.id,
+                    a.id,
+                    e.error
+                );
+            }
+        }
+        // ... and cites the OpenZeppelin error it reverts with, where it is one.
+        let cites: Vec<(String, String)> = self
+            .s
+            .actions
+            .iter()
+            .flat_map(|a| {
+                a.errors
+                    .iter()
+                    .filter_map(|e| oz_error_page(&e.error).map(|(page, c)| {
+                        let params = self
+                            .s
+                            .errors
+                            .iter()
+                            .find(|d| d.id == e.error)
+                            .map(|d| d.parameters.iter().map(|p| p.typ.as_str()).collect::<Vec<_>>().join("-"))
+                            .unwrap_or_default();
+                        (
+                            format!("{}/{}", a.id, e.clause),
+                            oz(page, c, &format!("{}-{params}-", e.error)),
+                        )
+                    }))
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        for (local, iri) in cites {
+            self.r("clause", &local, iri);
+        }
         // Every access modifier cites the OpenZeppelin modifier it is.
         let mut acl_refs = Vec::new();
         for a in &self.s.actions {

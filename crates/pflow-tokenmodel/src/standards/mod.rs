@@ -36,6 +36,7 @@ mod acl_mixins;
 mod build;
 mod composite;
 mod defi;
+pub mod reference;
 mod tokens;
 pub mod walk;
 
