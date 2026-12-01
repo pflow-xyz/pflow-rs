@@ -175,6 +175,10 @@ IRI is `https://eips.ethereum.org/EIPS/eip-N#term`, and an OZ IRI is
 
 ## The binding contract per backend
 
+The platform differences every backend keeps on purpose (entry-point casing,
+guard-pinned arguments, event encodings, numeric domains, the clock, the
+EIP-712 profile per chain, ...) are in [backends.md](backends.md).
+
 A declared binding is a value the net cannot compute. The schema declares it,
 the guard reads it, and each backend computes it and feeds it in. A validator
 (pflow-cel, or Runtime) is handed the value and checks the firing against it.

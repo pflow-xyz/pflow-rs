@@ -23,5 +23,15 @@ fn main() -> std::io::Result<()> {
             None => eprintln!("{doc}: no parity table markers"),
         }
     }
+    let path = root.join("README.md");
+    let text = std::fs::read_to_string(&path)?;
+    let table = pflow_contract_manifest::current_denominator_table();
+    match pflow_contract_manifest::with_denominator_table(&text, &table) {
+        Some(new) => {
+            std::fs::write(&path, new)?;
+            println!("README.md: denominator table");
+        }
+        None => eprintln!("README.md: no denominator table markers"),
+    }
     Ok(())
 }
