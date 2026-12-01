@@ -55,6 +55,7 @@ before.
 | `Schema.genesis_events` | Events the deployment emits after writing the initial marking (`RoleAdminChanged`). v2.1. |
 | `Schema.views` | `[{name, params, returns, value, require, error}]`: declared read-only functions. `value` is `$param` (a genesis parameter) or `concat($baseURI, tokenId)` (OZ's `tokenURI` rule); `require` must hold, else `error`. `instantiate` substitutes the parameters. v2.1. |
 | `Schema.interfaces` | `[{name, id}]`: the ERC-165 interfaces `supportsInterface` reports, IERC165 included. v2.1. |
+| `Binding.receiver` | For a `callback` binding, the argument the hook is called on (`to` for `receiverAccepted`, `spender` for `spenderAccepted`), read off the call text's `<arg>.code.length` when the schema is built. v2.2. |
 | `Arc.batch` | The arc applies once per element of its array bindings (`ids`, `values`), with scalar bindings repeated. Arrays of different lengths are `malformed_bindings`. |
 | arc value literals | An integer, `true` or `false`. |
 
@@ -301,3 +302,88 @@ without its own error. An ERC-1155 batch transfer or burn whose balance is
 short is `underflow` in the effect, where OZ reverts
 `ERC1155InsufficientBalance` from inside the loop, because the guard
 grammar has no per-element clause.
+
+## v2.2
+
+Standards v2.2 regenerates the conformance vectors as version 4 (sha256
+`aa494f68…`, 600 firings, 526 of them over the `pflow/*` nets), byte-identical
+in go-pflow's `cel/testdata/` with the pin moved in pflow-cel,
+`Runtime`'s test, pflow-solidity and go-pflow's `cel`. Three changes, from
+the reflection pass over the Solidity, Solana, CosmWasm and CEL backends:
+
+**A callback's receiver is never the caller (B7).** A declared `callback`
+binding names its receiver (`Binding.receiver`, above). The generator ranks
+the walks' candidates so that no `pflow/*` vector has the receiver equal to
+the caller, and, for an access-guarded transition, none has it equal to an
+account the caller variants substitute (the admin, the minter, the
+stranger). On Solana the receiver is a program reached by CPI, which cannot
+also sign the transaction as its caller; such a vector could not run there.
+`ERC1363/approveAndCall/valid` now approves the minter from the admin
+(was: B to itself), `ERC4907/safeMint/receiverAccepted-false` mints to C from
+the minter (was: the minter to itself), and
+`Combined/vestSafeTransferFrom/receiverAccepted-false` has the minter send
+its own token to the admin (was: C to itself);
+`pflow-cel/tests/conformance.rs` (`callback_receivers_are_not_the_caller`)
+holds every vector to it.
+
+**Every clause with a custom error has a refusal that fails there first
+(E6).** For each transition and each clause its `errors` maps, the
+generator emits `<Name>/<t>/clause-<n>-<Error>` unless a vector already
+fails first at that clause. The refusal comes from a reachable marking (a
+seeded walk's) and a signable caller (not the zero address), with no
+callback receiver as the caller: one the walks met, or else one found by
+changing one binding of a transaction the walks sent, with the view
+bindings computed again from the marking. 117 such vectors were added. The
+Solidity contracts revert with the clause's own error on every one
+(`make verify-solidity`).
+
+### Clauses no vector fails first
+
+The generator stops if one of these is reached, or if any other clause is
+not (`UNREACHED_CLAUSES` in `examples/gen_conformance.rs`):
+
+| net | transition | clause | error | why |
+|---|---|---|---|---|
+| `pflow/ERC1155` | `safeTransferFrom`, `safeBatchTransferFrom` | 3 | `ERC1155InvalidSender` | `from != address(0)` comes after clause 1, `caller == from \|\| operators[from][caller]`. With `from` the zero address, clause 1 holds only for the zero address as caller, or for an operator the zero address approved, and the zero address never signs `setApprovalForAll`. |
+| `pflow/ERC1155` | `burn`, `burnBatch` | 2 | `ERC1155InvalidSender` | the same, clause 1 being the approval |
+| `pflow/Combined` | `tokenSafeTransferFrom`, `tokenSafeBatchTransferFrom` | 3 | `ERC1155InvalidSender` | the same, in Combined's ERC-1155 part |
+| `pflow/Combined` | `tokenBurn`, `tokenBurnBatch` | 2 | `ERC1155InvalidSender` | the same |
+
+Two vectors still name that error with the zero address as caller
+(`ERC1155/burn/guard_false-ERC1155InvalidSender`,
+`Combined/tokenBurn/guard_false-ERC1155InvalidSender`), refusals the walks
+met; they carry `not_a_call: ["zero_caller"]`.
+
+**"Not a call" classes (B9).** Some vectors check the validator rather than
+a contract, and each backend can send a different subset of them as calls.
+Instead of each backend deciding from its own reading of the vector, the
+file carries a shared vocabulary, `not_a_call_classes`, and each vector
+that some backend may not express carries `not_a_call`: every class that
+applies to it, computed from the net and the vector when generated. A
+backend skips the vectors whose classes include one it cannot express, and
+reports which.
+
+| class | applies when |
+|---|---|
+| `missing_binding` | a binding the transition reads (an argument, a declared binding or the caller) is absent; a call carries every argument |
+| `zero_caller` | the caller is the zero address, which no key signs for |
+| `malformed_marking` | `marking_in` is not a marking any storage holds (an unknown place, a negative count, a non-canonical key, a value of the wrong type), or the vector is refused as `malformed_marking` |
+| `timestamp_range` | a clock binding outside [0, 18446744073] seconds, what a u64 nanosecond timestamp (CosmWasm's `Timestamp`) holds |
+| `field_omitted` | a struct-typed binding omits a field; a typed argument (an ABI tuple, a Borsh struct) carries every field |
+| `negative_uint` | a binding of unsigned type (a uint argument, a uint map key) is negative |
+
+In version 4, 45 vectors carry a class: `missing_binding` 35 (the
+`without-<binding>` vectors and three hand-written ones), `malformed_marking`
+4, `timestamp_range` 3 (`now = 10^12`), `zero_caller` 2, `negative_uint` 1,
+`field_omitted` 0. pflow-solidity cannot express `missing_binding`,
+`negative_uint` and `malformed_marking` (`vectors::NOT_A_CALL`); `vm.prank`
+takes the zero address, `vm.warp` any time, and a struct literal writes an
+omitted field as zero, so the other three run. CEL, go-pflow and `Runtime`
+validate every vector.
+
+**In the contract manifests.** A realization manifest's vector row whose
+`result` is `not_a_contract_call` names the class the backend skipped it for,
+`"not_a_call": "<class>"`, one of the classes the vector carries
+(`tests/fresh.rs`, `not_a_contract_call_names_its_class`). Rows of any other
+result have no `not_a_call`. The field is optional within manifest format 1.2; the ontology's
+`docs/contract-manifest.md` is synced from here.

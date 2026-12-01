@@ -158,13 +158,13 @@ to special-case.
 `crates/pflow-cel/testdata/conformance.json` here and
 `cel/testdata/conformance.json` in go-pflow are the same bytes; each repo's
 test suite pins its sha256, so a change in one fails both until the copies
-and both pins agree. Version 3 (sha256 `fc1d22bc…`) holds the nets (every `erc::all()` schema,
+and both pins agree. Version 4 (sha256 `aa494f68…`) holds the nets (every `erc::all()` schema,
 every canonical standard `standards::all()` instantiated with the walk's
 genesis arguments, a token net with weights, a read arc, an inhibitor and
 capacities, and a data net with arithmetic, comparison, string and bool
 guards), the CEL text of every guard and access conjunct (which both
 implementations must write byte for byte), every net's initial marking, and
-485 proposed firings, each naming the element id of its transition
+600 proposed firings, each naming the element id of its transition
 (`transition_id`), and, for a refusal the standard maps to a custom error,
 that error (`expect.error`; 25 distinct errors across the vectors). Version 1's
 74 hand-written firings are kept (one,
@@ -172,7 +172,9 @@ that error (`expect.error`; 25 distinct errors across the vectors). Version 1's
 standards' vectors are generated from seeded walks: a valid firing of every
 transition, owner/member/stranger callers for every access-guarded one,
 missing and adverse declared bindings, one refusal of each kind and of each
-custom error the walks met, a tampered output, and int64 boundary cases (mint 2^63-1, then
+custom error the walks met, one refusal per clause with a custom error that
+fails first at that clause (E6; the eight clauses no signable transaction
+reaches are listed in `docs/standards.md`), a tampered output, and int64 boundary cases (mint 2^63-1, then
 `overflow`; a guard whose arithmetic leaves int64, `guard_error`). Each is
 checked against the native evaluator and CEL when generated, error name
 included. A `view` binding (ERC-4626 `maxWithdraw`/`maxRedeem`, ERC-5725
@@ -182,6 +184,12 @@ formulas, int64), so a contract that computes the binding itself agrees
 with every vector. `pflow_tokenmodel::Runtime` runs every vector too
 (`crates/pflow-tokenmodel/tests/conformance_runtime.rs`, which pins the same
 sha256).
+
+Version 4 (standards v2.2) also: a callback's receiver (`to`, `spender`) is
+never the caller in a `pflow/*` vector (B7); and a vector some backend cannot
+send as a contract call carries `not_a_call`, the classes that apply from the
+file's `not_a_call_classes` (B9, `docs/standards.md`). CEL, go-pflow and
+Runtime run every vector whatever its classes.
 
 Version 3 changes from version 2 (sha256 `1679ab4f…`, 415 firings): the
 `error` of each refusal; the standards v2.1 nets (OZ clause order and

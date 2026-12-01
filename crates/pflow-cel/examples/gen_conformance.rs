@@ -6,8 +6,12 @@
 //! cargo run --release -p pflow-cel --example gen_conformance > crates/pflow-cel/testdata/conformance.json
 //! ```
 //!
-//! Version 3 (version 2 plus each refusal's `error`, the custom error the
-//! standard mandates for it, and the v2.1 standards). Two kinds of vectors:
+//! Version 4 (version 3, each refusal's `error`, plus standards v2.2):
+//! a callback's receiver is never the caller (B7), every clause with a
+//! custom error has a refusal that fails there first unless
+//! [`UNREACHED_CLAUSES`] says why none can (E6), and each vector some
+//! backend cannot send as a contract call carries `not_a_call`, its
+//! classes from [`NOT_A_CALL`] (B9). Two kinds of vectors:
 //!
 //! - the hand-written ones (`firings()`, kept from version 1): every verdict
 //!   and every output marking is written by hand, from the arcs and guards
@@ -19,7 +23,8 @@
 //!   transition; for an access-guarded one, the same transaction from a
 //!   stranger, the admin and the minter; for one with declared bindings,
 //!   each missing and each bool or clock binding turned against it; one
-//!   refusal of each kind the walks met; one tampered output. Plus
+//!   refusal of each kind the walks met; one refusal per clause with a
+//!   custom error, failing first there; one tampered output. Plus
 //!   hand-built int64 boundary vectors.
 //!
 //! `guards` (the CEL text of every guard and access conjunct, which go-pflow
@@ -30,12 +35,14 @@
 //! `cel/testdata/conformance.json` and update the pinned sha256 in both
 //! repos (`tests/conformance.rs` here, `cel/conformance_test.go` there).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use pflow_cel::{action_access_cel, action_guard_cel, initial_marking, Bindings, Marking, Net};
-use pflow_tokenmodel::firing;
-use pflow_tokenmodel::standards::{self, walk, Standard};
-use pflow_tokenmodel::{erc, Schema};
+use pflow_tokenmodel::firing::{self, value};
+use pflow_tokenmodel::guard::Node;
+use pflow_tokenmodel::schema::{Action, BindingSource};
+use pflow_tokenmodel::standards::{self, reference, walk, Standard};
+use pflow_tokenmodel::{acl, erc, Schema};
 use serde_json::{json, Map, Value};
 
 const A: &str = "0x00000000000000000000000000000000000000a1";
@@ -458,6 +465,212 @@ fn tamper(v: &mut Value) -> bool {
     }
 }
 
+/// How badly a transaction's callback receivers sit with its caller
+/// (standards v2.2, B7): 2 when a hook's receiver (`to`, `spender`) is the
+/// caller, 1 when it is an account the access variants turn into the
+/// caller (the admin, the minter, the stranger), else 0. A receiver that is
+/// the caller must sign the transaction and answer the hook at once, which
+/// a backend whose receiver is a program (Solana) cannot run.
+fn receiver_clash(net: &Net, t: &str, b: &Bindings) -> u8 {
+    let Some(a) = net.schema.action_by_id(t) else { return 0 };
+    let mut worst = 0;
+    for d in a.bindings.iter().filter(|d| d.source == BindingSource::Callback) {
+        let r = b.get(&d.receiver);
+        if r.is_some() && r == b.get("caller") {
+            worst = 2;
+        } else if !a.access.is_empty()
+            && [walk::ADMIN, walk::MINTER, walk::STRANGER].iter().any(|x| r == Some(&json!(x)))
+        {
+            worst = worst.max(1);
+        }
+    }
+    worst
+}
+
+/// Whether a candidate transaction is one a signer can send: its caller is
+/// not the zero address.
+fn signable(b: &Bindings) -> bool {
+    b.get("caller") != Some(&json!(walk::ZERO))
+}
+
+/// The clause (1-based top-level `&&` conjunct of the desugared guard) a
+/// `guard_false` refusal fails at first, with its custom error.
+fn first_clause(net: &Net, m: &Marking, t: &str, b: &Bindings) -> Option<(usize, String)> {
+    let v = firing::propose_firing(net, m, t, b, &firing::Native).err()?;
+    if v.kind != firing::Kind::GuardFalse {
+        return None;
+    }
+    let a = net.schema.action_by_id(t)?;
+    let g = acl::action_guard(&net.schema, a).ok()??;
+    let n = firing::failing_clause(&net.schema, &g, m, b, &firing::Native)?;
+    Some((n, v.error))
+}
+
+/// The view bindings of `t`, computed again from the marking and the other
+/// bindings, as the contract computes them (`standards::reference`).
+fn recompute_views(net: &Net, t: &str, m: &Marking, b: &mut Bindings) {
+    let a = net.schema.action_by_id(t).unwrap();
+    for d in a.bindings.iter().filter(|d| d.source == BindingSource::View) {
+        if let Some(v) = reference::view_binding(&net.schema, t, &d.name, m, b, 0) {
+            b.insert(d.name.clone(), json!(v));
+        }
+    }
+}
+
+/// The values a one-binding mutation tries in place of `v`.
+fn mutations(v: &Value, roles: &[String], ints: &[i64]) -> Vec<Value> {
+    let addrs = [walk::ADMIN, walk::MINTER, walk::B, walk::C, walk::ZERO, walk::STRANGER];
+    match v {
+        Value::Bool(x) => vec![json!(!x)],
+        Value::String(x) if x.len() == 42 => addrs.iter().filter(|a| *a != x).map(|a| json!(a)).collect(),
+        Value::String(x) if x.len() == 66 => {
+            let mut ids: Vec<Value> = roles.iter().filter(|r| *r != x).map(|r| json!(r)).collect();
+            ids.push(json!(format!("0x{}", "11".repeat(32))));
+            ids
+        }
+        Value::Number(n) => {
+            let n = n.as_i64().unwrap_or(0);
+            let mut xs: BTreeSet<i64> = ints.iter().copied().collect();
+            xs.extend([n.saturating_sub(1), n.saturating_add(1)]);
+            xs.into_iter().filter(|x| *x >= 0 && *x != n).map(|x| json!(x)).collect()
+        }
+        Value::Array(xs) => {
+            let mut out = vec![json!([]), json!([1]), json!([1, 2])];
+            let mut more = xs.clone();
+            more.push(json!(1));
+            out.push(Value::Array(more));
+            out.retain(|x| x != v);
+            out
+        }
+        Value::Object(o) => {
+            let mut out = Vec::new();
+            for (k, f) in o {
+                for x in mutations(f, roles, ints) {
+                    let mut o2 = o.clone();
+                    o2.insert(k.clone(), x);
+                    out.push(Value::Object(o2));
+                }
+            }
+            out
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Clauses with a custom error that no transaction from a reachable marking
+/// and a signable caller makes fail first, with the reason. The generator
+/// stops if one of these is reached, or another is not (docs/standards.md,
+/// "Clauses no vector fails first").
+const UNREACHED_CLAUSES: &[(&str, &str, usize, &str)] = &[
+    ("pflow/ERC1155", "safeTransferFrom", 3, SENDER_AFTER_APPROVAL),
+    ("pflow/ERC1155", "safeBatchTransferFrom", 3, SENDER_AFTER_APPROVAL),
+    ("pflow/ERC1155", "burn", 2, SENDER_AFTER_APPROVAL),
+    ("pflow/ERC1155", "burnBatch", 2, SENDER_AFTER_APPROVAL),
+    ("pflow/Combined", "tokenSafeTransferFrom", 3, SENDER_AFTER_APPROVAL),
+    ("pflow/Combined", "tokenSafeBatchTransferFrom", 3, SENDER_AFTER_APPROVAL),
+    ("pflow/Combined", "tokenBurn", 2, SENDER_AFTER_APPROVAL),
+    ("pflow/Combined", "tokenBurnBatch", 2, SENDER_AFTER_APPROVAL),
+];
+
+/// Why ERC-1155's `ERC1155InvalidSender` clause never fails first.
+const SENDER_AFTER_APPROVAL: &str = "ERC1155InvalidSender (from != address(0)) comes after the approval clause (caller == from || operators[from][caller]): with from the zero address that clause holds only for the zero address as caller, or an operator the zero address approved, and the zero address never signs setApprovalForAll";
+
+/// The "not a call" classes (B9): why some backend cannot express a vector
+/// as a contract call. Each vector carries every class that applies, and a
+/// backend skips it for the classes it cannot express.
+const NOT_A_CALL: &[(&str, &str)] = &[
+    ("missing_binding", "a binding the transition reads (an argument, a declared binding or the caller) is absent; a call carries every argument"),
+    ("zero_caller", "the caller is the zero address, which no key signs for"),
+    ("malformed_marking", "marking_in is not a marking any storage holds (an unknown place, a negative count, a non-canonical key, a value of the wrong type), or the vector is refused as malformed_marking"),
+    ("timestamp_range", "a clock binding outside [0, 18446744073] seconds, what a u64 nanosecond timestamp (CosmWasm's Timestamp) holds"),
+    ("field_omitted", "a struct-typed binding omits a field; a typed argument (an ABI tuple, a Borsh struct) carries every field"),
+    ("negative_uint", "a binding of unsigned type (a uint argument, a uint map key) is negative"),
+];
+
+/// The value type each binding of `a` has, from its declaration or the arc
+/// keys and values that use it.
+fn binding_types(s: &Schema, a: &Action) -> BTreeMap<String, String> {
+    let mut out: BTreeMap<String, String> = a.bindings.iter().map(|d| (d.name.clone(), d.typ.clone())).collect();
+    for arc in s.arcs.iter().filter(|x| x.source == a.id || x.target == a.id) {
+        let Some(place) = s.state_by_id(&arc.source).or_else(|| s.state_by_id(&arc.target)) else { continue };
+        if place.is_token() {
+            continue;
+        }
+        let mut t = value::state_type(place);
+        for k in &arc.keys {
+            let value::ValueType::Map { key, elem } = t.clone() else { break };
+            out.entry(k.clone()).or_insert(key);
+            t = *elem;
+        }
+        // An input arc on a non-numeric place clears it: no value is read.
+        let clears = arc.target == a.id && !value::class_of(s, t.leaf()).is_numeric();
+        let v = firing::arc_value_name(s, arc, &Bindings::new());
+        if firing::arc_literal(v).is_none() && !clears {
+            out.entry(v.to_string()).or_insert_with(|| t.leaf().to_string());
+        }
+    }
+    out
+}
+
+/// The names a call of `a` must carry: the guard's (access conjunct
+/// included) free identifiers, arc keys and values, declared bindings.
+fn needed(s: &Schema, a: &Action) -> BTreeSet<String> {
+    let mut out: BTreeSet<String> = binding_types(s, a).into_keys().collect();
+    if let Ok(Some(g)) = acl::effective_guard(s, a) {
+        g.walk(&mut |n| {
+            if let Node::Identifier(i) = n {
+                if s.state_by_id(i).is_none() {
+                    out.insert(i.clone());
+                }
+            }
+        });
+    }
+    out
+}
+
+/// The "not a call" classes of one vector ([`NOT_A_CALL`]).
+fn not_a_call(net: &Net, x: &Value) -> Vec<&'static str> {
+    let s = &net.schema;
+    let Some(a) = s.action_by_id(x["transition"].as_str().unwrap()) else { return Vec::new() };
+    let b: Bindings = serde_json::from_value(x["bindings"].clone()).unwrap_or_default();
+    let m: Marking = serde_json::from_value(x["marking_in"].clone()).unwrap_or_default();
+    let violation = x["expect"]["violation"].as_str().unwrap_or("");
+    let mut out = Vec::new();
+    if needed(s, a).iter().any(|n| !b.contains_key(n)) {
+        out.push("missing_binding");
+    }
+    if b.get("caller") == Some(&json!(walk::ZERO)) {
+        out.push("zero_caller");
+    }
+    if violation == "malformed_marking" || firing::check_marking(s, &m, "marking_in").is_err() {
+        out.push("malformed_marking");
+    }
+    let clock_out = a.bindings.iter().filter(|d| d.source == BindingSource::Clock).any(|d| {
+        b.get(&d.name).and_then(Value::as_i64).is_some_and(|t| !(0..=18_446_744_073).contains(&t))
+    });
+    if clock_out {
+        out.push("timestamp_range");
+    }
+    let types = binding_types(s, a);
+    let omitted = types.iter().any(|(n, t)| match (s.struct_type(t), b.get(n)) {
+        (Some(st), Some(Value::Object(o))) => st.fields.iter().any(|f| !o.contains_key(&f.name)),
+        _ => false,
+    });
+    if omitted {
+        out.push("field_omitted");
+    }
+    let negative = |v: &Value| v.as_i64().is_some_and(|i| i < 0) || v.as_f64().is_some_and(|f| f < 0.0);
+    let neg = types.iter().filter(|(_, t)| t.starts_with("uint")).any(|(n, _)| match b.get(n) {
+        Some(Value::Array(xs)) => xs.iter().any(negative),
+        Some(v) => negative(v),
+        None => false,
+    });
+    if neg {
+        out.push("negative_uint");
+    }
+    out
+}
+
 /// The vectors for one standard: from seeded walks, for every transition
 /// the smallest valid firing found; for an access-guarded one, the same
 /// transaction from other callers (a stranger, the admin, the minter); for
@@ -465,19 +678,41 @@ fn tamper(v: &mut Value) -> bool {
 /// against it; one refused firing of each violation kind the walks met;
 /// one tampered output.
 fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
+    // Candidates rank by how their callback receivers sit with the caller
+    // (B7), then a signable caller first, then by size.
+    let rank = |t: &str, c: &(Marking, Bindings)| (receiver_clash(net, t, &c.1), !signable(&c.1), size(c));
     let mut valid: BTreeMap<String, (Marking, Bindings)> = BTreeMap::new();
     let mut refused: BTreeMap<String, (String, Marking, Bindings)> = BTreeMap::new();
+    // Per (transition, clause with a custom error), the smallest refusal
+    // that fails there first, from a signable caller (E6).
+    let mut clauses: BTreeMap<(String, usize), (Marking, Bindings)> = BTreeMap::new();
+    // Up to 100 states per transition, for the clauses the walks miss.
+    let mut states: BTreeMap<String, Vec<(Marking, Bindings)>> = BTreeMap::new();
     for seed in 1..=80u64 {
         walk::walk(s, seed, walk::steps_for(s), &mut |_, st| {
             let cand = (st.before.clone(), st.bindings.clone());
+            let seen = states.entry(st.action.to_string()).or_default();
+            if seen.len() < 100 {
+                seen.push(cand.clone());
+            }
             match st.result {
                 Ok(()) => {
                     let e = valid.entry(st.action.to_string()).or_insert_with(|| cand.clone());
-                    if size(&cand) < size(e) {
+                    if rank(st.action, &cand) < rank(st.action, e) {
                         *e = cand;
                     }
                 }
                 Err(v) => {
+                    if v.kind == firing::Kind::GuardFalse && !v.error.is_empty() && signable(&cand.1)
+                        && receiver_clash(net, st.action, &cand.1) < 2
+                    {
+                        if let Some((k, _)) = first_clause(net, &cand.0, st.action, &cand.1) {
+                            let e = clauses.entry((st.action.to_string(), k)).or_insert_with(|| cand.clone());
+                            if rank(st.action, &cand) < rank(st.action, e) {
+                                *e = cand.clone();
+                            }
+                        }
+                    }
                     // One per kind, and one per custom error a kind names.
                     let k = if v.error.is_empty() {
                         v.kind.as_str().to_string()
@@ -486,7 +721,10 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
                     };
                     let c = (st.action.to_string(), cand.0, cand.1);
                     let e = refused.entry(k).or_insert_with(|| c.clone());
-                    if size(&(&c.1, &c.2)) < size(&(&e.1, &e.2)) {
+                    let r = |c: &(String, Marking, Bindings)| {
+                        (receiver_clash(net, &c.0, &c.2), !signable(&c.2), size(&(&c.1, &c.2)))
+                    };
+                    if r(&c) < r(e) {
                         *e = c;
                     }
                 }
@@ -570,7 +808,104 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
         assert_eq!(got.as_ref(), Some(kind), "{key} {t}");
         out.push(g);
     }
+    clause_vectors(s, key, net, &mut out, clauses, &states);
     out
+}
+
+/// E6: one refusal per clause with a custom error, failing first at that
+/// clause, unless a vector already does. A clause the walks never failed
+/// first is searched for by changing one binding of a transaction the
+/// walks sent (the view bindings computed again); one still not found must
+/// be listed in [`UNREACHED_CLAUSES`].
+fn clause_vectors(
+    s: &Standard,
+    key: &str,
+    net: &Net,
+    out: &mut Vec<Gen>,
+    mut found: BTreeMap<(String, usize), (Marking, Bindings)>,
+    states: &BTreeMap<String, Vec<(Marking, Bindings)>>,
+) {
+    let n = s.name();
+    let roles: Vec<String> = net.schema.roles.iter().map(|r| r.id.clone()).collect();
+    let covered: BTreeSet<(String, usize)> = out
+        .iter()
+        .filter_map(|g| {
+            let (k, _) = first_clause(net, &g.marking_in, &g.transition, &g.bindings)?;
+            (signable(&g.bindings) && receiver_clash(net, &g.transition, &g.bindings) < 2)
+                .then(|| (g.transition.clone(), k))
+        })
+        .collect();
+    for a in &net.schema.actions {
+        let t = a.id.as_str();
+        for e in &a.errors {
+            let target = (t.to_string(), e.clause);
+            if covered.contains(&target) {
+                continue;
+            }
+            if !found.contains_key(&target) {
+                let mut best: Option<(Marking, Bindings)> = None;
+                for (m, b) in states.get(t).map(Vec::as_slice).unwrap_or(&[]) {
+                    let mut ints: BTreeSet<i64> = [0, 1, 2, 3, 5, 10, 100].into_iter().collect();
+                    for v in m.values() {
+                        if let Some(i) = v.as_i64() {
+                            ints.insert(i);
+                        }
+                    }
+                    let ints: Vec<i64> = ints.into_iter().collect();
+                    for (name, v) in b {
+                        let is_view = a.bindings.iter().any(|d| &d.name == name && d.source == BindingSource::View);
+                        if is_view {
+                            continue;
+                        }
+                        for x in mutations(v, &roles, &ints) {
+                            let mut b2 = b.clone();
+                            b2.insert(name.clone(), x);
+                            recompute_views(net, t, m, &mut b2);
+                            if !signable(&b2) || receiver_clash(net, t, &b2) >= 2 {
+                                continue;
+                            }
+                            if first_clause(net, m, t, &b2).map(|c| c.0) != Some(e.clause) {
+                                continue;
+                            }
+                            let c = (m.clone(), b2);
+                            let better = match &best {
+                                None => true,
+                                Some(bc) => (receiver_clash(net, t, &c.1), size(&c)) < (receiver_clash(net, t, &bc.1), size(bc)),
+                            };
+                            if better {
+                                best = Some(c);
+                            }
+                        }
+                    }
+                }
+                if let Some(c) = best {
+                    found.insert(target.clone(), c);
+                }
+            }
+            let listed = UNREACHED_CLAUSES.iter().find(|u| u.0 == key && u.1 == t && u.2 == e.clause);
+            match (found.get(&target), listed) {
+                (Some(_), Some(_)) => panic!("{key} {t} clause {} ({}) is listed unreached, yet a refusal fails there first", e.clause, e.error),
+                (None, None) => panic!(
+                    "{key} {t} clause {} ({}): no refusal fails there first; list it in UNREACHED_CLAUSES with why",
+                    e.clause, e.error
+                ),
+                (None, Some(_)) => continue,
+                (Some((m, b)), None) => {
+                    let g = gen(
+                        format!("{n}/{t}/clause-{}-{}", e.clause, e.error),
+                        &format!("clause {} ({}) is the first that does not hold", e.clause, e.error),
+                        key,
+                        net,
+                        t,
+                        m,
+                        b,
+                    );
+                    assert_eq!(g.expect.as_ref().map(|x| x.2.as_str()), Some(e.error.as_str()), "{key} {t}");
+                    out.push(g);
+                }
+            }
+        }
+    }
 }
 
 /// Hand-built vectors at the int64 boundary.
@@ -695,8 +1030,16 @@ fn main() {
         }));
     }
 
+    for x in firings.iter_mut() {
+        let classes = not_a_call(&by_key[x["net"].as_str().unwrap()], x);
+        if !classes.is_empty() {
+            x["not_a_call"] = json!(classes);
+        }
+    }
+    let classes: Map<String, Value> = NOT_A_CALL.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
+
     let doc = json!({
-        "about": "pflow CEL validation conformance vectors, version 3. Committed byte for byte in pflow-rs \
+        "about": "pflow CEL validation conformance vectors, version 4. Committed byte for byte in pflow-rs \
                   (crates/pflow-cel/testdata) and go-pflow (cel/testdata); both test suites pin its \
                   sha256. Generated by pflow-rs: cargo run -p pflow-cel --example gen_conformance. \
                   A firing is valid iff (a) marking_in enables the transition, the caller passes its \
@@ -712,8 +1055,14 @@ fn main() {
                   first guard clause (top-level `&&` conjunct, in order) that does not hold. A view \
                   binding (`maxWithdraw`, `vestedAmount`) is the value \
                   pflow_tokenmodel::standards::reference computes from marking_in. Version 3 adds \
-                  `error` and the v2.1 standards. See docs/standards.md.",
-        "version": 3,
+                  `error` and the v2.1 standards. Version 4 (standards v2.2): a callback's receiver \
+                  (the declared binding's `receiver`) is never the caller; every clause with a custom \
+                  error has a refusal that fails there first, unless docs/standards.md lists it as \
+                  unreachable; and a vector some backend cannot send as a contract call carries \
+                  `not_a_call`, the classes of `not_a_call_classes` that apply (each backend skips the \
+                  ones it cannot express). See docs/standards.md.",
+        "version": 4,
+        "not_a_call_classes": classes,
         "nets": net_map,
         "guards": guards,
         "initial_markings": initial,

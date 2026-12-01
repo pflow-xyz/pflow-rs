@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 /// The sha256 of `testdata/conformance.json`. go-pflow's
 /// `cel/conformance_test.go` pins the same value: change the file in one
 /// repo and both tests fail until the copies, and both pins, agree again.
-const CONFORMANCE_SHA256: &str = "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
+const CONFORMANCE_SHA256: &str = "aa494f68b828f147e2656c891dc6ba33699388a3fe45d3aeb81ad39cca4273a4";
 
 fn load() -> (Vec<u8>, Value) {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/conformance.json");
@@ -40,7 +40,7 @@ fn checksum_is_pinned() {
 #[test]
 fn erc_nets_are_the_shared_schemas() {
     let (_, doc) = load();
-    assert_eq!(doc["version"], 3);
+    assert_eq!(doc["version"], 4);
     for (origin, name, schema) in pflow_tokenmodel::erc::all() {
         let key = format!("{origin}/{name}");
         assert_eq!(
@@ -69,6 +69,58 @@ fn erc_nets_are_the_shared_schemas() {
                     .any(|f| f["transition_id"] == id && f["expect"]["valid"] == true),
                 "no valid vector for {id}"
             );
+        }
+    }
+}
+
+/// B7: no `pflow/*` vector makes a callback's receiver (the declared
+/// binding's `receiver`, `to` or `spender`) its caller, so a backend whose
+/// receiver is a program that cannot sign can run every one.
+#[test]
+fn callback_receivers_are_not_the_caller() {
+    let (_, doc) = load();
+    let mut n = 0;
+    for f in doc["firings"].as_array().unwrap() {
+        let net = f["net"].as_str().unwrap();
+        if !net.starts_with("pflow/") {
+            continue;
+        }
+        let actions = doc["nets"][net]["schema"]["actions"].as_array().unwrap();
+        let a = actions.iter().find(|a| a["id"] == f["transition"]).unwrap();
+        for d in a["bindings"].as_array().into_iter().flatten() {
+            if d["source"] != "callback" {
+                continue;
+            }
+            let r = d["receiver"].as_str().expect("a callback binding names its receiver");
+            let b = &f["bindings"];
+            if !b[r].is_null() {
+                assert_ne!(b[r], b["caller"], "{}: receiver {r} is the caller", f["name"]);
+                n += 1;
+            }
+        }
+    }
+    assert!(n > 50, "{n}");
+}
+
+/// B9: every class a vector carries is one the file describes.
+#[test]
+fn not_a_call_classes_are_the_vocabulary() {
+    let (_, doc) = load();
+    let classes = doc["not_a_call_classes"].as_object().unwrap();
+    for name in [
+        "missing_binding",
+        "zero_caller",
+        "malformed_marking",
+        "timestamp_range",
+        "field_omitted",
+        "negative_uint",
+    ] {
+        assert!(classes.contains_key(name), "{name}");
+    }
+    assert_eq!(classes.len(), 6);
+    for f in doc["firings"].as_array().unwrap() {
+        for c in f["not_a_call"].as_array().into_iter().flatten() {
+            assert!(classes.contains_key(c.as_str().unwrap()), "{}: {c}", f["name"]);
         }
     }
 }

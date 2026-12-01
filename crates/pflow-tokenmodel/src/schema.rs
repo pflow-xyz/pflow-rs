@@ -217,6 +217,12 @@ pub struct Binding {
     /// (`maxWithdraw(owner)`): the backend's specification, not code.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub call: String,
+    /// For a `callback` binding, the argument the hook is called on (`to`,
+    /// `spender`): the receiver, an account distinct from the caller in
+    /// every conformance vector, so a backend whose receiver is a program
+    /// that cannot sign (Solana) can run them. Standards v2.2.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub receiver: String,
 }
 
 /// An access-control role: OpenZeppelin `AccessControl`'s `bytes32` role

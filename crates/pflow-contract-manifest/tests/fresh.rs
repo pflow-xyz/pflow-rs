@@ -115,7 +115,7 @@ fn both_realization_manifests_name_one_suite_and_version() {
     // The label is read off the pinned conformance file, once, for both.
     assert_eq!(
         pflow_contract_manifest::suite(),
-        "pflow-cel/conformance.json@3"
+        "pflow-cel/conformance.json@4"
     );
     let all = pflow_contract_manifest::all();
     for (name, body) in &all {
@@ -265,4 +265,41 @@ fn clause_cel_is_the_guard_cel_conformance_carries() {
         }
     }
     assert!(checked >= 100, "too few guards checked: {checked}");
+}
+
+/// B9: a vector Solidity does not run names the "not a call" class it was
+/// skipped for, one the vector carries, from the file's vocabulary.
+#[test]
+fn not_a_contract_call_names_its_class() {
+    let doc: serde_json::Value = serde_json::from_str(pflow_contract_manifest::CONFORMANCE_JSON).unwrap();
+    let classes = doc["not_a_call_classes"].as_object().unwrap();
+    let carried = |id: &str| -> Vec<String> {
+        doc["firings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["name"] == id)
+            .and_then(|f| f["not_a_call"].as_array().cloned())
+            .unwrap_or_default()
+            .iter()
+            .map(|c| c.as_str().unwrap().to_string())
+            .collect()
+    };
+    let all = pflow_contract_manifest::all();
+    let sol: serde_json::Value = serde_json::from_str(&all[1].1).unwrap();
+    let mut n = 0;
+    for net in sol["nets"].as_array().unwrap() {
+        for v in net["vectors"].as_array().unwrap() {
+            let id = v["id"].as_str().unwrap();
+            if v["result"] == "not_a_contract_call" {
+                let c = v["not_a_call"].as_str().unwrap_or_else(|| panic!("{id}: no class"));
+                assert!(classes.contains_key(c), "{id}: {c} is not in the vocabulary");
+                assert!(carried(id).iter().any(|x| x == c), "{id}: the vector does not carry {c}");
+                n += 1;
+            } else {
+                assert!(v.get("not_a_call").is_none(), "{id}");
+            }
+        }
+    }
+    assert!(n > 0);
 }
