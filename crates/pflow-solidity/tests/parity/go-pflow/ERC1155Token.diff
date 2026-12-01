@@ -1,0 +1,17 @@
++    uint256 public currentEpoch;
++    function setApprovalForAll(address owner, address operator, bool isApproved) external {
++        operators[owner][operator] = isApproved;
+-    function setApprovalForAll(address owner, address operator, uint256 amount) external {
+-        operators[owner][operator] = amount;
++    function balanceOf(address account, uint256 id) external view returns (uint256) {
++        return balances[id][account];
+-    function balanceOf(address account) external view returns (uint256) {
+-        return balances[account];
++    // WARNING: Remove these before deploying to mainnet.
+-    // WARNING: These functions are for local development/testing only.
+-    // NEVER deploy a contract with these functions to mainnet or any network with real value.
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the previous owner (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the original owner from deployment (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION

@@ -1,0 +1,2 @@
++        delete owners[tokenId];
++        delete creators[tokenId];

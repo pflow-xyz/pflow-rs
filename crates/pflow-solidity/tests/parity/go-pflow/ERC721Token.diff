@@ -1,0 +1,29 @@
++    uint256 public currentEpoch;
++    function transferFrom(address from, address to, uint256 tokenId, uint256 amount) external {
+-    function transferFrom(address from, address to, uint256 tokenId, uint256 amount, bool approved, uint256 owners) external {
++        delete approved[tokenId];
++        owners[tokenId] = to;
+-        owners[tokenId] = amount;
++    function approve(address to, uint256 tokenId) external {
+-    function approve(uint256 tokenId, uint256 amount, uint256 owners) external {
++        approved[tokenId] = to;
+-        approved[tokenId] = amount;
++    function setApprovalForAll(address owner, address operator, bool isApproved) external {
++        operators[owner][operator] = isApproved;
+-    function setApprovalForAll(address owner, address operator, uint256 amount) external {
+-        operators[owner][operator] = amount;
++    function mint(address to, uint256 tokenId, uint256 amount) external onlyOwner {
+-    function mint(address to, uint256 tokenId, uint256 amount, uint256 owners) external onlyOwner {
++        owners[tokenId] = to;
+-        owners[tokenId] = amount;
++    function burn(address from, uint256 tokenId, uint256 amount) external {
+-    function burn(address from, uint256 tokenId, uint256 amount, bool approved, uint256 owners) external {
++        delete owners[tokenId];
++    // WARNING: Remove these before deploying to mainnet.
+-    // WARNING: These functions are for local development/testing only.
+-    // NEVER deploy a contract with these functions to mainnet or any network with real value.
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the previous owner (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the original owner from deployment (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION

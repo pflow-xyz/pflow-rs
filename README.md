@@ -39,6 +39,7 @@ held to go-pflow's goldens, and runs in the browser as
 | `pflow-results` | Structured simulation results (types, analysis, builder, io) |
 | `pflow-visualization` | SVG rendering for Petri nets and ODE solutions |
 | `pflow-tropical` | Tropical semiring (max-plus algebra) for Petri net analysis; Rust-only |
+| `pflow-solidity` | Solidity contracts from token-model schemas (port of go-pflow's `codegen/solidity`, in step with bitwrap-io's production compiler), and a harness that generates Foundry tests from the net so every transition fired in pflow and called on the contract must agree; `make verify` runs it over every ERC example ([docs/solidity.md](docs/solidity.md)) |
 | `pflow-zk` | ZK proof traits (`PetriProver`), `IncidenceMatrix` extraction, `fire_transition()` |
 | `pflow-zk-arkworks` | Groth16 prover over BN254 with Poseidon hashing (structural R1CS) |
 | `pflow-cli` | `pflow` command-line binary, modelled on go-pflow's `cmd/pflow` |
@@ -46,7 +47,7 @@ held to go-pflow's goldens, and runs in the browser as
 | `pflow-wasm` | The browser build, on npm as [`@pflow-xyz/pflow-wasm`](crates/pflow-wasm/npm/README.md): fire a net, run the ODE and the portable SSA, explore its reachable states, from one self-contained ES module. The same engine is a local MCP server, [`@pflow-xyz/pflow-mcp`](crates/pflow-wasm/mcp/README.md) (`npx -y @pflow-xyz/pflow-mcp`), which also answers the pflow.xyz/mcp tools offline |
 | `pflow-engine` | The CID-checked engine: one reproducible wasm32 module that takes a model's JSON-LD bytes and the CID you expect, refuses a mismatch, and runs check, validate, verify, invariants, incidence, sde, simulate, ssa, reachability or fire with a re-derivable `verdict_sha256`. Built bit for bit the same on any host by `scripts/build-wasm-repro.sh` ([docs/reproducible-engine.md](docs/reproducible-engine.md)); not on crates.io |
 | `pflow-hosted` | The pflow.xyz/mcp tools (check, cid, edit, export, info, incidence, invariants, validate, verify, sde, what_if, bundle_*) with the hosted names, arguments and answer shapes, over pflow-rs engines; built into `@pflow-xyz/pflow-mcp`, not on crates.io |
-| `pflow` | Umbrella crate: re-exports `pflow-core`, `pflow-dsl`, `pflow-solver` and `pflow-tokenmodel` as modules, a few common items (`PetriNet`, `solve`, `simulate_ssa`, `schema!`, ...), and `pflow-zk`/`pflow-zk-arkworks` behind the `zk`/`zk-arkworks` features. The other crates are used directly |
+| `pflow` | Umbrella crate: re-exports `pflow-core`, `pflow-dsl`, `pflow-solver` and `pflow-tokenmodel` as modules, a few common items (`PetriNet`, `solve`, `simulate_ssa`, `schema!`, ...), `pflow-zk`/`pflow-zk-arkworks` behind the `zk`/`zk-arkworks` features, `pflow-cel` behind `cel`, and `pflow-solidity` behind `solidity`. The other crates are used directly |
 
 How far each crate is from go-pflow parity is tracked in `ROADMAP.md`'s
 Status table.
@@ -331,6 +332,33 @@ use pflow_dsl::generate_rust_from_dsl;
 let code = generate_rust_from_dsl(dsl_input, "mymodule", "make_schema").unwrap();
 // Outputs a Rust function that constructs the schema
 ```
+
+## Smart Contracts
+
+Compile a token-model schema straight to a Solidity contract (`pflow-solidity`,
+or `pflow = { features = ["solidity"] }`):
+
+```rust
+let schema = pflow_tokenmodel::erc::bitwrap::erc020("MyToken");
+let sol = pflow_solidity::generate(&schema)?;            // with test helpers
+let prod = pflow_solidity::generate_production(&schema)?; // without
+```
+
+Each transition becomes a function: guards become `require`s, arcs become
+storage updates, and every transition emits an event. To check what was
+generated, run:
+
+```sh
+make verify    # needs Foundry (forge) on PATH
+```
+
+This compiles every ERC example (ERC-20, ERC-721, ERC-1155, ERC-4626,
+ERC-5725, a ZK poll, and a combined schema) with solc. It then runs the
+Foundry tests the harness generates from each net. Firing a transition in
+pflow and calling the contract must leave the same storage, emit the same
+event and reject the same inputs. Currently 115 tests are generated, and all
+pass. The parity record against go-pflow and bitwrap-io is in
+[docs/solidity.md](docs/solidity.md), with a worked ERC-20 example.
 
 ## ZK Proofs
 

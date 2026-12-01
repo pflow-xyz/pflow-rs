@@ -1,0 +1,14 @@
++    uint256 public currentEpoch;
+-        allowances[owner][spender] -= amount;
++        totalSupply += 1;
+-        totalSupply += amount;
++        totalSupply -= 1;
+-        totalSupply -= amount;
++    // WARNING: Remove these before deploying to mainnet.
+-    // WARNING: These functions are for local development/testing only.
+-    // NEVER deploy a contract with these functions to mainnet or any network with real value.
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the previous owner (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the original owner from deployment (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION

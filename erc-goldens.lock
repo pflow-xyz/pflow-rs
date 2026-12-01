@@ -6,6 +6,23 @@
 # source: github.com/stackdump/bitwrap-io @ eac38b1962724eeb9f4a099bf099c9e8d25713a4
 #
 # <sha256>  <path in this repo>
+fffea154bfb991fe0359c91a5b94e908c5852933700b39a256470eddc596312a  crates/pflow-solidity/tests/fixtures/bitwrap/ERC1155.production.sol
+5486fce3447f78b1ed348f974d69f145270949172ee6bddff9b04aa74bd3bfb1  crates/pflow-solidity/tests/fixtures/bitwrap/ERC1155.sol
+645dd7f025a0ab325f7e1ba22c8e73183a1702eb9ff659ccfd4b58e82bdb4e46  crates/pflow-solidity/tests/fixtures/bitwrap/ERC20.production.sol
+211031faf39a57b9cc55b5afd11fdf58451500526136b9fa99c1d2bb73364453  crates/pflow-solidity/tests/fixtures/bitwrap/ERC20.sol
+369a7a705117ce8f794ad48b77b8805dfc13ed1cabb784843d9d86f91da11fde  crates/pflow-solidity/tests/fixtures/bitwrap/ERC4626.production.sol
+13abea0d106034fed20489451df88f6c6e76b60b960f2febd317be197067c78f  crates/pflow-solidity/tests/fixtures/bitwrap/ERC4626.sol
+0691ac620472c52abb1aee9aeee5280fd86ee84ad0628b71f604dd8deba0d846  crates/pflow-solidity/tests/fixtures/bitwrap/ERC5725.production.sol
+a74444fd8d36a839d001c5300acd9769246118511c19c0b665424c8ec0d11782  crates/pflow-solidity/tests/fixtures/bitwrap/ERC5725.sol
+2e66acf144aa4328493a416d64752c89de549f47f5602059a37e5434e9501fc8  crates/pflow-solidity/tests/fixtures/bitwrap/ERC721.production.sol
+c76bbe547b24381d09aae6bc4db89394e4024b8ec34c755341fa20cb1a8c91ea  crates/pflow-solidity/tests/fixtures/bitwrap/ERC721.sol
+38e78e4e3c6185e002323ca12814b50813db02ff8b174898f67fec56b20c4dfa  crates/pflow-solidity/tests/fixtures/bitwrap/ZKPoll.production.sol
+ff7b9e3cd2cf6abc504db9db7713935264d69446582a6ba15d95a5f79c5f22e4  crates/pflow-solidity/tests/fixtures/bitwrap/ZKPoll.sol
+7ccb9b097308ad9696554bb8634d6aebb733a0f6e1bbe13e801a39050d38778d  crates/pflow-solidity/tests/fixtures/go-pflow/Counter.sol
+a3a5c13226a58abfd639d307ef2692bda9fbfe15b259e50b2e8131e95c570ec4  crates/pflow-solidity/tests/fixtures/go-pflow/ERC1155Token.sol
+bfd6548bbc2c4b64eebf916adb5a8c489e5290ef10238f928021c842aa0cef9e  crates/pflow-solidity/tests/fixtures/go-pflow/ERC20Token.sol
+1e6bc39336d1f9f90985738750efe162d3b3397cd4c34a8e3552e9ad6329f301  crates/pflow-solidity/tests/fixtures/go-pflow/ERC721Token.sol
+8a1f55699b08e5b0acb7b65bdd9b78aff2d9d371fe59011ba314a842c2667c43  crates/pflow-solidity/tests/fixtures/go-pflow/TestToken.sol
 8f40d4b82be0d3ea4f2e4a74eb3e545e550e00e261e8f36d8a140dc24107dab4  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/Combined.schema.json
 54f09d149bd8b2485857f7e6524f260e370c9b4924e7ddb7594c07305c9b71c6  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ERC1155.schema.json
 65ed75651fb187131da1b922e28bbe3757416d6a6e3046a06e19d02d57b4327e  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ERC20.schema.json

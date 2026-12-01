@@ -1,0 +1,2 @@
++        delete approved[tokenId];
++        delete owners[tokenId];

@@ -1144,6 +1144,7 @@ dependencies = [
  "pflow-core",
  "pflow-dsl",
  "pflow-macros",
+ "pflow-solidity",
  "pflow-solver",
  "pflow-tokenmodel",
  "pflow-zk",
@@ -1348,6 +1349,16 @@ dependencies = [
  "pflow-core",
  "pflow-solver",
  "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "pflow-solidity"
+version = "0.3.0"
+dependencies = [
+ "pflow-metamodel",
+ "pflow-tokenmodel",
  "serde_json",
  "thiserror",
 ]
