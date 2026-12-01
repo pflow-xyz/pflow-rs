@@ -279,7 +279,7 @@ Behaviour kept from Go that a model author should know about:
 <!-- end parity table -->
 
 Cells are transitions realized · conformance vectors the backend agrees with,
-out of that net's vectors in pflow-cel's v2 suite (sha256 `1679ab4f…`). For
+out of that net's vectors in pflow-cel's v3 suite (sha256 `fc1d22bc…`). For
 Solidity, "known" counts the vectors listed as known disagreements and "n/a"
 the vectors no contract call can express. The table is generated from the
 contract manifests (`make contract-manifests`), and a test fails when it is
@@ -302,12 +302,14 @@ Every transition `t` has two functions:
   `permit(owner, spender, value, deadline, v, r, s)`, and so on
   (`plan::SIGS`). The net pins some arguments with its guard. Examples are
   ERC-20 `approve`'s `current == allowances[caller][spender]`, ERC-4626's
-  `shares == ...`, and AccessControlEnumerable's `index`, `count` and
-  `moved`. `t` derives these from storage (`plan::Derivation`). It also
-  computes the declared bindings: `clock` is `block.timestamp`; `view` is
-  a public view over storage (`maxWithdraw`, `maxRedeem`, `vestedPayout`);
-  `signature` is EIP-712 plus `ecrecover`, with OZ's `Permit` type hash and
-  domain; `verifier` is a call to the `IPflowVerifier` passed to the
+  `shares == ...`, and AccessControlEnumerable's `index` (from
+  `roleMemberPositions`), `count`, `shift` and `moved`. `t` derives these
+  from storage (`plan::Derivation`). It also computes the declared bindings:
+  `clock` is `block.timestamp`; `view` is a public view over storage
+  (`maxWithdraw`, `maxRedeem`, `vestedPayout`); `signature` is EIP-712 plus
+  `ecrecover`, with OZ's `Permit` type hash and a domain named for the
+  token, giving the recovered `signer` (`address(0)` for an `s` in the
+  upper half, which OZ's `ECDSA` refuses); `verifier` is a call to the `IPflowVerifier` passed to the
   constructor. Then `t` fires the net. Last, it calls the receiver hook that a
   `callback` binding names (OZ calls hooks after the state change) and
   checks the clauses that read the hook's answer. Where a standard has a
@@ -317,53 +319,68 @@ Every transition `t` has two functions:
   (`PflowInsufficientTokens`); the access modifier, with OZ's errors
   `OwnableUnauthorizedAccount(account)` and
   `AccessControlUnauthorizedAccount(account, role)`; then each guard clause
-  as written, which reverts `PflowGuardFalse(n)`. Two clauses revert
-  with OZ's own error instead: Ownable's `newOwner != address(0)`
-  (`OwnableInvalidOwner`) and `callerConfirmation == caller`
-  (`AccessControlBadConfirmation`). The effect comes next, inputs then outputs
+  as written. A clause the net maps to a custom error (`Action.errors`,
+  standards v2.1) reverts with it and its arguments, such as
+  `ERC20InsufficientBalance(caller, balances[caller], value)` or
+  `ERC721IncorrectOwner(from, tokenId, owners[tokenId])`. Any other clause
+  reverts `PflowGuardFalse(n)`. The clauses that read a receiver hook's
+  answer are checked after the hook, in `_pflow_t_after`, which is also
+  handed the names their errors read. The effect comes next, inputs then outputs
   in arc order. Its arithmetic keeps to the firing rule's `int64`: it reverts
   `PflowUnderflow` or `PflowOverflow`, and guard arithmetic that leaves
   `int64` reverts `PflowGuardError`. Last comes the declared event, with
-  arguments that read places taken before the effect.
+  arguments that read places taken before the effect, then the events the
+  action also emits when their condition holds (`Action.emits`: ERC-5192
+  `Locked` on a locking `safeMint`).
 
 The deployment parameters (`genesis`) are the constructor's arguments, and
 the constructor writes the net's initial marking. It emits the events OZ's
 constructors emit: `OwnershipTransferred(0, owner)`, and
-`RoleGranted(role, account, deployer)` for each initial grant. No ownership
+`RoleGranted(role, account, deployer)` for each initial grant, then the
+net's `genesis_events` (`RoleAdminChanged(role, DEFAULT_ADMIN_ROLE,
+DEFAULT_ADMIN_ROLE)` for each granted role, as an OZ constructor that calls
+`_setRoleAdmin` does). The genesis parameters the declared views read
+(`name`, `symbol`, `decimals`, `baseURI`, `uri`) are kept in storage. No ownership
 surface the net does not state is generated. Roles are `bytes32 public
 constant`s that equal their declared ids. The places are public state
 variables under their own names, so `owner()`, `totalSupply()`, `nonces()`,
 `locked()` and `userExpires()` are the standards' getters. OZ's view names
 (`balanceOf`, `allowance`, `ownerOf`, `getApproved`, `isApprovedForAll`,
 `hasRole`, `getRoleAdmin`, `getRoleMember`, `getRoleMemberCount`,
-`getRoleMembers`, `totalSupply(id)`, `userOf`, `DOMAIN_SEPARATOR`) are added
-when their places are there.
+`getRoleMembers`, `totalSupply(id)`, `balanceOfBatch`, `userOf`,
+`DOMAIN_SEPARATOR`) are added when their places are there. The net's
+declared views (`Schema.views`: `name`, `symbol`, `decimals`, `tokenURI`,
+`uri`) are generated as declared, `tokenURI` with OZ's rule. So is
+`supportsInterface`, which answers the ids `Schema.interfaces` lists.
 
-A net can pin an index into an address enumeration, as
-AccessControlEnumerable does: `roleMembers[role][index] == account`. For such
-a place the contract keeps an inverse index, `_pflowPos_<place>`, so that the
-external function can derive `index`.
+A net can pin an index into an address enumeration with
+`M[k..][index] == account`. For such a place the contract keeps an inverse
+index, `_pflowPos_<place>`, so that the external function can derive
+`index`. Since standards v2.1 no canonical net needs it:
+AccessControlEnumerable keeps the positions itself (`roleMemberPositions`).
 
 The ZKPoll contract takes the proof verifier's address as a constructor
 argument after its genesis parameters, and calls
 `IPflowVerifier.verifyProof(proof, [nullifier, choice, weight])`.
 pflow-solidity does not generate circuits or the Groth16 verifier: deploy one
-behind that interface. Declared events that no transition emits stay
-declared and are never emitted: `RoleAdminChanged` (there is no
-`setRoleAdmin` transition) and ERC-5192's `Locked`/`Unlocked`.
+behind that interface. Since standards v2.1 every declared event is
+emitted: `RoleAdminChanged` at genesis, ERC-5192's `Locked` on a locking
+mint (`Unlocked` is no longer declared).
 
 ### Conformance vectors
 
 `make verify-solidity` runs `examples/verify_standards`, which writes a
 Foundry project (`target/solidity-standards`). That project holds one test
-per `pflow/*` vector of pflow-cel's conformance suite (v2, 341 vectors over
+per `pflow/*` vector of pflow-cel's conformance suite (v3, 411 vectors over
 the 14 nets). Each test deploys `<Name>Harness` with the walks' genesis
 arguments. It loads the vector's `marking_in`, plus a zero wherever the
 genesis marking holds something the vector does not. Then it fires the
 transition through the harness, with every argument explicit, and requires
 what the net requires. A valid firing must leave the output marking in
 storage and emit the declared event. An invalid one must revert with the
-exact data the violation maps to. A `marking_mismatch` vector fires validly,
+exact data the violation maps to: for `guard_false`, the failing clause's
+custom error with its arguments evaluated over the vector, which is the
+vector's `expect.error`, or `PflowGuardFalse(n)` when the net maps none. A `marking_mismatch` vector fires validly,
 and the test checks that the storage differs from the tampered output at the
 vector's place. The 74 vectors of the frozen `erc::` nets, Gate and Shop are
 not compiled by this emitter: `tests/parity.rs` holds the frozen nets.
@@ -371,30 +388,32 @@ not compiled by this emitter: `tests/parity.rs` holds the frozen nets.
 The contract computes some bindings that the vector also states. The clock
 is warped to the vector's `now`. `vestedPayout` without a clock binding is
 warped to a block time at which the contract computes the vector's value.
-The harness takes the callback, signature and verifier verdicts as
+The harness takes the callback, signature and verifier answers as
 arguments: it stands in for the receiver, the signer and the verifier.
 
 | class | vectors | what the test does |
 |---|---|---|
-| agree | 307 | the contract does what the vector says |
-| known disagreement | 2 | a `view` binding computed from the marking differs from the vector's random one and changes the outcome; the test holds the contract to the net under the computed value |
+| agree | 379 | the contract does what the vector says |
+| known disagreement | 0 | (v2 had 2: a `view` binding drawn at random) |
 | not a contract call | 32 | a declared binding is missing; an ABI call carries every argument, and the contract computes or is handed each declared binding |
 
-The known disagreements are pinned in `vectors::KNOWN_DISAGREEMENTS`:
-`Combined/vaultWithdraw/underflow` (the computed `maxWithdraw` refuses at
-clause 2, before the effect would underflow) and `ERC5725/revoke/valid`
-(`vestedPayout` at the vector's `now` is not the vector's `vestedAmount`).
-`tests/standards.rs` fails if a listed vector agrees or an unlisted one
+Since v3 the vectors' `view` bindings are what the contract computes
+(`pflow_tokenmodel::standards::reference`), so `vectors::KNOWN_DISAGREEMENTS`
+is empty. v2's `Combined/vaultWithdraw/underflow` and
+`ERC5725/revoke/valid` are gone. `tests/standards.rs` fails if a vector
 disagrees.
 
 The harness bypasses the public functions, so `test/Wrappers.t.sol` checks
 them end to end. It signs a real EIP-712 permit with `vm.sign`, then checks
-that a replay, an expired deadline and a mirrored (high) `s` are refused,
+that a replay (`ERC2612InvalidSigner`), an expired deadline
+(`ERC2612ExpiredSignature`) and a mirrored (high) `s` are refused, the last
 as OZ's `ECDSA` refuses one. It sends ERC-721 tokens to receivers that
-accept, answer wrongly and revert. It checks that an ERC-1363
-`transferAndCall` to an account without code is refused. And it runs
-ERC-4626 deposit, harvest and withdraw, and ERC-5725 create, claim and
-revoke, at the block time.
+accept, answer wrongly and revert (`ERC721InvalidReceiver`; OZ would bubble
+a reverting receiver's reason). It checks that an ERC-1363
+`transferAndCall` to an account without code is refused
+(`ERC1363InvalidReceiver`). And it runs ERC-4626 deposit, harvest and
+withdraw (`ERC20InsufficientAllowance`, `ERC4626ExceededMaxWithdraw`), and
+ERC-5725 create, claim and revoke, at the block time.
 
 ### OpenZeppelin differential
 
@@ -414,13 +433,33 @@ views. A difference must be one of these, or the test fails:
 | `noop-renounce` | ruled | same | the same for renouncing a role the caller lacks |
 | `infinite-allowance` | ruled | ERC20 | `approve(spender, type(uint256).max)`: OZ never spends it down; the net's values stop at `int64` (`PflowOverflow`) |
 | `zero-address-caller` | ruled | ERC20 | OZ refuses `msg.sender == address(0)` as a sender, approver or spender; the net does not check it, and no transaction has that sender |
-| `zero-address-member` | finding (v2.1) | Enumerable | address(0) is an empty slot of `roleMembers`, so the net cannot hold that member. After a revoke, the enumeration differs from OZ's (`test_finding_zero_address_member`) |
-| `erc20-error-data` | finding (v2.1) | ERC20 | the net reverts `PflowGuardFalse(n)` where OZ reverts `ERC20InvalidSender/Receiver/Spender` or `ERC20InsufficientBalance/Allowance`. OZ also spends the allowance before it checks the receiver (`test_finding_erc20_error_data`) |
 
-Each one also has a deterministic test (`test_ruled_*`, `test_finding_*`),
-which fails if the divergence disappears or changes. The seeded sequences
-must produce every ruled divergence of their standard. The generated Ownable
-must not diverge at all.
+These five are the only divergences left. Each one also has a
+deterministic test (`test_ruled_*`), which fails if the divergence
+disappears or changes. The seeded sequences must produce every ruled
+divergence of their standard (each ACL sequence opens with a grant of a
+held role), and the generated Ownable must not diverge at all. v2's two
+findings were fixed in standards v2.1, and their tests now require
+agreement. `test_agree_zero_address_member`: address(0) is an Enumerable
+member like any other (the sequences grant and revoke it too), and the
+enumeration after a revoke is OZ's. `test_agree_erc20_error_data`: OZ's
+errors with OZ's data, the allowance checked before the receiver.
+
+The OZ ERC20 preset's constructor calls `_setRoleAdmin(MINTER_ROLE,
+DEFAULT_ADMIN_ROLE)`, which is what the net's genesis states, so the
+constructor events agree.
+
+`test/Views.differential.t.sol` holds the declared views to OZ's presets.
+`supportsInterface` must answer alike for every id involved
+(`type(I).interfaceId` of IERC165, IAccessControl(Enumerable), IERC721,
+IERC721Metadata, IERC1155, IERC1155MetadataURI and IERC1363, as solc
+computes them from OZ's interfaces, plus EIP-4907's and EIP-5192's and two
+ids no one supports). It also checks ERC-20 `name`, `symbol` and
+`decimals`, ERC-721 `name`, `symbol` and `tokenURI` (a nonexistent token's
+revert data, a minted token, an empty base), and ERC-1155 `uri` and
+`balanceOfBatch` (and its unequal-lengths revert data). The OZ ERC721 and
+ERC1155 wizard presets are compiled from the vendored subset, which now
+includes them.
 
 ## Sibling backends
 
