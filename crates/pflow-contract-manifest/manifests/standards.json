@@ -77,6 +77,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "address(0)"
+            ],
+            "error": "OwnableInvalidOwner",
+            "signature": "OwnableInvalidOwner(address)"
+          },
           "expr": "(newOwner != address(0))",
           "guard": "pflow/Ownable#guard:transferOwnership",
           "id": "pflow/Ownable#clause:transferOwnership/1",
@@ -183,6 +190,17 @@
           "transition": "pflow/AccessControl#transition:grantRole"
         },
         {
+          "clause": "pflow/AccessControl#clause:renounceRole/1",
+          "id": "pflow/AccessControl#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/AccessControl#transition:renounceRole"
+        },
+        {
           "clause": null,
           "id": "pflow/AccessControl#acl:revokeRole/onlyRole",
           "kind": "acl",
@@ -244,6 +262,7 @@
           "weight": 1
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/AccessControl#guard:grantRole",
           "id": "pflow/AccessControl#clause:grantRole/1",
@@ -253,6 +272,11 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/AccessControl#guard:renounceRole",
           "id": "pflow/AccessControl#clause:renounceRole/1",
@@ -264,6 +288,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/AccessControl#guard:renounceRole",
           "id": "pflow/AccessControl#clause:renounceRole/2",
@@ -273,6 +298,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/AccessControl#guard:revokeRole",
           "id": "pflow/AccessControl#clause:revokeRole/1",
@@ -397,6 +423,20 @@
           "transition": "pflow/AccessControl#transition:revokeRole"
         },
         {
+          "id": "pflow/AccessControl#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/AccessControl#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
           "acl": true,
           "exported": true,
           "id": "pflow/AccessControl#place:roleAdmin",
@@ -494,6 +534,17 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/AccessControlEnumerable#transition:grantRole"
+        },
+        {
+          "clause": "pflow/AccessControlEnumerable#clause:renounceRole/1",
+          "id": "pflow/AccessControlEnumerable#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/AccessControlEnumerable#transition:renounceRole"
         },
         {
           "clause": null,
@@ -762,6 +813,7 @@
           "weight": 1
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/AccessControlEnumerable#guard:grantRole",
           "id": "pflow/AccessControlEnumerable#clause:grantRole/1",
@@ -771,6 +823,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(index == (roleMemberCount[role] + 1))",
           "guard": "pflow/AccessControlEnumerable#guard:grantRole",
           "id": "pflow/AccessControlEnumerable#clause:grantRole/2",
@@ -780,6 +833,11 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/1",
@@ -791,6 +849,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/2",
@@ -800,6 +859,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(index == roleMemberPositions[role][callerConfirmation])",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/3",
@@ -809,6 +869,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(count == roleMemberCount[role])",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/4",
@@ -818,6 +879,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(shift == (roleMemberCount[role] - index))",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/5",
@@ -827,6 +889,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/6",
@@ -836,6 +899,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
           "id": "pflow/AccessControlEnumerable#clause:revokeRole/1",
@@ -845,6 +909,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(index == roleMemberPositions[role][account])",
           "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
           "id": "pflow/AccessControlEnumerable#clause:revokeRole/2",
@@ -854,6 +919,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(count == roleMemberCount[role])",
           "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
           "id": "pflow/AccessControlEnumerable#clause:revokeRole/3",
@@ -863,6 +929,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(shift == (roleMemberCount[role] - index))",
           "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
           "id": "pflow/AccessControlEnumerable#clause:revokeRole/4",
@@ -872,6 +939,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))",
           "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
           "id": "pflow/AccessControlEnumerable#clause:revokeRole/5",
@@ -1003,6 +1071,27 @@
           "name": "revokeRole",
           "refs": [],
           "transition": "pflow/AccessControlEnumerable#transition:revokeRole"
+        },
+        {
+          "id": "pflow/AccessControlEnumerable#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/AccessControlEnumerable#interface:IAccessControlEnumerable",
+          "interface_id": "0x5a05180f",
+          "kind": "interface",
+          "name": "IAccessControlEnumerable",
+          "refs": []
+        },
+        {
+          "id": "pflow/AccessControlEnumerable#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
         },
         {
           "acl": true,
@@ -1174,6 +1263,17 @@
           "transition": "pflow/ERC20#transition:mint"
         },
         {
+          "clause": "pflow/ERC20#clause:renounceRole/1",
+          "id": "pflow/ERC20#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC20#transition:renounceRole"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC20#acl:revokeRole/onlyRole",
           "kind": "acl",
@@ -1185,6 +1285,17 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/ERC20#transition:revokeRole"
+        },
+        {
+          "clause": "pflow/ERC20#clause:transferFrom/1",
+          "id": "pflow/ERC20#acl:transferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/ERC20#transition:transferFrom"
         },
         {
           "arc_type": "normal",
@@ -1399,6 +1510,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/ERC20#guard:approve",
           "id": "pflow/ERC20#clause:approve/1",
@@ -1410,6 +1528,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == allowances[caller][spender])",
           "guard": "pflow/ERC20#guard:approve",
           "id": "pflow/ERC20#clause:approve/2",
@@ -1419,6 +1538,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC20#guard:burn",
           "id": "pflow/ERC20#clause:burn/1",
@@ -1430,6 +1558,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/ERC20#guard:grantRole",
           "id": "pflow/ERC20#clause:grantRole/1",
@@ -1439,6 +1568,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC20#guard:mint",
           "id": "pflow/ERC20#clause:mint/1",
@@ -1450,6 +1586,11 @@
           ]
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/ERC20#guard:renounceRole",
           "id": "pflow/ERC20#clause:renounceRole/1",
@@ -1461,6 +1602,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/ERC20#guard:renounceRole",
           "id": "pflow/ERC20#clause:renounceRole/2",
@@ -1470,6 +1612,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/ERC20#guard:revokeRole",
           "id": "pflow/ERC20#clause:revokeRole/1",
@@ -1479,6 +1622,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC20#guard:transfer",
           "id": "pflow/ERC20#clause:transfer/1",
@@ -1490,6 +1640,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC20#guard:transfer",
           "id": "pflow/ERC20#clause:transfer/2",
@@ -1501,6 +1660,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[from][caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC20#guard:transferFrom",
           "id": "pflow/ERC20#clause:transferFrom/1",
@@ -1512,6 +1680,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/ERC20#guard:transferFrom",
           "id": "pflow/ERC20#clause:transferFrom/2",
@@ -1523,6 +1698,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC20#guard:transferFrom",
           "id": "pflow/ERC20#clause:transferFrom/3",
@@ -1534,6 +1716,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "balances[from]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[from] >= value)",
           "guard": "pflow/ERC20#guard:transferFrom",
           "id": "pflow/ERC20#clause:transferFrom/4",
@@ -1788,6 +1979,20 @@
           "transition": "pflow/ERC20#transition:transferFrom"
         },
         {
+          "id": "pflow/ERC20#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC20#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC20#place:allowances",
@@ -1965,6 +2170,39 @@
             "https://eips.ethereum.org/EIPS/eip-20#transferfrom",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-transferFrom-address-address-uint256-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC20#view:decimals",
+          "kind": "view",
+          "name": "decimals",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "uint8",
+          "value": "$decimals"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC20#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC20#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
         }
       ],
       "id": "pflow/ERC20",
@@ -2007,6 +2245,28 @@
       "cid": "cid:db66138be37cd8cd0cb15f7096a30425074d3ed2b9ddcbc2c1213823952aee57",
       "elements": [
         {
+          "clause": "pflow/ERC721#clause:approve/2",
+          "id": "pflow/ERC721#acl:approve/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "approve/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC721#transition:approve"
+        },
+        {
+          "clause": "pflow/ERC721#clause:burn/2",
+          "id": "pflow/ERC721#acl:burn/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC721#transition:burn"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC721#acl:grantRole/onlyRole",
           "kind": "acl",
@@ -2018,6 +2278,17 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/ERC721#transition:grantRole"
+        },
+        {
+          "clause": "pflow/ERC721#clause:renounceRole/1",
+          "id": "pflow/ERC721#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC721#transition:renounceRole"
         },
         {
           "clause": null,
@@ -2044,6 +2315,28 @@
           "role": "MINTER_ROLE",
           "rule": "role",
           "transition": "pflow/ERC721#transition:safeMint"
+        },
+        {
+          "clause": "pflow/ERC721#clause:safeTransferFrom/3",
+          "id": "pflow/ERC721#acl:safeTransferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeTransferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC721#transition:safeTransferFrom"
+        },
+        {
+          "clause": "pflow/ERC721#clause:transferFrom/3",
+          "id": "pflow/ERC721#acl:transferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC721#transition:transferFrom"
         },
         {
           "arc_type": "normal",
@@ -2381,6 +2674,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC721#guard:approve",
           "id": "pflow/ERC721#clause:approve/1",
@@ -2392,6 +2692,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller"
+            ],
+            "error": "ERC721InvalidApprover",
+            "signature": "ERC721InvalidApprover(address)"
+          },
           "expr": "((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC721#guard:approve",
           "id": "pflow/ERC721#clause:approve/2",
@@ -2403,6 +2710,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC721#guard:burn",
           "id": "pflow/ERC721#clause:burn/1",
@@ -2414,6 +2728,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC721#guard:burn",
           "id": "pflow/ERC721#clause:burn/2",
@@ -2425,6 +2747,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC721#guard:burn",
           "id": "pflow/ERC721#clause:burn/3",
@@ -2434,6 +2757,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/ERC721#guard:grantRole",
           "id": "pflow/ERC721#clause:grantRole/1",
@@ -2443,6 +2767,11 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/ERC721#guard:renounceRole",
           "id": "pflow/ERC721#clause:renounceRole/1",
@@ -2454,6 +2783,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/ERC721#guard:renounceRole",
           "id": "pflow/ERC721#clause:renounceRole/2",
@@ -2463,6 +2793,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/ERC721#guard:revokeRole",
           "id": "pflow/ERC721#clause:revokeRole/1",
@@ -2472,6 +2803,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC721#guard:safeMint",
           "id": "pflow/ERC721#clause:safeMint/1",
@@ -2483,6 +2821,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "address(0)"
+            ],
+            "error": "ERC721InvalidSender",
+            "signature": "ERC721InvalidSender(address)"
+          },
           "expr": "(owners[tokenId] == address(0))",
           "guard": "pflow/ERC721#guard:safeMint",
           "id": "pflow/ERC721#clause:safeMint/2",
@@ -2494,6 +2839,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC721#guard:safeMint",
           "id": "pflow/ERC721#clause:safeMint/3",
@@ -2505,6 +2857,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/1",
@@ -2516,6 +2875,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/2",
@@ -2527,6 +2893,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/3",
@@ -2538,6 +2912,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/4",
@@ -2549,6 +2932,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/5",
@@ -2560,6 +2950,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "operator"
+            ],
+            "error": "ERC721InvalidOperator",
+            "signature": "ERC721InvalidOperator(address)"
+          },
           "expr": "(operator != address(0))",
           "guard": "pflow/ERC721#guard:setApprovalForAll",
           "id": "pflow/ERC721#clause:setApprovalForAll/1",
@@ -2571,6 +2968,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/1",
@@ -2582,6 +2986,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/2",
@@ -2593,6 +3004,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/3",
@@ -2604,6 +3023,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/4",
@@ -2903,6 +3331,34 @@
           "transition": "pflow/ERC721#transition:transferFrom"
         },
         {
+          "id": "pflow/ERC721#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC721#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC721#interface:IERC721",
+          "interface_id": "0x80ac58cd",
+          "kind": "interface",
+          "name": "IERC721",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC721#interface:IERC721Metadata",
+          "interface_id": "0x5b5e139f",
+          "kind": "interface",
+          "name": "IERC721Metadata",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC721#place:balances",
@@ -2917,7 +3373,7 @@
           "type": "map[address]uint256"
         },
         {
-          "acl": false,
+          "acl": true,
           "exported": true,
           "id": "pflow/ERC721#place:operatorApprovals",
           "initial": null,
@@ -3105,6 +3561,50 @@
             "https://eips.ethereum.org/EIPS/eip-721#transferfrom",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-transferFrom-address-address-uint256-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC721#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC721#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
+        },
+        {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
+          "id": "pflow/ERC721#view:tokenURI",
+          "kind": "view",
+          "name": "tokenURI",
+          "params": [
+            {
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "require": "owners[tokenId] != address(0)",
+          "returns": "string",
+          "value": "concat($baseURI, tokenId)"
         }
       ],
       "id": "pflow/ERC721",
@@ -3147,6 +3647,28 @@
       "cid": "cid:8c9a36c9774283aef2a9da29913c0d866c44bed933bf9d03285a93efe33b774d",
       "elements": [
         {
+          "clause": "pflow/ERC1155#clause:burn/1",
+          "id": "pflow/ERC1155#acl:burn/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC1155#transition:burn"
+        },
+        {
+          "clause": "pflow/ERC1155#clause:burnBatch/1",
+          "id": "pflow/ERC1155#acl:burnBatch/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burnBatch/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC1155#transition:burnBatch"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC1155#acl:grantRole/onlyRole",
           "kind": "acl",
@@ -3186,6 +3708,17 @@
           "transition": "pflow/ERC1155#transition:mintBatch"
         },
         {
+          "clause": "pflow/ERC1155#clause:renounceRole/1",
+          "id": "pflow/ERC1155#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC1155#transition:renounceRole"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC1155#acl:revokeRole/onlyRole",
           "kind": "acl",
@@ -3197,6 +3730,28 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/ERC1155#transition:revokeRole"
+        },
+        {
+          "clause": "pflow/ERC1155#clause:safeBatchTransferFrom/1",
+          "id": "pflow/ERC1155#acl:safeBatchTransferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeBatchTransferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC1155#transition:safeBatchTransferFrom"
+        },
+        {
+          "clause": "pflow/ERC1155#clause:safeTransferFrom/1",
+          "id": "pflow/ERC1155#acl:safeTransferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeTransferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC1155#transition:safeTransferFrom"
         },
         {
           "arc_type": "normal",
@@ -3467,6 +4022,14 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "account"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == account) || operatorApprovals[account][caller])",
           "guard": "pflow/ERC1155#guard:burn",
           "id": "pflow/ERC1155#clause:burn/1",
@@ -3478,6 +4041,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "account"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(account != address(0))",
           "guard": "pflow/ERC1155#guard:burn",
           "id": "pflow/ERC1155#clause:burn/2",
@@ -3489,6 +4059,16 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "account",
+              "balances[id][account]",
+              "value",
+              "id"
+            ],
+            "error": "ERC1155InsufficientBalance",
+            "signature": "ERC1155InsufficientBalance(address,uint256,uint256,uint256)"
+          },
           "expr": "(balances[id][account] >= value)",
           "guard": "pflow/ERC1155#guard:burn",
           "id": "pflow/ERC1155#clause:burn/3",
@@ -3500,6 +4080,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "account"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == account) || operatorApprovals[account][caller])",
           "guard": "pflow/ERC1155#guard:burnBatch",
           "id": "pflow/ERC1155#clause:burnBatch/1",
@@ -3511,6 +4099,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "account"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(account != address(0))",
           "guard": "pflow/ERC1155#guard:burnBatch",
           "id": "pflow/ERC1155#clause:burnBatch/2",
@@ -3522,6 +4117,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "len(ids)",
+              "len(values)"
+            ],
+            "error": "ERC1155InvalidArrayLength",
+            "signature": "ERC1155InvalidArrayLength(uint256,uint256)"
+          },
           "expr": "(len(ids) == len(values))",
           "guard": "pflow/ERC1155#guard:burnBatch",
           "id": "pflow/ERC1155#clause:burnBatch/3",
@@ -3533,6 +4136,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/ERC1155#guard:grantRole",
           "id": "pflow/ERC1155#clause:grantRole/1",
@@ -3542,6 +4146,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1155#guard:mint",
           "id": "pflow/ERC1155#clause:mint/1",
@@ -3553,6 +4164,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC1155#guard:mint",
           "id": "pflow/ERC1155#clause:mint/2",
@@ -3564,6 +4182,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1155#guard:mintBatch",
           "id": "pflow/ERC1155#clause:mintBatch/1",
@@ -3575,6 +4200,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "len(ids)",
+              "len(values)"
+            ],
+            "error": "ERC1155InvalidArrayLength",
+            "signature": "ERC1155InvalidArrayLength(uint256,uint256)"
+          },
           "expr": "(len(ids) == len(values))",
           "guard": "pflow/ERC1155#guard:mintBatch",
           "id": "pflow/ERC1155#clause:mintBatch/2",
@@ -3586,6 +4219,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC1155#guard:mintBatch",
           "id": "pflow/ERC1155#clause:mintBatch/3",
@@ -3597,6 +4237,11 @@
           ]
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/ERC1155#guard:renounceRole",
           "id": "pflow/ERC1155#clause:renounceRole/1",
@@ -3608,6 +4253,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/ERC1155#guard:renounceRole",
           "id": "pflow/ERC1155#clause:renounceRole/2",
@@ -3617,6 +4263,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/ERC1155#guard:revokeRole",
           "id": "pflow/ERC1155#clause:revokeRole/1",
@@ -3626,6 +4273,14 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "from"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == from) || operatorApprovals[from][caller])",
           "guard": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "id": "pflow/ERC1155#clause:safeBatchTransferFrom/1",
@@ -3637,6 +4292,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "id": "pflow/ERC1155#clause:safeBatchTransferFrom/2",
@@ -3648,6 +4310,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "id": "pflow/ERC1155#clause:safeBatchTransferFrom/3",
@@ -3659,6 +4328,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "len(ids)",
+              "len(values)"
+            ],
+            "error": "ERC1155InvalidArrayLength",
+            "signature": "ERC1155InvalidArrayLength(uint256,uint256)"
+          },
           "expr": "(len(ids) == len(values))",
           "guard": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "id": "pflow/ERC1155#clause:safeBatchTransferFrom/4",
@@ -3670,6 +4347,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "id": "pflow/ERC1155#clause:safeBatchTransferFrom/5",
@@ -3681,6 +4365,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "from"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == from) || operatorApprovals[from][caller])",
           "guard": "pflow/ERC1155#guard:safeTransferFrom",
           "id": "pflow/ERC1155#clause:safeTransferFrom/1",
@@ -3692,6 +4384,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1155#guard:safeTransferFrom",
           "id": "pflow/ERC1155#clause:safeTransferFrom/2",
@@ -3703,6 +4402,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/ERC1155#guard:safeTransferFrom",
           "id": "pflow/ERC1155#clause:safeTransferFrom/3",
@@ -3714,6 +4420,16 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "balances[id][from]",
+              "value",
+              "id"
+            ],
+            "error": "ERC1155InsufficientBalance",
+            "signature": "ERC1155InsufficientBalance(address,uint256,uint256,uint256)"
+          },
           "expr": "(balances[id][from] >= value)",
           "guard": "pflow/ERC1155#guard:safeTransferFrom",
           "id": "pflow/ERC1155#clause:safeTransferFrom/4",
@@ -3725,6 +4441,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC1155#guard:safeTransferFrom",
           "id": "pflow/ERC1155#clause:safeTransferFrom/5",
@@ -3736,6 +4459,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "operator"
+            ],
+            "error": "ERC1155InvalidOperator",
+            "signature": "ERC1155InvalidOperator(address)"
+          },
           "expr": "(operator != address(0))",
           "guard": "pflow/ERC1155#guard:setApprovalForAll",
           "id": "pflow/ERC1155#clause:setApprovalForAll/1",
@@ -4062,6 +4792,34 @@
           "transition": "pflow/ERC1155#transition:setApprovalForAll"
         },
         {
+          "id": "pflow/ERC1155#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC1155#interface:IERC1155",
+          "interface_id": "0xd9b67a26",
+          "kind": "interface",
+          "name": "IERC1155",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC1155#interface:IERC1155MetadataURI",
+          "interface_id": "0x0e89341c",
+          "kind": "interface",
+          "name": "IERC1155MetadataURI",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC1155#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC1155#place:balances",
@@ -4076,7 +4834,7 @@
           "type": "map[uint256]map[address]uint256"
         },
         {
-          "acl": false,
+          "acl": true,
           "exported": true,
           "id": "pflow/ERC1155#place:operatorApprovals",
           "initial": null,
@@ -4257,6 +5015,22 @@
             "https://eips.ethereum.org/EIPS/eip-1155#setapprovalforall",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-setApprovalForAll-address-bool-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC1155#view:uri",
+          "kind": "view",
+          "name": "uri",
+          "params": [
+            {
+              "name": "id",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$uri"
         }
       ],
       "id": "pflow/ERC1155",
@@ -4331,6 +5105,17 @@
           "transition": "pflow/ERC2612#transition:mint"
         },
         {
+          "clause": "pflow/ERC2612#clause:renounceRole/1",
+          "id": "pflow/ERC2612#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC2612#transition:renounceRole"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC2612#acl:revokeRole/onlyRole",
           "kind": "acl",
@@ -4342,6 +5127,17 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/ERC2612#transition:revokeRole"
+        },
+        {
+          "clause": "pflow/ERC2612#clause:transferFrom/1",
+          "id": "pflow/ERC2612#acl:transferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/ERC2612#transition:transferFrom"
         },
         {
           "arc_type": "normal",
@@ -4603,6 +5399,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/ERC2612#guard:approve",
           "id": "pflow/ERC2612#clause:approve/1",
@@ -4614,6 +5417,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == allowances[caller][spender])",
           "guard": "pflow/ERC2612#guard:approve",
           "id": "pflow/ERC2612#clause:approve/2",
@@ -4623,6 +5427,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC2612#guard:burn",
           "id": "pflow/ERC2612#clause:burn/1",
@@ -4634,6 +5447,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/ERC2612#guard:grantRole",
           "id": "pflow/ERC2612#clause:grantRole/1",
@@ -4643,6 +5457,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC2612#guard:mint",
           "id": "pflow/ERC2612#clause:mint/1",
@@ -4654,6 +5475,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "deadline"
+            ],
+            "error": "ERC2612ExpiredSignature",
+            "signature": "ERC2612ExpiredSignature(uint256)"
+          },
           "expr": "(now <= deadline)",
           "guard": "pflow/ERC2612#guard:permit",
           "id": "pflow/ERC2612#clause:permit/1",
@@ -4665,6 +5493,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "signer",
+              "owner"
+            ],
+            "error": "ERC2612InvalidSigner",
+            "signature": "ERC2612InvalidSigner(address,address)"
+          },
           "expr": "(signer == owner)",
           "guard": "pflow/ERC2612#guard:permit",
           "id": "pflow/ERC2612#clause:permit/2",
@@ -4676,6 +5512,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "owner"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(owner != address(0))",
           "guard": "pflow/ERC2612#guard:permit",
           "id": "pflow/ERC2612#clause:permit/3",
@@ -4687,6 +5530,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/ERC2612#guard:permit",
           "id": "pflow/ERC2612#clause:permit/4",
@@ -4698,6 +5548,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == allowances[owner][spender])",
           "guard": "pflow/ERC2612#guard:permit",
           "id": "pflow/ERC2612#clause:permit/5",
@@ -4707,6 +5558,11 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/ERC2612#guard:renounceRole",
           "id": "pflow/ERC2612#clause:renounceRole/1",
@@ -4718,6 +5574,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/ERC2612#guard:renounceRole",
           "id": "pflow/ERC2612#clause:renounceRole/2",
@@ -4727,6 +5584,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/ERC2612#guard:revokeRole",
           "id": "pflow/ERC2612#clause:revokeRole/1",
@@ -4736,6 +5594,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC2612#guard:transfer",
           "id": "pflow/ERC2612#clause:transfer/1",
@@ -4747,6 +5612,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC2612#guard:transfer",
           "id": "pflow/ERC2612#clause:transfer/2",
@@ -4758,6 +5632,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[from][caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC2612#guard:transferFrom",
           "id": "pflow/ERC2612#clause:transferFrom/1",
@@ -4769,6 +5652,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/ERC2612#guard:transferFrom",
           "id": "pflow/ERC2612#clause:transferFrom/2",
@@ -4780,6 +5670,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC2612#guard:transferFrom",
           "id": "pflow/ERC2612#clause:transferFrom/3",
@@ -4791,6 +5688,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "balances[from]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[from] >= value)",
           "guard": "pflow/ERC2612#guard:transferFrom",
           "id": "pflow/ERC2612#clause:transferFrom/4",
@@ -5060,6 +5966,20 @@
           "transition": "pflow/ERC2612#transition:transferFrom"
         },
         {
+          "id": "pflow/ERC2612#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC2612#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC2612#place:allowances",
@@ -5262,6 +6182,39 @@
             "https://eips.ethereum.org/EIPS/eip-20#transferfrom",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-transferFrom-address-address-uint256-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC2612#view:decimals",
+          "kind": "view",
+          "name": "decimals",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "uint8",
+          "value": "$decimals"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC2612#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC2612#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
         }
       ],
       "id": "pflow/ERC2612",
@@ -5334,6 +6287,17 @@
           "transition": "pflow/ERC1363#transition:mint"
         },
         {
+          "clause": "pflow/ERC1363#clause:renounceRole/1",
+          "id": "pflow/ERC1363#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC1363#transition:renounceRole"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC1363#acl:revokeRole/onlyRole",
           "kind": "acl",
@@ -5345,6 +6309,28 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/ERC1363#transition:revokeRole"
+        },
+        {
+          "clause": "pflow/ERC1363#clause:transferFrom/1",
+          "id": "pflow/ERC1363#acl:transferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/ERC1363#transition:transferFrom"
+        },
+        {
+          "clause": "pflow/ERC1363#clause:transferFromAndCall/1",
+          "id": "pflow/ERC1363#acl:transferFromAndCall/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFromAndCall/1",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/ERC1363#transition:transferFromAndCall"
         },
         {
           "arc_type": "normal",
@@ -5667,6 +6653,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/ERC1363#guard:approve",
           "id": "pflow/ERC1363#clause:approve/1",
@@ -5678,6 +6671,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == allowances[caller][spender])",
           "guard": "pflow/ERC1363#guard:approve",
           "id": "pflow/ERC1363#clause:approve/2",
@@ -5687,6 +6681,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/ERC1363#guard:approveAndCall",
           "id": "pflow/ERC1363#clause:approveAndCall/1",
@@ -5698,6 +6699,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == allowances[caller][spender])",
           "guard": "pflow/ERC1363#guard:approveAndCall",
           "id": "pflow/ERC1363#clause:approveAndCall/2",
@@ -5707,6 +6709,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC1363InvalidSpender",
+            "signature": "ERC1363InvalidSpender(address)"
+          },
           "expr": "spenderAccepted",
           "guard": "pflow/ERC1363#guard:approveAndCall",
           "id": "pflow/ERC1363#clause:approveAndCall/3",
@@ -5716,6 +6725,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC1363#guard:burn",
           "id": "pflow/ERC1363#clause:burn/1",
@@ -5727,6 +6745,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/ERC1363#guard:grantRole",
           "id": "pflow/ERC1363#clause:grantRole/1",
@@ -5736,6 +6755,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1363#guard:mint",
           "id": "pflow/ERC1363#clause:mint/1",
@@ -5747,6 +6773,11 @@
           ]
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/ERC1363#guard:renounceRole",
           "id": "pflow/ERC1363#clause:renounceRole/1",
@@ -5758,6 +6789,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/ERC1363#guard:renounceRole",
           "id": "pflow/ERC1363#clause:renounceRole/2",
@@ -5767,6 +6799,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/ERC1363#guard:revokeRole",
           "id": "pflow/ERC1363#clause:revokeRole/1",
@@ -5776,6 +6809,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1363#guard:transfer",
           "id": "pflow/ERC1363#clause:transfer/1",
@@ -5787,6 +6827,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC1363#guard:transfer",
           "id": "pflow/ERC1363#clause:transfer/2",
@@ -5798,6 +6847,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1363#guard:transferAndCall",
           "id": "pflow/ERC1363#clause:transferAndCall/1",
@@ -5809,6 +6865,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC1363#guard:transferAndCall",
           "id": "pflow/ERC1363#clause:transferAndCall/2",
@@ -5820,6 +6885,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1363InvalidReceiver",
+            "signature": "ERC1363InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC1363#guard:transferAndCall",
           "id": "pflow/ERC1363#clause:transferAndCall/3",
@@ -5829,6 +6901,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[from][caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC1363#guard:transferFrom",
           "id": "pflow/ERC1363#clause:transferFrom/1",
@@ -5840,6 +6921,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/ERC1363#guard:transferFrom",
           "id": "pflow/ERC1363#clause:transferFrom/2",
@@ -5851,6 +6939,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1363#guard:transferFrom",
           "id": "pflow/ERC1363#clause:transferFrom/3",
@@ -5862,6 +6957,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "balances[from]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[from] >= value)",
           "guard": "pflow/ERC1363#guard:transferFrom",
           "id": "pflow/ERC1363#clause:transferFrom/4",
@@ -5873,6 +6977,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[from][caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/1",
@@ -5884,6 +6997,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/2",
@@ -5895,6 +7015,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/3",
@@ -5906,6 +7033,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "balances[from]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[from] >= value)",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/4",
@@ -5917,6 +7053,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1363InvalidReceiver",
+            "signature": "ERC1363InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/5",
@@ -6210,6 +7353,27 @@
           "transition": "pflow/ERC1363#transition:transferFromAndCall"
         },
         {
+          "id": "pflow/ERC1363#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC1363#interface:IERC1363",
+          "interface_id": "0xb0202a11",
+          "kind": "interface",
+          "name": "IERC1363",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC1363#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC1363#place:allowances",
@@ -6417,6 +7581,39 @@
           "refs": [
             "https://eips.ethereum.org/EIPS/eip-1363#transferfromandcall"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC1363#view:decimals",
+          "kind": "view",
+          "name": "decimals",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "uint8",
+          "value": "$decimals"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC1363#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC1363#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
         }
       ],
       "id": "pflow/ERC1363",
@@ -6488,6 +7685,28 @@
           "transition": "pflow/ERC4626#transition:harvest"
         },
         {
+          "clause": "pflow/ERC4626#clause:redeem/3",
+          "id": "pflow/ERC4626#acl:redeem/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "redeem/3",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/ERC4626#transition:redeem"
+        },
+        {
+          "clause": "pflow/ERC4626#clause:redeem/4",
+          "id": "pflow/ERC4626#acl:redeem/4",
+          "kind": "acl",
+          "modifier": null,
+          "name": "redeem/4",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC4626#transition:redeem"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC4626#acl:renounceOwnership/onlyOwner",
           "kind": "acl",
@@ -6501,6 +7720,17 @@
           "transition": "pflow/ERC4626#transition:renounceOwnership"
         },
         {
+          "clause": "pflow/ERC4626#clause:transferFrom/1",
+          "id": "pflow/ERC4626#acl:transferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/ERC4626#transition:transferFrom"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC4626#acl:transferOwnership/onlyOwner",
           "kind": "acl",
@@ -6512,6 +7742,28 @@
           "role": null,
           "rule": "owner",
           "transition": "pflow/ERC4626#transition:transferOwnership"
+        },
+        {
+          "clause": "pflow/ERC4626#clause:withdraw/3",
+          "id": "pflow/ERC4626#acl:withdraw/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "withdraw/3",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/ERC4626#transition:withdraw"
+        },
+        {
+          "clause": "pflow/ERC4626#clause:withdraw/4",
+          "id": "pflow/ERC4626#acl:withdraw/4",
+          "kind": "acl",
+          "modifier": null,
+          "name": "withdraw/4",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC4626#transition:withdraw"
         },
         {
           "arc_type": "normal",
@@ -6971,6 +8223,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/ERC4626#guard:approve",
           "id": "pflow/ERC4626#clause:approve/1",
@@ -6982,6 +8241,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == allowances[caller][spender])",
           "guard": "pflow/ERC4626#guard:approve",
           "id": "pflow/ERC4626#clause:approve/2",
@@ -6991,6 +8251,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/ERC4626#guard:deposit",
           "id": "pflow/ERC4626#clause:deposit/1",
@@ -7002,6 +8269,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(shares == ((assets * (totalSupply + 1)) / (totalAssets + 1)))",
           "guard": "pflow/ERC4626#guard:deposit",
           "id": "pflow/ERC4626#clause:deposit/2",
@@ -7011,6 +8279,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(to != address(0))",
           "guard": "pflow/ERC4626#guard:fundAssets",
           "id": "pflow/ERC4626#clause:fundAssets/1",
@@ -7020,6 +8289,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/ERC4626#guard:mint",
           "id": "pflow/ERC4626#clause:mint/1",
@@ -7031,6 +8307,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(assets == (((shares * (totalAssets + 1)) + totalSupply) / (totalSupply + 1)))",
           "guard": "pflow/ERC4626#guard:mint",
           "id": "pflow/ERC4626#clause:mint/2",
@@ -7040,6 +8317,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "shareOwner",
+              "shares",
+              "maxRedeem"
+            ],
+            "error": "ERC4626ExceededMaxRedeem",
+            "signature": "ERC4626ExceededMaxRedeem(address,uint256,uint256)"
+          },
           "expr": "(shares <= maxRedeem)",
           "guard": "pflow/ERC4626#guard:redeem",
           "id": "pflow/ERC4626#clause:redeem/1",
@@ -7051,6 +8337,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(assets == ((shares * (totalAssets + 1)) / (totalSupply + 1)))",
           "guard": "pflow/ERC4626#guard:redeem",
           "id": "pflow/ERC4626#clause:redeem/2",
@@ -7060,6 +8347,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[shareOwner][caller]",
+              "shares"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))",
           "guard": "pflow/ERC4626#guard:redeem",
           "id": "pflow/ERC4626#clause:redeem/3",
@@ -7071,6 +8367,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
           "guard": "pflow/ERC4626#guard:redeem",
           "id": "pflow/ERC4626#clause:redeem/4",
@@ -7080,6 +8377,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/ERC4626#guard:redeem",
           "id": "pflow/ERC4626#clause:redeem/5",
@@ -7091,6 +8395,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC4626#guard:transfer",
           "id": "pflow/ERC4626#clause:transfer/1",
@@ -7102,6 +8413,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/ERC4626#guard:transfer",
           "id": "pflow/ERC4626#clause:transfer/2",
@@ -7113,6 +8433,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[from][caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC4626#guard:transferFrom",
           "id": "pflow/ERC4626#clause:transferFrom/1",
@@ -7124,6 +8453,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/ERC4626#guard:transferFrom",
           "id": "pflow/ERC4626#clause:transferFrom/2",
@@ -7135,6 +8471,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC4626#guard:transferFrom",
           "id": "pflow/ERC4626#clause:transferFrom/3",
@@ -7146,6 +8489,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "balances[from]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[from] >= value)",
           "guard": "pflow/ERC4626#guard:transferFrom",
           "id": "pflow/ERC4626#clause:transferFrom/4",
@@ -7157,6 +8509,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "address(0)"
+            ],
+            "error": "OwnableInvalidOwner",
+            "signature": "OwnableInvalidOwner(address)"
+          },
           "expr": "(newOwner != address(0))",
           "guard": "pflow/ERC4626#guard:transferOwnership",
           "id": "pflow/ERC4626#clause:transferOwnership/1",
@@ -7168,6 +8527,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "shareOwner",
+              "assets",
+              "maxWithdraw"
+            ],
+            "error": "ERC4626ExceededMaxWithdraw",
+            "signature": "ERC4626ExceededMaxWithdraw(address,uint256,uint256)"
+          },
           "expr": "(assets <= maxWithdraw)",
           "guard": "pflow/ERC4626#guard:withdraw",
           "id": "pflow/ERC4626#clause:withdraw/1",
@@ -7179,6 +8547,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(shares == (((assets * (totalSupply + 1)) + totalAssets) / (totalAssets + 1)))",
           "guard": "pflow/ERC4626#guard:withdraw",
           "id": "pflow/ERC4626#clause:withdraw/2",
@@ -7188,6 +8557,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[shareOwner][caller]",
+              "shares"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))",
           "guard": "pflow/ERC4626#guard:withdraw",
           "id": "pflow/ERC4626#clause:withdraw/3",
@@ -7199,6 +8577,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
           "guard": "pflow/ERC4626#guard:withdraw",
           "id": "pflow/ERC4626#clause:withdraw/4",
@@ -7208,6 +8587,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/ERC4626#guard:withdraw",
           "id": "pflow/ERC4626#clause:withdraw/5",
@@ -7697,6 +9083,39 @@
             "https://eips.ethereum.org/EIPS/eip-4626#withdraw",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC4626-withdraw-uint256-address-address-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC4626#view:decimals",
+          "kind": "view",
+          "name": "decimals",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "uint8",
+          "value": "$decimals"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC4626#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC4626#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
         }
       ],
       "id": "pflow/ERC4626",
@@ -7749,6 +9168,28 @@
       "cid": "cid:f0a10a6fbbad39d05c6dbdf6190676b52171b845f574eebfea77c438f8af8cb8",
       "elements": [
         {
+          "clause": "pflow/ERC4907#clause:approve/2",
+          "id": "pflow/ERC4907#acl:approve/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "approve/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC4907#transition:approve"
+        },
+        {
+          "clause": "pflow/ERC4907#clause:burn/2",
+          "id": "pflow/ERC4907#acl:burn/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC4907#transition:burn"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC4907#acl:grantRole/onlyRole",
           "kind": "acl",
@@ -7760,6 +9201,17 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/ERC4907#transition:grantRole"
+        },
+        {
+          "clause": "pflow/ERC4907#clause:renounceRole/1",
+          "id": "pflow/ERC4907#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC4907#transition:renounceRole"
         },
         {
           "clause": null,
@@ -7786,6 +9238,39 @@
           "role": "MINTER_ROLE",
           "rule": "role",
           "transition": "pflow/ERC4907#transition:safeMint"
+        },
+        {
+          "clause": "pflow/ERC4907#clause:safeTransferFrom/3",
+          "id": "pflow/ERC4907#acl:safeTransferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeTransferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC4907#transition:safeTransferFrom"
+        },
+        {
+          "clause": "pflow/ERC4907#clause:setUser/2",
+          "id": "pflow/ERC4907#acl:setUser/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "setUser/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC4907#transition:setUser"
+        },
+        {
+          "clause": "pflow/ERC4907#clause:transferFrom/3",
+          "id": "pflow/ERC4907#acl:transferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC4907#transition:transferFrom"
         },
         {
           "arc_type": "normal",
@@ -8273,6 +9758,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:approve",
           "id": "pflow/ERC4907#clause:approve/1",
@@ -8284,6 +9776,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller"
+            ],
+            "error": "ERC721InvalidApprover",
+            "signature": "ERC721InvalidApprover(address)"
+          },
           "expr": "((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:approve",
           "id": "pflow/ERC4907#clause:approve/2",
@@ -8295,6 +9794,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:burn",
           "id": "pflow/ERC4907#clause:burn/1",
@@ -8306,6 +9812,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:burn",
           "id": "pflow/ERC4907#clause:burn/2",
@@ -8317,6 +9831,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC4907#guard:burn",
           "id": "pflow/ERC4907#clause:burn/3",
@@ -8326,6 +9841,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(currentExpires == userExpires[tokenId])",
           "guard": "pflow/ERC4907#guard:burn",
           "id": "pflow/ERC4907#clause:burn/4",
@@ -8335,6 +9851,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/ERC4907#guard:grantRole",
           "id": "pflow/ERC4907#clause:grantRole/1",
@@ -8344,6 +9861,11 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/ERC4907#guard:renounceRole",
           "id": "pflow/ERC4907#clause:renounceRole/1",
@@ -8355,6 +9877,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/ERC4907#guard:renounceRole",
           "id": "pflow/ERC4907#clause:renounceRole/2",
@@ -8364,6 +9887,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/ERC4907#guard:revokeRole",
           "id": "pflow/ERC4907#clause:revokeRole/1",
@@ -8373,6 +9897,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC4907#guard:safeMint",
           "id": "pflow/ERC4907#clause:safeMint/1",
@@ -8384,6 +9915,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "address(0)"
+            ],
+            "error": "ERC721InvalidSender",
+            "signature": "ERC721InvalidSender(address)"
+          },
           "expr": "(owners[tokenId] == address(0))",
           "guard": "pflow/ERC4907#guard:safeMint",
           "id": "pflow/ERC4907#clause:safeMint/2",
@@ -8395,6 +9933,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC4907#guard:safeMint",
           "id": "pflow/ERC4907#clause:safeMint/3",
@@ -8406,6 +9951,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/1",
@@ -8417,6 +9969,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/2",
@@ -8428,6 +9987,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/3",
@@ -8439,6 +10006,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/4",
@@ -8450,6 +10026,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/5",
@@ -8461,6 +10044,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(currentExpires == userExpires[tokenId])",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/6",
@@ -8470,6 +10054,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "operator"
+            ],
+            "error": "ERC721InvalidOperator",
+            "signature": "ERC721InvalidOperator(address)"
+          },
           "expr": "(operator != address(0))",
           "guard": "pflow/ERC4907#guard:setApprovalForAll",
           "id": "pflow/ERC4907#clause:setApprovalForAll/1",
@@ -8481,6 +10072,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:setUser",
           "id": "pflow/ERC4907#clause:setUser/1",
@@ -8490,6 +10082,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(((owners[tokenId] == caller) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:setUser",
           "id": "pflow/ERC4907#clause:setUser/2",
@@ -8499,6 +10092,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(currentExpires == userExpires[tokenId])",
           "guard": "pflow/ERC4907#guard:setUser",
           "id": "pflow/ERC4907#clause:setUser/3",
@@ -8508,6 +10102,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/1",
@@ -8519,6 +10120,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/2",
@@ -8530,6 +10138,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/3",
@@ -8541,6 +10157,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/4",
@@ -8552,6 +10177,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(currentExpires == userExpires[tokenId])",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/5",
@@ -8899,6 +10525,41 @@
           "transition": "pflow/ERC4907#transition:transferFrom"
         },
         {
+          "id": "pflow/ERC4907#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC4907#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC4907#interface:IERC4907",
+          "interface_id": "0xad092b5c",
+          "kind": "interface",
+          "name": "IERC4907",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC4907#interface:IERC721",
+          "interface_id": "0x80ac58cd",
+          "kind": "interface",
+          "name": "IERC721",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC4907#interface:IERC721Metadata",
+          "interface_id": "0x5b5e139f",
+          "kind": "interface",
+          "name": "IERC721Metadata",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC4907#place:balances",
@@ -8913,7 +10574,7 @@
           "type": "map[address]uint256"
         },
         {
-          "acl": false,
+          "acl": true,
           "exported": true,
           "id": "pflow/ERC4907#place:operatorApprovals",
           "initial": null,
@@ -9137,6 +10798,50 @@
             "https://eips.ethereum.org/EIPS/eip-721#transferfrom",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-transferFrom-address-address-uint256-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC4907#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC4907#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
+        },
+        {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
+          "id": "pflow/ERC4907#view:tokenURI",
+          "kind": "view",
+          "name": "tokenURI",
+          "params": [
+            {
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "require": "owners[tokenId] != address(0)",
+          "returns": "string",
+          "value": "concat($baseURI, tokenId)"
         }
       ],
       "id": "pflow/ERC4907",
@@ -9182,6 +10887,28 @@
       "cid": "cid:92ba9d854e79a4713faad8ea8beddc3fe81ebe0fd2516fcf257200692d9bcfa2",
       "elements": [
         {
+          "clause": "pflow/ERC5192#clause:approve/2",
+          "id": "pflow/ERC5192#acl:approve/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "approve/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC5192#transition:approve"
+        },
+        {
+          "clause": "pflow/ERC5192#clause:burn/2",
+          "id": "pflow/ERC5192#acl:burn/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC5192#transition:burn"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC5192#acl:grantRole/onlyRole",
           "kind": "acl",
@@ -9193,6 +10920,17 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/ERC5192#transition:grantRole"
+        },
+        {
+          "clause": "pflow/ERC5192#clause:renounceRole/1",
+          "id": "pflow/ERC5192#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC5192#transition:renounceRole"
         },
         {
           "clause": null,
@@ -9219,6 +10957,28 @@
           "role": "MINTER_ROLE",
           "rule": "role",
           "transition": "pflow/ERC5192#transition:safeMint"
+        },
+        {
+          "clause": "pflow/ERC5192#clause:safeTransferFrom/3",
+          "id": "pflow/ERC5192#acl:safeTransferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeTransferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC5192#transition:safeTransferFrom"
+        },
+        {
+          "clause": "pflow/ERC5192#clause:transferFrom/3",
+          "id": "pflow/ERC5192#acl:transferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC5192#transition:transferFrom"
         },
         {
           "arc_type": "normal",
@@ -9586,6 +11346,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5192#guard:approve",
           "id": "pflow/ERC5192#clause:approve/1",
@@ -9597,6 +11364,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller"
+            ],
+            "error": "ERC721InvalidApprover",
+            "signature": "ERC721InvalidApprover(address)"
+          },
           "expr": "((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5192#guard:approve",
           "id": "pflow/ERC5192#clause:approve/2",
@@ -9608,6 +11382,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5192#guard:burn",
           "id": "pflow/ERC5192#clause:burn/1",
@@ -9619,6 +11400,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5192#guard:burn",
           "id": "pflow/ERC5192#clause:burn/2",
@@ -9630,6 +11419,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5192#guard:burn",
           "id": "pflow/ERC5192#clause:burn/3",
@@ -9639,6 +11429,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/ERC5192#guard:grantRole",
           "id": "pflow/ERC5192#clause:grantRole/1",
@@ -9648,6 +11439,11 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/ERC5192#guard:renounceRole",
           "id": "pflow/ERC5192#clause:renounceRole/1",
@@ -9659,6 +11455,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/ERC5192#guard:renounceRole",
           "id": "pflow/ERC5192#clause:renounceRole/2",
@@ -9668,6 +11465,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/ERC5192#guard:revokeRole",
           "id": "pflow/ERC5192#clause:revokeRole/1",
@@ -9677,6 +11475,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC5192#guard:safeMint",
           "id": "pflow/ERC5192#clause:safeMint/1",
@@ -9688,6 +11493,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "address(0)"
+            ],
+            "error": "ERC721InvalidSender",
+            "signature": "ERC721InvalidSender(address)"
+          },
           "expr": "(owners[tokenId] == address(0))",
           "guard": "pflow/ERC5192#guard:safeMint",
           "id": "pflow/ERC5192#clause:safeMint/2",
@@ -9699,6 +11511,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC5192#guard:safeMint",
           "id": "pflow/ERC5192#clause:safeMint/3",
@@ -9710,6 +11529,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/1",
@@ -9721,6 +11547,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/2",
@@ -9732,6 +11565,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/3",
@@ -9743,6 +11584,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/4",
@@ -9754,6 +11604,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/5",
@@ -9765,6 +11622,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(!locked[tokenId])",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/6",
@@ -9776,6 +11634,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "operator"
+            ],
+            "error": "ERC721InvalidOperator",
+            "signature": "ERC721InvalidOperator(address)"
+          },
           "expr": "(operator != address(0))",
           "guard": "pflow/ERC5192#guard:setApprovalForAll",
           "id": "pflow/ERC5192#clause:setApprovalForAll/1",
@@ -9787,6 +11652,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/1",
@@ -9798,6 +11670,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/2",
@@ -9809,6 +11688,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/3",
@@ -9820,6 +11707,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/4",
@@ -9831,6 +11727,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(!locked[tokenId])",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/5",
@@ -10156,6 +12053,41 @@
           "transition": "pflow/ERC5192#transition:transferFrom"
         },
         {
+          "id": "pflow/ERC5192#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC5192#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC5192#interface:IERC5192",
+          "interface_id": "0xb45a3c0e",
+          "kind": "interface",
+          "name": "IERC5192",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC5192#interface:IERC721",
+          "interface_id": "0x80ac58cd",
+          "kind": "interface",
+          "name": "IERC721",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC5192#interface:IERC721Metadata",
+          "interface_id": "0x5b5e139f",
+          "kind": "interface",
+          "name": "IERC721Metadata",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC5192#place:balances",
@@ -10183,7 +12115,7 @@
           "type": "map[uint256]bool"
         },
         {
-          "acl": false,
+          "acl": true,
           "exported": true,
           "id": "pflow/ERC5192#place:operatorApprovals",
           "initial": null,
@@ -10371,6 +12303,50 @@
             "https://eips.ethereum.org/EIPS/eip-721#transferfrom",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-transferFrom-address-address-uint256-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC5192#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC5192#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
+        },
+        {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
+          "id": "pflow/ERC5192#view:tokenURI",
+          "kind": "view",
+          "name": "tokenURI",
+          "params": [
+            {
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "require": "owners[tokenId] != address(0)",
+          "returns": "string",
+          "value": "concat($baseURI, tokenId)"
         }
       ],
       "id": "pflow/ERC5192",
@@ -10416,6 +12392,39 @@
       "cid": "cid:9ad3baf0ce7a6ec2549672a0e8a5b95267590c7a08a1f356ea1e4a5e02c96c97",
       "elements": [
         {
+          "clause": "pflow/ERC5725#clause:approve/2",
+          "id": "pflow/ERC5725#acl:approve/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "approve/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC5725#transition:approve"
+        },
+        {
+          "clause": "pflow/ERC5725#clause:burn/2",
+          "id": "pflow/ERC5725#acl:burn/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/2",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC5725#transition:burn"
+        },
+        {
+          "clause": "pflow/ERC5725#clause:claim/1",
+          "id": "pflow/ERC5725#acl:claim/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "claim/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC5725#transition:claim"
+        },
+        {
           "clause": null,
           "id": "pflow/ERC5725#acl:fundPayout/onlyOwner",
           "kind": "acl",
@@ -10440,6 +12449,39 @@
           "role": null,
           "rule": "owner",
           "transition": "pflow/ERC5725#transition:renounceOwnership"
+        },
+        {
+          "clause": "pflow/ERC5725#clause:revoke/1",
+          "id": "pflow/ERC5725#acl:revoke/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "revoke/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/ERC5725#transition:revoke"
+        },
+        {
+          "clause": "pflow/ERC5725#clause:safeTransferFrom/3",
+          "id": "pflow/ERC5725#acl:safeTransferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeTransferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC5725#transition:safeTransferFrom"
+        },
+        {
+          "clause": "pflow/ERC5725#clause:transferFrom/3",
+          "id": "pflow/ERC5725#acl:transferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/ERC5725#transition:transferFrom"
         },
         {
           "clause": null,
@@ -11026,6 +13068,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5725#guard:approve",
           "id": "pflow/ERC5725#clause:approve/1",
@@ -11037,6 +13086,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller"
+            ],
+            "error": "ERC721InvalidApprover",
+            "signature": "ERC721InvalidApprover(address)"
+          },
           "expr": "((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5725#guard:approve",
           "id": "pflow/ERC5725#clause:approve/2",
@@ -11048,6 +13104,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(from != address(0))",
           "guard": "pflow/ERC5725#guard:burn",
           "id": "pflow/ERC5725#clause:burn/1",
@@ -11057,6 +13114,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(from == caller)",
           "guard": "pflow/ERC5725#guard:burn",
           "id": "pflow/ERC5725#clause:burn/2",
@@ -11066,6 +13124,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5725#guard:burn",
           "id": "pflow/ERC5725#clause:burn/3",
@@ -11075,6 +13134,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(claimed[tokenId] >= schedules[tokenId].total)",
           "guard": "pflow/ERC5725#guard:burn",
           "id": "pflow/ERC5725#clause:burn/4",
@@ -11084,6 +13144,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(claimedAmount == claimed[tokenId])",
           "guard": "pflow/ERC5725#guard:burn",
           "id": "pflow/ERC5725#clause:burn/5",
@@ -11093,6 +13154,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(owners[tokenId] == caller)",
           "guard": "pflow/ERC5725#guard:claim",
           "id": "pflow/ERC5725#clause:claim/1",
@@ -11104,6 +13166,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(vestedAmount <= schedules[tokenId].total)",
           "guard": "pflow/ERC5725#guard:claim",
           "id": "pflow/ERC5725#clause:claim/2",
@@ -11113,6 +13176,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestedAmount > claimed[tokenId])",
           "guard": "pflow/ERC5725#guard:claim",
           "id": "pflow/ERC5725#clause:claim/3",
@@ -11122,6 +13186,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(claimAmount == (vestedAmount - claimed[tokenId]))",
           "guard": "pflow/ERC5725#guard:claim",
           "id": "pflow/ERC5725#clause:claim/4",
@@ -11131,6 +13196,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(tokenId == nextTokenId)",
           "guard": "pflow/ERC5725#guard:create",
           "id": "pflow/ERC5725#clause:create/1",
@@ -11140,6 +13206,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(beneficiary != address(0))",
           "guard": "pflow/ERC5725#guard:create",
           "id": "pflow/ERC5725#clause:create/2",
@@ -11149,6 +13216,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(total > 0)",
           "guard": "pflow/ERC5725#guard:create",
           "id": "pflow/ERC5725#clause:create/3",
@@ -11158,6 +13226,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(schedule.total == total)",
           "guard": "pflow/ERC5725#guard:create",
           "id": "pflow/ERC5725#clause:create/4",
@@ -11167,6 +13236,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(schedule.end > schedule.start)",
           "guard": "pflow/ERC5725#guard:create",
           "id": "pflow/ERC5725#clause:create/5",
@@ -11176,6 +13246,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(schedule.revokedAt == 0)",
           "guard": "pflow/ERC5725#guard:create",
           "id": "pflow/ERC5725#clause:create/6",
@@ -11185,6 +13256,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(to != address(0))",
           "guard": "pflow/ERC5725#guard:fundPayout",
           "id": "pflow/ERC5725#clause:fundPayout/1",
@@ -11194,6 +13266,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(creators[tokenId] == caller)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/1",
@@ -11203,6 +13276,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.end == schedules[tokenId].end)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/10",
@@ -11212,6 +13286,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(!revoked.revocable)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/11",
@@ -11221,6 +13296,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.revokedAt == now)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/12",
@@ -11230,6 +13306,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "schedules[tokenId].revocable",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/2",
@@ -11239,6 +13316,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(schedules[tokenId].revokedAt == 0)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/3",
@@ -11248,6 +13326,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(now > 0)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/4",
@@ -11257,6 +13336,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestedAmount <= schedules[tokenId].total)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/5",
@@ -11266,6 +13346,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestedAmount >= claimed[tokenId])",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/6",
@@ -11275,6 +13356,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(unvestedAmount == (schedules[tokenId].total - vestedAmount))",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/7",
@@ -11284,6 +13366,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.total == vestedAmount)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/8",
@@ -11293,6 +13376,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.start == schedules[tokenId].start)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/9",
@@ -11302,6 +13386,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/1",
@@ -11313,6 +13404,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/2",
@@ -11324,6 +13422,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/3",
@@ -11335,6 +13441,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/4",
@@ -11346,6 +13461,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/5",
@@ -11357,6 +13479,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "operator"
+            ],
+            "error": "ERC721InvalidOperator",
+            "signature": "ERC721InvalidOperator(address)"
+          },
           "expr": "(operator != address(0))",
           "guard": "pflow/ERC5725#guard:setApprovalForAll",
           "id": "pflow/ERC5725#clause:setApprovalForAll/1",
@@ -11368,6 +13497,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/1",
@@ -11379,6 +13515,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/2",
@@ -11390,6 +13533,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/3",
@@ -11401,6 +13552,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "owners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/4",
@@ -11412,6 +13572,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "address(0)"
+            ],
+            "error": "OwnableInvalidOwner",
+            "signature": "OwnableInvalidOwner(address)"
+          },
           "expr": "(newOwner != address(0))",
           "guard": "pflow/ERC5725#guard:transferOwnership",
           "id": "pflow/ERC5725#clause:transferOwnership/1",
@@ -11722,6 +13889,27 @@
           "transition": "pflow/ERC5725#transition:transferOwnership"
         },
         {
+          "id": "pflow/ERC5725#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC5725#interface:IERC721",
+          "interface_id": "0x80ac58cd",
+          "kind": "interface",
+          "name": "IERC721",
+          "refs": []
+        },
+        {
+          "id": "pflow/ERC5725#interface:IERC721Metadata",
+          "interface_id": "0x5b5e139f",
+          "kind": "interface",
+          "name": "IERC721Metadata",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/ERC5725#place:balances",
@@ -11771,7 +13959,7 @@
           "type": "uint256"
         },
         {
-          "acl": false,
+          "acl": true,
           "exported": true,
           "id": "pflow/ERC5725#place:operatorApprovals",
           "initial": null,
@@ -11979,6 +14167,50 @@
           "refs": [
             "https://docs.openzeppelin.com/contracts/5.x/api/access#Ownable-transferOwnership-address-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC5725#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/ERC5725#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
+        },
+        {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
+          "id": "pflow/ERC5725#view:tokenURI",
+          "kind": "view",
+          "name": "tokenURI",
+          "params": [
+            {
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "require": "owners[tokenId] != address(0)",
+          "returns": "string",
+          "value": "concat($baseURI, tokenId)"
         }
       ],
       "id": "pflow/ERC5725",
@@ -12225,6 +14457,7 @@
           "weight": 1
         },
         {
+          "error": null,
           "expr": "(pollConfig == 1)",
           "guard": "pflow/ZKPoll#guard:castVote",
           "id": "pflow/ZKPoll#clause:castVote/1",
@@ -12234,6 +14467,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(!nullifiers[nullifier])",
           "guard": "pflow/ZKPoll#guard:castVote",
           "id": "pflow/ZKPoll#clause:castVote/2",
@@ -12243,6 +14477,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(weight > 0)",
           "guard": "pflow/ZKPoll#guard:castVote",
           "id": "pflow/ZKPoll#clause:castVote/3",
@@ -12252,6 +14487,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "proofValid",
           "guard": "pflow/ZKPoll#guard:castVote",
           "id": "pflow/ZKPoll#clause:castVote/4",
@@ -12261,6 +14497,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(pollConfig == 1)",
           "guard": "pflow/ZKPoll#guard:closePoll",
           "id": "pflow/ZKPoll#clause:closePoll/1",
@@ -12270,6 +14507,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(pollConfig == 0)",
           "guard": "pflow/ZKPoll#guard:createPoll",
           "id": "pflow/ZKPoll#clause:createPoll/1",
@@ -12279,6 +14517,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(pollConfig == 0)",
           "guard": "pflow/ZKPoll#guard:registerVoter",
           "id": "pflow/ZKPoll#clause:registerVoter/1",
@@ -12288,6 +14527,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(weight > 0)",
           "guard": "pflow/ZKPoll#guard:registerVoter",
           "id": "pflow/ZKPoll#clause:registerVoter/2",
@@ -12297,6 +14537,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(voterRegistry[commitment] == 0)",
           "guard": "pflow/ZKPoll#guard:registerVoter",
           "id": "pflow/ZKPoll#clause:registerVoter/3",
@@ -12306,6 +14547,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "address(0)"
+            ],
+            "error": "OwnableInvalidOwner",
+            "signature": "OwnableInvalidOwner(address)"
+          },
           "expr": "(newOwner != address(0))",
           "guard": "pflow/ZKPoll#guard:transferOwnership",
           "id": "pflow/ZKPoll#clause:transferOwnership/1",
@@ -12660,6 +14908,17 @@
           "transition": "pflow/Combined#transition:mint"
         },
         {
+          "clause": "pflow/Combined#clause:renounceRole/1",
+          "id": "pflow/Combined#acl:renounceRole/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "renounceRole/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/Combined#transition:renounceRole"
+        },
+        {
           "clause": null,
           "id": "pflow/Combined#acl:revokeRole/onlyRole",
           "kind": "acl",
@@ -12671,6 +14930,28 @@
           "role": "getRoleAdmin(role)",
           "rule": "role",
           "transition": "pflow/Combined#transition:revokeRole"
+        },
+        {
+          "clause": "pflow/Combined#clause:tokenBurn/1",
+          "id": "pflow/Combined#acl:tokenBurn/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenBurn/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/Combined#transition:tokenBurn"
+        },
+        {
+          "clause": "pflow/Combined#clause:tokenBurnBatch/1",
+          "id": "pflow/Combined#acl:tokenBurnBatch/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenBurnBatch/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/Combined#transition:tokenBurnBatch"
         },
         {
           "clause": null,
@@ -12699,6 +14980,39 @@
           "transition": "pflow/Combined#transition:tokenMintBatch"
         },
         {
+          "clause": "pflow/Combined#clause:tokenSafeBatchTransferFrom/1",
+          "id": "pflow/Combined#acl:tokenSafeBatchTransferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenSafeBatchTransferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/Combined#transition:tokenSafeBatchTransferFrom"
+        },
+        {
+          "clause": "pflow/Combined#clause:tokenSafeTransferFrom/1",
+          "id": "pflow/Combined#acl:tokenSafeTransferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenSafeTransferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/Combined#transition:tokenSafeTransferFrom"
+        },
+        {
+          "clause": "pflow/Combined#clause:transferFrom/1",
+          "id": "pflow/Combined#acl:transferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/Combined#transition:transferFrom"
+        },
+        {
           "clause": null,
           "id": "pflow/Combined#acl:vaultHarvest/onlyRole",
           "kind": "acl",
@@ -12710,6 +15024,127 @@
           "role": "MINTER_ROLE",
           "rule": "role",
           "transition": "pflow/Combined#transition:vaultHarvest"
+        },
+        {
+          "clause": "pflow/Combined#clause:vaultRedeem/3",
+          "id": "pflow/Combined#acl:vaultRedeem/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vaultRedeem/3",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/Combined#transition:vaultRedeem"
+        },
+        {
+          "clause": "pflow/Combined#clause:vaultRedeem/4",
+          "id": "pflow/Combined#acl:vaultRedeem/4",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vaultRedeem/4",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/Combined#transition:vaultRedeem"
+        },
+        {
+          "clause": "pflow/Combined#clause:vaultTransferFrom/1",
+          "id": "pflow/Combined#acl:vaultTransferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vaultTransferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/Combined#transition:vaultTransferFrom"
+        },
+        {
+          "clause": "pflow/Combined#clause:vaultWithdraw/3",
+          "id": "pflow/Combined#acl:vaultWithdraw/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vaultWithdraw/3",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "pflow/Combined#transition:vaultWithdraw"
+        },
+        {
+          "clause": "pflow/Combined#clause:vaultWithdraw/4",
+          "id": "pflow/Combined#acl:vaultWithdraw/4",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vaultWithdraw/4",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/Combined#transition:vaultWithdraw"
+        },
+        {
+          "clause": "pflow/Combined#clause:vestApprove/2",
+          "id": "pflow/Combined#acl:vestApprove/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vestApprove/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/Combined#transition:vestApprove"
+        },
+        {
+          "clause": "pflow/Combined#clause:vestBurn/2",
+          "id": "pflow/Combined#acl:vestBurn/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vestBurn/2",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/Combined#transition:vestBurn"
+        },
+        {
+          "clause": "pflow/Combined#clause:vestClaim/1",
+          "id": "pflow/Combined#acl:vestClaim/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vestClaim/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/Combined#transition:vestClaim"
+        },
+        {
+          "clause": "pflow/Combined#clause:vestRevoke/1",
+          "id": "pflow/Combined#acl:vestRevoke/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vestRevoke/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "pflow/Combined#transition:vestRevoke"
+        },
+        {
+          "clause": "pflow/Combined#clause:vestSafeTransferFrom/3",
+          "id": "pflow/Combined#acl:vestSafeTransferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vestSafeTransferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/Combined#transition:vestSafeTransferFrom"
+        },
+        {
+          "clause": "pflow/Combined#clause:vestTransferFrom/3",
+          "id": "pflow/Combined#acl:vestTransferFrom/3",
+          "kind": "acl",
+          "modifier": null,
+          "name": "vestTransferFrom/3",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "pflow/Combined#transition:vestTransferFrom"
         },
         {
           "arc_type": "normal",
@@ -14038,6 +16473,13 @@
           "weight": 1
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/Combined#guard:approve",
           "id": "pflow/Combined#clause:approve/1",
@@ -14049,6 +16491,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == allowances[caller][spender])",
           "guard": "pflow/Combined#guard:approve",
           "id": "pflow/Combined#clause:approve/2",
@@ -14058,6 +16501,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/Combined#guard:burn",
           "id": "pflow/Combined#clause:burn/1",
@@ -14069,6 +16521,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(!hasRole(role, account))",
           "guard": "pflow/Combined#guard:grantRole",
           "id": "pflow/Combined#clause:grantRole/1",
@@ -14078,6 +16531,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:mint",
           "id": "pflow/Combined#clause:mint/1",
@@ -14089,6 +16549,11 @@
           ]
         },
         {
+          "error": {
+            "args": [],
+            "error": "AccessControlBadConfirmation",
+            "signature": "AccessControlBadConfirmation()"
+          },
           "expr": "(callerConfirmation == caller)",
           "guard": "pflow/Combined#guard:renounceRole",
           "id": "pflow/Combined#clause:renounceRole/1",
@@ -14100,6 +16565,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "hasRole(role, callerConfirmation)",
           "guard": "pflow/Combined#guard:renounceRole",
           "id": "pflow/Combined#clause:renounceRole/2",
@@ -14109,6 +16575,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "hasRole(role, account)",
           "guard": "pflow/Combined#guard:revokeRole",
           "id": "pflow/Combined#clause:revokeRole/1",
@@ -14118,6 +16585,14 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "account"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == account) || tokenOperatorApprovals[account][caller])",
           "guard": "pflow/Combined#guard:tokenBurn",
           "id": "pflow/Combined#clause:tokenBurn/1",
@@ -14129,6 +16604,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "account"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(account != address(0))",
           "guard": "pflow/Combined#guard:tokenBurn",
           "id": "pflow/Combined#clause:tokenBurn/2",
@@ -14140,6 +16622,16 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "account",
+              "tokenBalances[id][account]",
+              "value",
+              "id"
+            ],
+            "error": "ERC1155InsufficientBalance",
+            "signature": "ERC1155InsufficientBalance(address,uint256,uint256,uint256)"
+          },
           "expr": "(tokenBalances[id][account] >= value)",
           "guard": "pflow/Combined#guard:tokenBurn",
           "id": "pflow/Combined#clause:tokenBurn/3",
@@ -14151,6 +16643,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "account"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == account) || tokenOperatorApprovals[account][caller])",
           "guard": "pflow/Combined#guard:tokenBurnBatch",
           "id": "pflow/Combined#clause:tokenBurnBatch/1",
@@ -14162,6 +16662,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "account"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(account != address(0))",
           "guard": "pflow/Combined#guard:tokenBurnBatch",
           "id": "pflow/Combined#clause:tokenBurnBatch/2",
@@ -14173,6 +16680,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "len(ids)",
+              "len(values)"
+            ],
+            "error": "ERC1155InvalidArrayLength",
+            "signature": "ERC1155InvalidArrayLength(uint256,uint256)"
+          },
           "expr": "(len(ids) == len(values))",
           "guard": "pflow/Combined#guard:tokenBurnBatch",
           "id": "pflow/Combined#clause:tokenBurnBatch/3",
@@ -14184,6 +16699,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:tokenMint",
           "id": "pflow/Combined#clause:tokenMint/1",
@@ -14195,6 +16717,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/Combined#guard:tokenMint",
           "id": "pflow/Combined#clause:tokenMint/2",
@@ -14206,6 +16735,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:tokenMintBatch",
           "id": "pflow/Combined#clause:tokenMintBatch/1",
@@ -14217,6 +16753,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "len(ids)",
+              "len(values)"
+            ],
+            "error": "ERC1155InvalidArrayLength",
+            "signature": "ERC1155InvalidArrayLength(uint256,uint256)"
+          },
           "expr": "(len(ids) == len(values))",
           "guard": "pflow/Combined#guard:tokenMintBatch",
           "id": "pflow/Combined#clause:tokenMintBatch/2",
@@ -14228,6 +16772,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/Combined#guard:tokenMintBatch",
           "id": "pflow/Combined#clause:tokenMintBatch/3",
@@ -14239,6 +16790,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "from"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == from) || tokenOperatorApprovals[from][caller])",
           "guard": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeBatchTransferFrom/1",
@@ -14250,6 +16809,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeBatchTransferFrom/2",
@@ -14261,6 +16827,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeBatchTransferFrom/3",
@@ -14272,6 +16845,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "len(ids)",
+              "len(values)"
+            ],
+            "error": "ERC1155InvalidArrayLength",
+            "signature": "ERC1155InvalidArrayLength(uint256,uint256)"
+          },
           "expr": "(len(ids) == len(values))",
           "guard": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeBatchTransferFrom/4",
@@ -14283,6 +16864,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeBatchTransferFrom/5",
@@ -14294,6 +16882,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "from"
+            ],
+            "error": "ERC1155MissingApprovalForAll",
+            "signature": "ERC1155MissingApprovalForAll(address,address)"
+          },
           "expr": "((caller == from) || tokenOperatorApprovals[from][caller])",
           "guard": "pflow/Combined#guard:tokenSafeTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeTransferFrom/1",
@@ -14305,6 +16901,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:tokenSafeTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeTransferFrom/2",
@@ -14316,6 +16919,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC1155InvalidSender",
+            "signature": "ERC1155InvalidSender(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:tokenSafeTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeTransferFrom/3",
@@ -14327,6 +16937,16 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenBalances[id][from]",
+              "value",
+              "id"
+            ],
+            "error": "ERC1155InsufficientBalance",
+            "signature": "ERC1155InsufficientBalance(address,uint256,uint256,uint256)"
+          },
           "expr": "(tokenBalances[id][from] >= value)",
           "guard": "pflow/Combined#guard:tokenSafeTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeTransferFrom/4",
@@ -14338,6 +16958,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC1155InvalidReceiver",
+            "signature": "ERC1155InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/Combined#guard:tokenSafeTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeTransferFrom/5",
@@ -14349,6 +16976,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "operator"
+            ],
+            "error": "ERC1155InvalidOperator",
+            "signature": "ERC1155InvalidOperator(address)"
+          },
           "expr": "(operator != address(0))",
           "guard": "pflow/Combined#guard:tokenSetApprovalForAll",
           "id": "pflow/Combined#clause:tokenSetApprovalForAll/1",
@@ -14360,6 +16994,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:transfer",
           "id": "pflow/Combined#clause:transfer/1",
@@ -14371,6 +17012,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "balances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[caller] >= value)",
           "guard": "pflow/Combined#guard:transfer",
           "id": "pflow/Combined#clause:transfer/2",
@@ -14382,6 +17032,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "allowances[from][caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/Combined#guard:transferFrom",
           "id": "pflow/Combined#clause:transferFrom/1",
@@ -14393,6 +17052,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:transferFrom",
           "id": "pflow/Combined#clause:transferFrom/2",
@@ -14404,6 +17070,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:transferFrom",
           "id": "pflow/Combined#clause:transferFrom/3",
@@ -14415,6 +17088,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "balances[from]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(balances[from] >= value)",
           "guard": "pflow/Combined#guard:transferFrom",
           "id": "pflow/Combined#clause:transferFrom/4",
@@ -14426,6 +17108,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "spender"
+            ],
+            "error": "ERC20InvalidSpender",
+            "signature": "ERC20InvalidSpender(address)"
+          },
           "expr": "(spender != address(0))",
           "guard": "pflow/Combined#guard:vaultApprove",
           "id": "pflow/Combined#clause:vaultApprove/1",
@@ -14437,6 +17126,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(current == vaultAllowances[caller][spender])",
           "guard": "pflow/Combined#guard:vaultApprove",
           "id": "pflow/Combined#clause:vaultApprove/2",
@@ -14446,6 +17136,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/Combined#guard:vaultDeposit",
           "id": "pflow/Combined#clause:vaultDeposit/1",
@@ -14457,6 +17154,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(shares == ((assets * (vaultTotalSupply + 1)) / (vaultTotalAssets + 1)))",
           "guard": "pflow/Combined#guard:vaultDeposit",
           "id": "pflow/Combined#clause:vaultDeposit/2",
@@ -14466,6 +17164,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/Combined#guard:vaultMint",
           "id": "pflow/Combined#clause:vaultMint/1",
@@ -14477,6 +17182,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(assets == (((shares * (vaultTotalAssets + 1)) + vaultTotalSupply) / (vaultTotalSupply + 1)))",
           "guard": "pflow/Combined#guard:vaultMint",
           "id": "pflow/Combined#clause:vaultMint/2",
@@ -14486,6 +17192,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "shareOwner",
+              "shares",
+              "maxRedeem"
+            ],
+            "error": "ERC4626ExceededMaxRedeem",
+            "signature": "ERC4626ExceededMaxRedeem(address,uint256,uint256)"
+          },
           "expr": "(shares <= maxRedeem)",
           "guard": "pflow/Combined#guard:vaultRedeem",
           "id": "pflow/Combined#clause:vaultRedeem/1",
@@ -14497,6 +17212,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(assets == ((shares * (vaultTotalAssets + 1)) / (vaultTotalSupply + 1)))",
           "guard": "pflow/Combined#guard:vaultRedeem",
           "id": "pflow/Combined#clause:vaultRedeem/2",
@@ -14506,6 +17222,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "vaultAllowances[shareOwner][caller]",
+              "shares"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "((caller == shareOwner) || (vaultAllowances[shareOwner][caller] >= shares))",
           "guard": "pflow/Combined#guard:vaultRedeem",
           "id": "pflow/Combined#clause:vaultRedeem/3",
@@ -14517,6 +17242,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
           "guard": "pflow/Combined#guard:vaultRedeem",
           "id": "pflow/Combined#clause:vaultRedeem/4",
@@ -14526,6 +17252,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/Combined#guard:vaultRedeem",
           "id": "pflow/Combined#clause:vaultRedeem/5",
@@ -14537,6 +17270,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:vaultTransfer",
           "id": "pflow/Combined#clause:vaultTransfer/1",
@@ -14548,6 +17288,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "vaultBalances[caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(vaultBalances[caller] >= value)",
           "guard": "pflow/Combined#guard:vaultTransfer",
           "id": "pflow/Combined#clause:vaultTransfer/2",
@@ -14559,6 +17308,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "vaultAllowances[from][caller]",
+              "value"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "(vaultAllowances[from][caller] >= value)",
           "guard": "pflow/Combined#guard:vaultTransferFrom",
           "id": "pflow/Combined#clause:vaultTransferFrom/1",
@@ -14570,6 +17328,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from"
+            ],
+            "error": "ERC20InvalidApprover",
+            "signature": "ERC20InvalidApprover(address)"
+          },
           "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:vaultTransferFrom",
           "id": "pflow/Combined#clause:vaultTransferFrom/2",
@@ -14581,6 +17346,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:vaultTransferFrom",
           "id": "pflow/Combined#clause:vaultTransferFrom/3",
@@ -14592,6 +17364,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "vaultBalances[from]",
+              "value"
+            ],
+            "error": "ERC20InsufficientBalance",
+            "signature": "ERC20InsufficientBalance(address,uint256,uint256)"
+          },
           "expr": "(vaultBalances[from] >= value)",
           "guard": "pflow/Combined#guard:vaultTransferFrom",
           "id": "pflow/Combined#clause:vaultTransferFrom/4",
@@ -14603,6 +17384,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "shareOwner",
+              "assets",
+              "maxWithdraw"
+            ],
+            "error": "ERC4626ExceededMaxWithdraw",
+            "signature": "ERC4626ExceededMaxWithdraw(address,uint256,uint256)"
+          },
           "expr": "(assets <= maxWithdraw)",
           "guard": "pflow/Combined#guard:vaultWithdraw",
           "id": "pflow/Combined#clause:vaultWithdraw/1",
@@ -14614,6 +17404,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(shares == (((assets * (vaultTotalSupply + 1)) + vaultTotalAssets) / (vaultTotalAssets + 1)))",
           "guard": "pflow/Combined#guard:vaultWithdraw",
           "id": "pflow/Combined#clause:vaultWithdraw/2",
@@ -14623,6 +17414,15 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "vaultAllowances[shareOwner][caller]",
+              "shares"
+            ],
+            "error": "ERC20InsufficientAllowance",
+            "signature": "ERC20InsufficientAllowance(address,uint256,uint256)"
+          },
           "expr": "((caller == shareOwner) || (vaultAllowances[shareOwner][caller] >= shares))",
           "guard": "pflow/Combined#guard:vaultWithdraw",
           "id": "pflow/Combined#clause:vaultWithdraw/3",
@@ -14634,6 +17434,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
           "guard": "pflow/Combined#guard:vaultWithdraw",
           "id": "pflow/Combined#clause:vaultWithdraw/4",
@@ -14643,6 +17444,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "receiver"
+            ],
+            "error": "ERC20InvalidReceiver",
+            "signature": "ERC20InvalidReceiver(address)"
+          },
           "expr": "(receiver != address(0))",
           "guard": "pflow/Combined#guard:vaultWithdraw",
           "id": "pflow/Combined#clause:vaultWithdraw/5",
@@ -14654,6 +17462,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(vestOwners[tokenId] != address(0))",
           "guard": "pflow/Combined#guard:vestApprove",
           "id": "pflow/Combined#clause:vestApprove/1",
@@ -14665,6 +17480,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller"
+            ],
+            "error": "ERC721InvalidApprover",
+            "signature": "ERC721InvalidApprover(address)"
+          },
           "expr": "((vestOwners[tokenId] == caller) || vestOperatorApprovals[vestOwners[tokenId]][caller])",
           "guard": "pflow/Combined#guard:vestApprove",
           "id": "pflow/Combined#clause:vestApprove/2",
@@ -14676,6 +17498,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:vestBurn",
           "id": "pflow/Combined#clause:vestBurn/1",
@@ -14685,6 +17508,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(from == caller)",
           "guard": "pflow/Combined#guard:vestBurn",
           "id": "pflow/Combined#clause:vestBurn/2",
@@ -14694,6 +17518,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestOwners[tokenId] == from)",
           "guard": "pflow/Combined#guard:vestBurn",
           "id": "pflow/Combined#clause:vestBurn/3",
@@ -14703,6 +17528,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestClaimed[tokenId] >= vestSchedules[tokenId].total)",
           "guard": "pflow/Combined#guard:vestBurn",
           "id": "pflow/Combined#clause:vestBurn/4",
@@ -14712,6 +17538,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(claimedAmount == vestClaimed[tokenId])",
           "guard": "pflow/Combined#guard:vestBurn",
           "id": "pflow/Combined#clause:vestBurn/5",
@@ -14721,6 +17548,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestOwners[tokenId] == caller)",
           "guard": "pflow/Combined#guard:vestClaim",
           "id": "pflow/Combined#clause:vestClaim/1",
@@ -14732,6 +17560,7 @@
           ]
         },
         {
+          "error": null,
           "expr": "(vestedAmount <= vestSchedules[tokenId].total)",
           "guard": "pflow/Combined#guard:vestClaim",
           "id": "pflow/Combined#clause:vestClaim/2",
@@ -14741,6 +17570,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestedAmount > vestClaimed[tokenId])",
           "guard": "pflow/Combined#guard:vestClaim",
           "id": "pflow/Combined#clause:vestClaim/3",
@@ -14750,6 +17580,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(claimAmount == (vestedAmount - vestClaimed[tokenId]))",
           "guard": "pflow/Combined#guard:vestClaim",
           "id": "pflow/Combined#clause:vestClaim/4",
@@ -14759,6 +17590,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(tokenId == vestNextTokenId)",
           "guard": "pflow/Combined#guard:vestCreate",
           "id": "pflow/Combined#clause:vestCreate/1",
@@ -14768,6 +17600,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(beneficiary != address(0))",
           "guard": "pflow/Combined#guard:vestCreate",
           "id": "pflow/Combined#clause:vestCreate/2",
@@ -14777,6 +17610,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(total > 0)",
           "guard": "pflow/Combined#guard:vestCreate",
           "id": "pflow/Combined#clause:vestCreate/3",
@@ -14786,6 +17620,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(schedule.total == total)",
           "guard": "pflow/Combined#guard:vestCreate",
           "id": "pflow/Combined#clause:vestCreate/4",
@@ -14795,6 +17630,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(schedule.end > schedule.start)",
           "guard": "pflow/Combined#guard:vestCreate",
           "id": "pflow/Combined#clause:vestCreate/5",
@@ -14804,6 +17640,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(schedule.revokedAt == 0)",
           "guard": "pflow/Combined#guard:vestCreate",
           "id": "pflow/Combined#clause:vestCreate/6",
@@ -14813,6 +17650,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestCreators[tokenId] == caller)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/1",
@@ -14822,6 +17660,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.end == vestSchedules[tokenId].end)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/10",
@@ -14831,6 +17670,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(!revoked.revocable)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/11",
@@ -14840,6 +17680,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.revokedAt == now)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/12",
@@ -14849,6 +17690,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "vestSchedules[tokenId].revocable",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/2",
@@ -14858,6 +17700,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestSchedules[tokenId].revokedAt == 0)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/3",
@@ -14867,6 +17710,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(now > 0)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/4",
@@ -14876,6 +17720,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestedAmount <= vestSchedules[tokenId].total)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/5",
@@ -14885,6 +17730,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(vestedAmount >= vestClaimed[tokenId])",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/6",
@@ -14894,6 +17740,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(unvestedAmount == (vestSchedules[tokenId].total - vestedAmount))",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/7",
@@ -14903,6 +17750,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.total == vestedAmount)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/8",
@@ -14912,6 +17760,7 @@
           "refs": []
         },
         {
+          "error": null,
           "expr": "(revoked.start == vestSchedules[tokenId].start)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/9",
@@ -14921,6 +17770,13 @@
           "refs": []
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/1",
@@ -14932,6 +17788,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(vestOwners[tokenId] != address(0))",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/2",
@@ -14943,6 +17806,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/3",
@@ -14954,6 +17825,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "vestOwners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(vestOwners[tokenId] == from)",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/4",
@@ -14965,6 +17845,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "receiverAccepted",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/5",
@@ -14976,6 +17863,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "operator"
+            ],
+            "error": "ERC721InvalidOperator",
+            "signature": "ERC721InvalidOperator(address)"
+          },
           "expr": "(operator != address(0))",
           "guard": "pflow/Combined#guard:vestSetApprovalForAll",
           "id": "pflow/Combined#clause:vestSetApprovalForAll/1",
@@ -14987,6 +17881,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "to"
+            ],
+            "error": "ERC721InvalidReceiver",
+            "signature": "ERC721InvalidReceiver(address)"
+          },
           "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/1",
@@ -14998,6 +17899,13 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "tokenId"
+            ],
+            "error": "ERC721NonexistentToken",
+            "signature": "ERC721NonexistentToken(uint256)"
+          },
           "expr": "(vestOwners[tokenId] != address(0))",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/2",
@@ -15009,6 +17917,14 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "caller",
+              "tokenId"
+            ],
+            "error": "ERC721InsufficientApproval",
+            "signature": "ERC721InsufficientApproval(address,uint256)"
+          },
           "expr": "(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/3",
@@ -15020,6 +17936,15 @@
           ]
         },
         {
+          "error": {
+            "args": [
+              "from",
+              "tokenId",
+              "vestOwners[tokenId]"
+            ],
+            "error": "ERC721IncorrectOwner",
+            "signature": "ERC721IncorrectOwner(address,uint256,address)"
+          },
           "expr": "(vestOwners[tokenId] == from)",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/4",
@@ -15937,6 +18862,20 @@
           "transition": "pflow/Combined#transition:vestTransferFrom"
         },
         {
+          "id": "pflow/Combined#interface:IAccessControl",
+          "interface_id": "0x7965db0b",
+          "kind": "interface",
+          "name": "IAccessControl",
+          "refs": []
+        },
+        {
+          "id": "pflow/Combined#interface:IERC165",
+          "interface_id": "0x01ffc9a7",
+          "kind": "interface",
+          "name": "IERC165",
+          "refs": []
+        },
+        {
           "acl": false,
           "exported": true,
           "id": "pflow/Combined#place:allowances",
@@ -16013,7 +18952,7 @@
           "type": "map[uint256]map[address]uint256"
         },
         {
-          "acl": false,
+          "acl": true,
           "exported": true,
           "id": "pflow/Combined#place:tokenOperatorApprovals",
           "initial": null,
@@ -16158,7 +19097,7 @@
           "type": "uint256"
         },
         {
-          "acl": false,
+          "acl": true,
           "exported": true,
           "id": "pflow/Combined#place:vestOperatorApprovals",
           "initial": null,
@@ -16561,6 +19500,39 @@
             "https://eips.ethereum.org/EIPS/eip-721#transferfrom",
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-transferFrom-address-address-uint256-"
           ]
+        },
+        {
+          "error": null,
+          "id": "pflow/Combined#view:decimals",
+          "kind": "view",
+          "name": "decimals",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "uint8",
+          "value": "$decimals"
+        },
+        {
+          "error": null,
+          "id": "pflow/Combined#view:name",
+          "kind": "view",
+          "name": "name",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$name"
+        },
+        {
+          "error": null,
+          "id": "pflow/Combined#view:symbol",
+          "kind": "view",
+          "name": "symbol",
+          "params": [],
+          "refs": [],
+          "require": null,
+          "returns": "string",
+          "value": "$symbol"
         }
       ],
       "id": "pflow/Combined",
@@ -16636,5 +19608,5 @@
       "title": "Combined: ERC-20 + ERC-1155 + ERC-4626 + ERC-5725 in one net"
     }
   ],
-  "version": 1
+  "version": 1.1
 }

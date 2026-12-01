@@ -225,6 +225,110 @@ pub fn effective_guard(schema: &Schema, action: &Action) -> Result<Option<Node>,
     )
 }
 
+/// The ACL rule kinds a guard clause can state, in the order a clause
+/// that states several is classified by (the first wins): the pflow
+/// ontology's vocabulary (ontology-pflow-xyz `docs/contract-manifest.md`).
+pub const CLAUSE_RULES: [&str; 5] = ["role", "owner", "operator", "allowance", "caller"];
+
+/// The ACL rule a guard clause states, if it checks the caller, read off
+/// the clause mechanically: `role` (`hasRole(.., caller)`), `owner`
+/// (`caller` compared with a scalar place, OZ `Ownable`), `operator` (a map
+/// whose name holds `operator` or `approv` with the caller as its last
+/// key: `operatorApprovals[owner][caller]`), `allowance` (a map whose name
+/// holds `allowance` with the caller as its last key, the spender:
+/// `allowances[from][caller]`), or `caller` (the caller compared with any
+/// other value: `owners[tokenId] == caller`). When a clause states
+/// several, the first of [`CLAUSE_RULES`] wins. A map read with the caller
+/// as any other key is state, not a permission: a balance
+/// (`balances[caller] >= value`) or the caller's own allowance to someone
+/// (`allowances[caller][spender]`) states no rule. Returns the rule and
+/// the places it reads as access-control state (the owner place, the
+/// operator map).
+pub fn clause_rule(clause: &Node, schema: &Schema) -> Option<(&'static str, Vec<String>)> {
+    use std::collections::BTreeSet;
+    let is_state = |n: &str| schema.states.iter().any(|s| s.id == n);
+    let is_caller = |n: &Node| matches!(n, Node::Identifier(x) if x == CALLER);
+    let mut kinds = BTreeSet::new();
+    let mut places = BTreeSet::new();
+    // The inner links of index chains (`m[a]` in `m[a][b]`): a key there
+    // is not the chain's last key.
+    let mut inner: BTreeSet<*const Node> = BTreeSet::new();
+    clause.walk(&mut |n| match n {
+        Node::Call { func, args } if func == "hasRole" => {
+            if args.iter().any(is_caller) {
+                kinds.insert(0usize);
+            }
+        }
+        Node::Binary { op, left, right } if op == "==" || op == "!=" => {
+            for (a, b) in [(left, right), (right, left)] {
+                if is_caller(a) {
+                    match b.as_ref() {
+                        Node::Identifier(p) if is_state(p) => {
+                            kinds.insert(1);
+                            places.insert(p.clone());
+                        }
+                        _ => {
+                            kinds.insert(4);
+                        }
+                    }
+                }
+            }
+        }
+        Node::Index { object, index } => {
+            if matches!(object.as_ref(), Node::Index { .. }) {
+                inner.insert(object.as_ref() as *const Node);
+            }
+            if !is_caller(index) || inner.contains(&(n as *const Node)) {
+                return;
+            }
+            if let Some(root) = n.root_identifier() {
+                let r = root.to_ascii_lowercase();
+                if r.contains("allowance") {
+                    kinds.insert(3);
+                } else if r.contains("operator") || r.contains("approv") {
+                    kinds.insert(2);
+                    places.insert(root.to_string());
+                }
+            }
+        }
+        _ => {}
+    });
+    let k = kinds.into_iter().next()?;
+    Some((CLAUSE_RULES[k], places.into_iter().collect()))
+}
+
+/// An ACL rule stated by a guard clause ([`clause_rule`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClauseRule {
+    /// The clause, 1-based among the guard's top-level `&&` conjuncts as
+    /// written (`Node::conjuncts`).
+    pub index: usize,
+    /// One of [`CLAUSE_RULES`].
+    pub rule: &'static str,
+    /// The places it reads as access-control state.
+    pub places: Vec<String>,
+}
+
+/// The ACL rules an action's guard clauses state, in clause order. The
+/// guard as written (not desugared, no access conjunct: an access
+/// modifier is an ACL rule of its own).
+pub fn clause_rules(schema: &Schema, action: &Action) -> Vec<ClauseRule> {
+    let Ok(Some(g)) = guard::compile(&action.guard) else {
+        return Vec::new();
+    };
+    g.conjuncts()
+        .into_iter()
+        .enumerate()
+        .filter_map(|(i, c)| {
+            clause_rule(c, schema).map(|(rule, places)| ClauseRule {
+                index: i + 1,
+                rule,
+                places,
+            })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -281,6 +385,42 @@ mod tests {
         assert_eq!(g.unwrap().to_string(), "roles[roleAdmin[role]][caller]");
         let g = action_guard(&s, &act("", "!hasRole(role, account)")).unwrap();
         assert_eq!(g.unwrap().to_string(), "(!roles[role][account])");
+    }
+
+    #[test]
+    fn clause_rules_are_read_off_the_clause() {
+        let s = schema();
+        let rule = |g: &str| {
+            let n = guard::compile(g).unwrap().unwrap();
+            clause_rule(&n, &s).map(|(r, p)| (r, p.join(",")))
+        };
+        assert_eq!(rule("hasRole(role, caller)"), Some(("role", "".into())));
+        assert_eq!(rule("caller == owner"), Some(("owner", "owner".into())));
+        assert_eq!(
+            rule("allowances[from][caller] >= value"),
+            Some(("allowance", "".into()))
+        );
+        assert_eq!(
+            rule("caller == from || operatorApprovals[from][caller]"),
+            Some(("operator", "operatorApprovals".into()))
+        );
+        assert_eq!(
+            rule("owners[tokenId] == caller"),
+            Some(("caller", "".into()))
+        );
+        // State read at the caller's key is not a permission.
+        assert_eq!(rule("balances[caller] >= value"), None);
+        assert_eq!(rule("current == allowances[caller][spender]"), None);
+        assert_eq!(rule("to != address(0)"), None);
+        let a = act("", "to != address(0) && allowances[from][caller] >= value");
+        assert_eq!(
+            clause_rules(&s, &a),
+            vec![ClauseRule {
+                index: 2,
+                rule: "allowance",
+                places: vec![]
+            }]
+        );
     }
 
     #[test]

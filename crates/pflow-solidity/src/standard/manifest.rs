@@ -1,5 +1,5 @@
 //! pflow-solidity's realization manifest for the canonical standards, in
-//! the ontology's `pflow-contract-manifest` format, version 1
+//! the ontology's `pflow-contract-manifest` format, version 1.1
 //! (stackdump/ontology-pflow-xyz `docs/contract-manifest.md`): for every
 //! net element (`<net-id>#<kind>:<local>`, `standards::element_ids`) what
 //! the generated source realizes it with, read off the emitter as it emits
@@ -16,8 +16,20 @@ use serde_json::{json, Value};
 use super::vectors::{self, Class};
 use super::Contract;
 
-/// The suite the vectors come from, as the manifest names it.
-pub const SUITE: &str = "pflow-cel/conformance.json@2";
+/// The manifest format (ontology-pflow-xyz `docs/contract-manifest.md`).
+pub const FORMAT: &str = "pflow-contract-manifest";
+
+/// The format version these manifests are written in: 1.1, a JSON number,
+/// as the format spells it (`"version": 1.1`). It carries the 1.1 keys:
+/// views, interfaces, clause errors, `checked_by`, `contract`, the 1.1
+/// artifact kinds and vector results.
+pub const VERSION: f64 = 1.1;
+
+/// The suite label of the vectors: [`vectors::suite`], read off the pinned
+/// conformance file (shared with the CEL manifest).
+pub fn suite() -> &'static str {
+    vectors::suite()
+}
 
 fn row_key(v: &Value, first: &str) -> (String, String, String) {
     let s = |k: &str| v[k].as_str().unwrap_or("").to_string();
@@ -79,7 +91,7 @@ pub fn net_entry(s: &standards::Standard, c: &Contract) -> Value {
             Class::Inapplicable(_) => "not_a_contract_call",
         };
         vs.push(json!({
-            "id": v.name, "suite": SUITE,
+            "id": v.name, "suite": suite(),
             "transition": format!("{}#transition:{}", s.id, v.transition),
             "expect": v.expect,
             "contract": v.contract.label(),
@@ -110,8 +122,8 @@ pub fn realizations(standards_sha256: &str, builder_version: &str) -> Value {
     }
     nets.sort_by(|a, b| a["net"].as_str().cmp(&b["net"].as_str()));
     json!({
-        "format": "pflow-contract-manifest",
-        "version": 1,
+        "format": FORMAT,
+        "version": VERSION,
         "kind": "realizations",
         "backend": "solidity",
         "provenance": {

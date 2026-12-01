@@ -109,3 +109,59 @@ fn every_standard_element_is_in_the_dump() {
         );
     }
 }
+
+#[test]
+fn both_realization_manifests_name_one_suite_and_version() {
+    // The label is read off the pinned conformance file, once, for both.
+    assert_eq!(
+        pflow_contract_manifest::suite(),
+        "pflow-cel/conformance.json@3"
+    );
+    let all = pflow_contract_manifest::all();
+    for (name, body) in &all {
+        let m: serde_json::Value = serde_json::from_str(body).unwrap();
+        assert_eq!(m["version"], serde_json::json!(1.1), "{name}");
+        assert_eq!(m["format"], "pflow-contract-manifest", "{name}");
+        if name == &"standards.json" {
+            continue;
+        }
+        for net in m["nets"].as_array().unwrap() {
+            for v in net["vectors"].as_array().unwrap() {
+                assert_eq!(v["suite"], pflow_contract_manifest::suite(), "{name}");
+            }
+        }
+    }
+}
+
+#[test]
+fn clause_acl_rules_are_emitted() {
+    let std: serde_json::Value =
+        serde_json::from_str(&pflow_contract_manifest::all()[0].1).unwrap();
+    let rule = |id: &str| -> Option<String> {
+        std["standards"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|s| s["elements"].as_array().unwrap())
+            .find(|e| e["id"] == id)
+            .map(|e| e["rule"].as_str().unwrap().to_string())
+    };
+    assert_eq!(
+        rule("pflow/ERC20#acl:transferFrom/1").as_deref(),
+        Some("allowance")
+    );
+    assert_eq!(
+        rule("pflow/ERC721#acl:transferFrom/3").as_deref(),
+        Some("operator")
+    );
+    assert_eq!(
+        rule("pflow/ERC5725#acl:revoke/1").as_deref(),
+        Some("caller")
+    );
+    assert_eq!(
+        rule("pflow/ERC20#acl:mint/onlyRole").as_deref(),
+        Some("role")
+    );
+    // A balance check is not an ACL rule.
+    assert_eq!(rule("pflow/ERC20#acl:transfer/2"), None);
+}

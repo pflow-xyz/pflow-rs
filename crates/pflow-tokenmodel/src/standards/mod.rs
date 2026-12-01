@@ -28,6 +28,9 @@
 //! `constraint` by id; `guard:<t>`; `clause:<t>/<n>`, the 1-based top-level
 //! `&&` conjunct of the guard as written; `acl:<t>/onlyOwner` or
 //! `acl:<t>/onlyRole`, an access modifier (not counted among clauses);
+//! `acl:<t>/<n>`, the ACL rule clause n states when it checks the caller
+//! ([`crate::acl::clause_rules`]: `role`, `owner`, `operator`,
+//! `allowance` or `caller`); `view` and `interface` by name (format 1.1);
 //! `arc:<source>-><target>`, with `~k` for the k-th arc (k >= 2) between
 //! the same pair. [`element_ids`] lists them; [`Standard::element_refs`]
 //! keys EIP and OpenZeppelin IRIs by them.
@@ -153,6 +156,15 @@ pub fn element_ids(net_id: &str, s: &Schema) -> BTreeSet<String> {
                 out.insert(id("acl", &format!("{}/{m}", a.id)));
             }
         }
+        for r in crate::acl::clause_rules(s, a) {
+            out.insert(id("acl", &format!("{}/{}", a.id, r.index)));
+        }
+    }
+    for v in &s.views {
+        out.insert(id("view", &v.name));
+    }
+    for i in &s.interfaces {
+        out.insert(id("interface", &i.name));
     }
     let mut seen: BTreeMap<(String, String), usize> = BTreeMap::new();
     for a in &s.arcs {

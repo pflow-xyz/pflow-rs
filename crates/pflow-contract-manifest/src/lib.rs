@@ -2,11 +2,12 @@
 //! contract graph (`ontology.pflow.xyz`, `generated/contracts.ttl`).
 //!
 //! The format is specified in the ontology repo's `docs/contract-manifest.md`
-//! (format `pflow-contract-manifest`, version 1). Two kinds of document:
+//! (format `pflow-contract-manifest`, version 1.1). Two kinds of document:
 //!
 //! - [`standards`]: every standard in the canonical list as a Petri net, cut
-//!   into elements (places, transitions, arcs, guards, guard clauses, ACL
-//!   rules, events, constraints) with stable ids;
+//!   into elements (places, transitions, arcs, guards, guard clauses with
+//!   their custom errors, ACL rules, roles, events, constraints, views and
+//!   ERC-165 interfaces) with stable ids;
 //! - one realization manifest per backend: [`solidity`] (from pflow-solidity's
 //!   own `abi()`, guard translator and generated source) and [`cel`] (from
 //!   pflow-cel's translator, with every conformance vector run through
@@ -26,19 +27,22 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use pflow_tokenmodel::guard::{self, Node};
+use pflow_tokenmodel::schema::ClauseError;
 use pflow_tokenmodel::standards::{self as canon, Standard};
 use pflow_tokenmodel::{acl, ArcType, Kind, Schema};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-pub const FORMAT: &str = "pflow-contract-manifest";
-pub const VERSION: u64 = 1;
+/// The format and its version, shared with pflow-solidity's manifest:
+/// 1.1, written as the JSON number `1.1`.
+pub use pflow_solidity::standard::manifest::{FORMAT, VERSION};
 
-/// The suite the CEL vectors come from, as the manifest names it.
-pub const CEL_SUITE: &str = "pflow-cel/conformance.json";
+/// pflow-cel's conformance vectors, the file pflow-solidity pins.
+pub use pflow_solidity::standard::vectors::CONFORMANCE_JSON;
 
-/// pflow-cel's conformance vectors (read at build time from the sibling crate).
-pub const CONFORMANCE_JSON: &str = include_str!("../../pflow-cel/testdata/conformance.json");
+/// The suite label of every vector in both realization manifests
+/// (`pflow-cel/conformance.json@3`), read off [`CONFORMANCE_JSON`].
+pub use pflow_solidity::standard::vectors::suite;
 
 /// The standards, in canonical-list order.
 pub fn catalog() -> Vec<Standard> {
@@ -113,59 +117,21 @@ fn sort_by_id(v: &mut [Value]) {
     v.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
 }
 
-/// The ACL rule a guard clause states, if it checks the caller: `role`
-/// (`hasRole(.., caller)`), `owner` (`caller == <scalar place>`),
-/// `operator` / `allowance` (a map keyed by the caller), or `caller` (the
-/// caller compared with any other address). Returns the rule and the places
-/// it reads as access-control state.
+/// The ACL rule a guard clause states, if it checks the caller
+/// (`pflow_tokenmodel::acl::clause_rule`).
 pub fn acl_rule(clause: &Node, schema: &Schema) -> Option<(&'static str, Vec<String>)> {
-    let is_state = |n: &str| schema.states.iter().any(|s| s.id == n);
-    let mut kinds = BTreeSet::new();
-    let mut acl_places = BTreeSet::new();
-    clause.walk(&mut |n| match n {
-        Node::Call { func, args } if func == "hasRole" => {
-            if args
-                .iter()
-                .any(|a| matches!(a, Node::Identifier(x) if x == "caller"))
-            {
-                kinds.insert(0u8);
-            }
-        }
-        Node::Binary { op, left, right } if op == "==" || op == "!=" => {
-            for (a, b) in [(left, right), (right, left)] {
-                if matches!(a.as_ref(), Node::Identifier(x) if x == "caller") {
-                    match b.as_ref() {
-                        Node::Identifier(p) if is_state(p) => {
-                            kinds.insert(1);
-                            acl_places.insert(p.clone());
-                        }
-                        _ => {
-                            kinds.insert(4);
-                        }
-                    }
-                }
-            }
-        }
-        Node::Index { index, .. } => {
-            if matches!(index.as_ref(), Node::Identifier(x) if x == "caller") {
-                if let Some(root) = n.root_identifier() {
-                    let r = root.to_ascii_lowercase();
-                    if r.contains("allowance") {
-                        kinds.insert(3);
-                    } else if r.contains("operator") || r.contains("approv") {
-                        kinds.insert(2);
-                        acl_places.insert(root.to_string());
-                    } else {
-                        kinds.insert(4);
-                    }
-                }
-            }
-        }
-        _ => {}
-    });
-    let k = kinds.into_iter().next()?;
-    let rule = ["role", "owner", "operator", "allowance", "caller"][k as usize];
-    Some((rule, acl_places.into_iter().collect()))
+    acl::clause_rule(clause, schema)
+}
+
+/// A clause's or view's custom error as the format writes it: the name,
+/// the declared signature and the arguments as guard expressions.
+fn error_value(e: &ClauseError, schema: &Schema, at: &str) -> Value {
+    let decl = schema
+        .errors
+        .iter()
+        .find(|d| d.id == e.error)
+        .unwrap_or_else(|| panic!("{at}: error {} is not declared", e.error));
+    json!({"error": e.error, "signature": decl.signature, "args": e.args})
 }
 
 /// The standards dump.
@@ -194,8 +160,9 @@ fn standard(st: &Standard) -> Value {
         |eid: &str| -> Value { json!(st.element_refs.get(eid).cloned().unwrap_or_default()) };
     let mut elements = Vec::new();
 
-    // ACL state: the places the access modifiers and ACL built-ins read.
-    let acl_places: BTreeSet<&str> = [
+    // ACL state: the places the access modifiers and ACL built-ins read,
+    // and those the clause rules read (below).
+    let mut acl_places: BTreeSet<String> = [
         acl::OWNER,
         acl::ROLES,
         acl::ROLE_ADMIN,
@@ -204,6 +171,7 @@ fn standard(st: &Standard) -> Value {
     ]
     .into_iter()
     .filter(|p| schema.state_by_id(p).is_some())
+    .map(String::from)
     .collect();
 
     for a in &schema.actions {
@@ -214,10 +182,25 @@ fn standard(st: &Standard) -> Value {
                 let local = format!("{}/{}", a.id, i + 1);
                 let cid = id("clause", &local);
                 clause_ids.push(json!(cid));
+                let mut errors = a.errors.iter().filter(|e| e.clause == i + 1);
+                let error = errors
+                    .next()
+                    .map(|e| error_value(e, schema, &cid))
+                    .unwrap_or(Value::Null);
+                assert!(errors.next().is_none(), "{cid}: two errors");
                 elements.push(json!({
                     "id": cid, "kind": "clause", "name": local, "refs": refs(&cid),
-                    "guard": gid, "index": i + 1, "expr": c.to_string(),
+                    "guard": gid, "index": i + 1, "expr": c.to_string(), "error": error,
                 }));
+                if let Some((rule, places)) = acl::clause_rule(c, schema) {
+                    acl_places.extend(places);
+                    let aid = id("acl", &local);
+                    elements.push(json!({
+                        "id": aid, "kind": "acl", "name": local, "refs": refs(&aid),
+                        "transition": id("transition", &a.id), "clause": cid,
+                        "rule": rule, "role": null, "modifier": null,
+                    }));
+                }
             }
             elements.push(json!({
                 "id": gid, "kind": "guard", "name": a.id, "refs": refs(&gid),
@@ -255,7 +238,7 @@ fn standard(st: &Standard) -> Value {
             "state_kind": if s.kind == Kind::Token { "token" } else { "data" },
             "type": s.typ, "exported": s.exported,
             "initial": s.initial.clone().unwrap_or(Value::Null),
-            "acl": acl_places.contains(s.id.as_str()),
+            "acl": acl_places.contains(&s.id),
         }));
     }
     let events: BTreeSet<&str> = schema.events.iter().map(|e| e.id.as_str()).collect();
@@ -313,6 +296,27 @@ fn standard(st: &Standard) -> Value {
         elements.push(json!({
             "id": cid, "kind": "constraint", "name": c.id, "refs": refs(&cid),
             "expr": c.expr,
+        }));
+    }
+    for v in &schema.views {
+        let vid = id("view", &v.name);
+        let params: Vec<Value> = v
+            .params
+            .iter()
+            .map(|p| json!({"name": p.name, "type": p.typ}))
+            .collect();
+        elements.push(json!({
+            "id": vid, "kind": "view", "name": v.name, "refs": refs(&vid),
+            "params": params, "returns": v.returns, "value": v.value,
+            "require": if v.require.trim().is_empty() { Value::Null } else { json!(v.require) },
+            "error": v.error.as_ref().map(|e| error_value(e, schema, &vid)).unwrap_or(Value::Null),
+        }));
+    }
+    for i in &schema.interfaces {
+        let iid = id("interface", &i.name);
+        elements.push(json!({
+            "id": iid, "kind": "interface", "name": i.name, "refs": refs(&iid),
+            "interface_id": i.id,
         }));
     }
     sort_by_id(&mut elements);
@@ -381,7 +385,7 @@ pub fn solidity(standards_sha256: &str) -> Value {
 /// every conformance vector of the net run through `validate_firing`.
 pub fn cel(standards_sha256: &str) -> Value {
     let doc: Value = serde_json::from_str(CONFORMANCE_JSON).expect("conformance.json");
-    let suite = format!("{CEL_SUITE}@{}", doc["version"]);
+    let suite = suite();
     let mut nets = Vec::new();
     for st in catalog() {
         let (net, schema) = (st.id.clone(), st.schema.clone());
@@ -437,6 +441,15 @@ pub fn cel(standards_sha256: &str) -> Value {
                 match pflow_cel::guard_to_cel(c, &schema) {
                     Ok(text) => {
                         let sym = format!("{net}.{}.guard[{}]", a.id, i + 1);
+                        if acl::clause_rule(c, &schema).is_some() {
+                            // The clause's CEL is the rule's check too.
+                            rs.push(realization(
+                                id("acl", &local),
+                                "cel.expression",
+                                sym.clone(),
+                                Some(text.clone()),
+                            ));
+                        }
                         rs.push(realization(
                             id("clause", &local),
                             "cel.expression",
@@ -445,6 +458,11 @@ pub fn cel(standards_sha256: &str) -> Value {
                         ));
                     }
                     Err(e) => {
+                        if acl::clause_rule(c, &schema).is_some() {
+                            gaps.push(
+                                json!({"element": id("acl", &local), "reason": e.to_string()}),
+                            );
+                        }
                         gaps.push(json!({"element": id("clause", &local), "reason": e.to_string()}))
                     }
                 }

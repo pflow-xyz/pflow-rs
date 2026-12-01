@@ -896,6 +896,12 @@ impl<'a> Gen<'a> {
             params.join(", ")
         );
         let sym = format!("{name}._pflow_{}", p.action);
+        // Clauses that state an ACL rule: their revert line realizes the
+        // rule too (`<t>/<n>`, standards::element_ids).
+        let acl_clauses: BTreeSet<usize> = pflow_tokenmodel::acl::clause_rules(s, action)
+            .into_iter()
+            .map(|r| r.index)
+            .collect();
 
         // (a) Token places.
         let mut delta: BTreeMap<String, i64> = BTreeMap::new();
@@ -995,6 +1001,15 @@ impl<'a> Gen<'a> {
                 sym.clone(),
                 Some(line.clone()),
             );
+            if acl_clauses.contains(&c.index) {
+                rs_push(
+                    &mut rs,
+                    el(self.net, "acl", &format!("{}/{}", p.action, c.index)),
+                    "solidity.revert",
+                    sym.clone(),
+                    Some(line.clone()),
+                );
+            }
             guard_lines.push(line);
         }
 
@@ -1256,6 +1271,15 @@ impl<'a> Gen<'a> {
                         format!("{name}._pflow_{}_after", p.action),
                         Some(line.clone()),
                     );
+                    if acl_clauses.contains(&c.index) {
+                        rs_push(
+                            &mut rs,
+                            el(self.net, "acl", &format!("{}/{}", p.action, c.index)),
+                            "solidity.revert",
+                            format!("{name}._pflow_{}_after", p.action),
+                            Some(line.clone()),
+                        );
+                    }
                     guard_lines.push(line);
                 }
                 b.push_str("    }\n\n");
@@ -1412,8 +1436,9 @@ impl<'a> Gen<'a> {
     }
 
     /// The schema's declared views and `supportsInterface`.
-    fn declared_views(&self) -> String {
+    fn declared_views(&mut self) -> String {
         let s = self.schema;
+        let name = self.name.clone();
         let mut b = String::new();
         let mut to_string = false;
         for v in &s.views {
@@ -1427,11 +1452,17 @@ impl<'a> Gen<'a> {
                 .iter()
                 .map(|p| format!("{} {}", plan::sol_scalar(&p.typ), p.name))
                 .collect();
-            let _ = writeln!(
-                b,
-                "    function {}({}) public view returns ({ret}) {{",
+            let head = format!(
+                "function {}({}) public view returns ({ret})",
                 v.name,
                 params.join(", ")
+            );
+            let _ = writeln!(b, "    {head} {{");
+            self.real(
+                el(self.net, "view", &v.name),
+                "solidity.function",
+                format!("{name}.{}", v.name),
+                Some(head),
             );
             if !v.require.trim().is_empty() {
                 let names = |n: &str| n.to_string();
@@ -1482,6 +1513,14 @@ impl<'a> Gen<'a> {
                 .collect();
             b.push_str(&ids.join("\n            || "));
             b.push_str(";\n    }\n\n");
+            for (i, line) in s.interfaces.iter().zip(&ids) {
+                self.real(
+                    el(self.net, "interface", &i.name),
+                    "solidity.function",
+                    format!("{name}.supportsInterface"),
+                    Some(line.clone()),
+                );
+            }
         }
         if to_string {
             b.push_str("    function _pflowToString(uint256 v) private pure returns (string memory) {\n        if (v == 0) return \"0\";\n        uint256 n;\n        for (uint256 t = v; t != 0; t /= 10) ++n;\n        bytes memory out = new bytes(n);\n        for (; v != 0; v /= 10) out[--n] = bytes1(uint8(48 + v % 10));\n        return string(out);\n    }\n\n");
