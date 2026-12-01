@@ -438,7 +438,9 @@ pub fn cel(standards_sha256: &str) -> Value {
             }
             for (i, c) in ast.conjuncts().into_iter().enumerate() {
                 let local = format!("{}/{}", a.id, i + 1);
-                match pflow_cel::guard_to_cel(c, &schema) {
+                // Desugared as the whole guard is (`hasRole`, `getRoleAdmin`,
+                // role names), so a clause's text is its part of the guard's.
+                match pflow_cel::clause_cel(c, &schema) {
                     Ok(text) => {
                         let sym = format!("{net}.{}.guard[{}]", a.id, i + 1);
                         if acl::clause_rule(c, &schema).is_some() {

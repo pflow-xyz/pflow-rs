@@ -165,3 +165,101 @@ fn clause_acl_rules_are_emitted() {
     // A balance check is not an ACL rule.
     assert_eq!(rule("pflow/ERC20#acl:transfer/2"), None);
 }
+
+/// The kinds of element pflow-cel realizes: every place (a binding), every
+/// transition (a `validate_firing` target), every guard, guard clause and
+/// ACL rule (CEL text).
+const CEL_KINDS: [&str; 5] = ["place", "transition", "guard", "clause", "acl"];
+
+fn realized(manifest: &str) -> std::collections::BTreeSet<String> {
+    let m: serde_json::Value = serde_json::from_str(manifest).unwrap();
+    m["nets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|n| n["realizations"].as_array().unwrap())
+        .map(|r| r["element"].as_str().unwrap().to_string())
+        .collect()
+}
+
+fn kind_of(id: &str) -> &str {
+    id.split_once('#')
+        .and_then(|(_, rest)| rest.split_once(':'))
+        .map(|(k, _)| k)
+        .unwrap()
+}
+
+#[test]
+fn every_clause_is_realized_by_both_backends() {
+    // Every guard clause in standards::element_ids, hasRole and
+    // getRoleAdmin ones included, has a CEL and a Solidity realization;
+    // and the CEL manifest realizes every element of the kinds it covers,
+    // with no gaps.
+    let all = pflow_contract_manifest::all();
+    let (sol, cel) = (realized(&all[1].1), realized(&all[2].1));
+    let mut missing = Vec::new();
+    let mut clauses = 0;
+    for st in pflow_tokenmodel::standards::all() {
+        for id in pflow_tokenmodel::standards::element_ids(&st.id, &st.schema) {
+            let kind = kind_of(&id);
+            if kind == "clause" {
+                clauses += 1;
+                if !sol.contains(&id) {
+                    missing.push(format!("solidity: {id}"));
+                }
+            }
+            if CEL_KINDS.contains(&kind) && !cel.contains(&id) {
+                missing.push(format!("cel: {id}"));
+            }
+        }
+    }
+    assert!(clauses >= 300, "too few clauses: {clauses}");
+    assert!(missing.is_empty(), "unrealized elements: {missing:#?}");
+    let m: serde_json::Value = serde_json::from_str(&all[2].1).unwrap();
+    for net in m["nets"].as_array().unwrap() {
+        assert_eq!(net["gaps"], serde_json::json!([]), "{}", net["net"]);
+    }
+}
+
+#[test]
+fn clause_cel_is_the_guard_cel_conformance_carries() {
+    // A transition's clauses, joined left to right with `&&`, are the CEL
+    // text conformance.json's `guards` carry for it, byte for byte.
+    let conf: serde_json::Value =
+        serde_json::from_str(pflow_contract_manifest::CONFORMANCE_JSON).unwrap();
+    let all = pflow_contract_manifest::all();
+    let m: serde_json::Value = serde_json::from_str(&all[2].1).unwrap();
+    let mut checked = 0;
+    for net in m["nets"].as_array().unwrap() {
+        let id = net["net"].as_str().unwrap();
+        let mut clauses: std::collections::BTreeMap<&str, Vec<(usize, &str)>> = Default::default();
+        for r in net["realizations"].as_array().unwrap() {
+            let e = r["element"].as_str().unwrap();
+            let Some(local) = e.strip_prefix(&format!("{id}#clause:")) else {
+                continue;
+            };
+            let (t, i) = local.rsplit_once('/').unwrap();
+            clauses
+                .entry(t)
+                .or_default()
+                .push((i.parse().unwrap(), r["text"].as_str().unwrap()));
+        }
+        for (t, mut cs) in clauses {
+            cs.sort();
+            let joined = cs
+                .iter()
+                .map(|(_, c)| c.to_string())
+                .reduce(|acc, c| format!("({acc} && {c})"))
+                .unwrap();
+            let want = conf["guards"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|g| g["net"] == id && g["transition"] == t)
+                .unwrap_or_else(|| panic!("{id}.{t}: no guard in conformance.json"));
+            assert_eq!(want["cel"].as_str().unwrap(), joined, "{id}.{t}");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 100, "too few guards checked: {checked}");
+}
