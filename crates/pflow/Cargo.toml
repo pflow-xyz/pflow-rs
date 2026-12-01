@@ -18,10 +18,12 @@ pflow-dsl = { path = "../pflow-dsl", version = "0.3.0" }
 pflow-macros = { path = "../pflow-macros", version = "0.3.0" }
 pflow-zk = { path = "../pflow-zk", version = "0.3.0", optional = true }
 pflow-zk-arkworks = { path = "../pflow-zk-arkworks", version = "0.3.0", optional = true }
+pflow-cel = { path = "../pflow-cel", version = "0.3.0", optional = true }
 
 [features]
 zk = ["dep:pflow-zk"]
 zk-arkworks = ["zk", "dep:pflow-zk-arkworks"]
+cel = ["dep:pflow-cel"]
 
 [dev-dependencies]
 serde_json = "1"

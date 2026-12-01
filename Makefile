@@ -150,3 +150,29 @@ engine-repro-check:
 # The pushed HEAD, cloned from GitHub, on each host; every host must build the same bytes.
 engine-repro-hosts:
 	scripts/repro-across-hosts.sh HEAD gir workbit
+
+# ---- CEL validation (crates/pflow-cel) ----
+# The conformance vectors are committed byte for byte here and in go-pflow
+# (cel/testdata/conformance.json); both test suites pin the file's sha256.
+# verify-cel regenerates the file from the generator and fails on any
+# difference, runs the vectors, and, when go-pflow is checked out beside this
+# repo (GO_PFLOW), compares the two copies byte for byte.
+GO_PFLOW ?= ../go-pflow
+CEL_VECTORS := crates/pflow-cel/testdata/conformance.json
+
+.PHONY: verify verify-cel cel-vectors
+verify: verify-cel
+
+verify-cel:
+	cargo run -q -p pflow-cel --example gen_conformance | cmp - $(CEL_VECTORS)
+	cargo test -p pflow-cel
+	@if [ -f "$(GO_PFLOW)/cel/testdata/conformance.json" ]; then \
+		cmp $(CEL_VECTORS) "$(GO_PFLOW)/cel/testdata/conformance.json" && \
+		echo "conformance.json is byte-identical in $(GO_PFLOW)"; \
+	else echo "no go-pflow checkout at $(GO_PFLOW): the pinned sha256 is the check"; fi
+
+# Rewrites the vectors after a change to the generator. Then copy the file to
+# go-pflow's cel/testdata/ and update the pinned sha256 in both repos.
+cel-vectors:
+	cargo run -q -p pflow-cel --example gen_conformance > $(CEL_VECTORS)
+	sha256sum $(CEL_VECTORS)

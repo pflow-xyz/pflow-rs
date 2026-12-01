@@ -73,6 +73,11 @@ jobs:
       - name: test
         run: cargo test --workspace
 
+      # pflow-cel's conformance vectors are generated: the committed file must
+      # be what the generator writes (the vectors themselves run in `test`).
+      - name: cel conformance vectors are generated
+        run: cargo run -q -p pflow-cel --example gen_conformance | cmp - crates/pflow-cel/testdata/conformance.json
+
   # The npm package @pflow-xyz/pflow-wasm: builds it, then holds what would be
   # published to its tests (no fetch from the default entry, the size budget, the
   # byte-exact SSA goldens through the optimized module, the README's snippet, a
