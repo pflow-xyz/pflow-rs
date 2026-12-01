@@ -1,0 +1,1970 @@
+{
+  "backend": "cel",
+  "format": "pflow-contract-manifest",
+  "kind": "realizations",
+  "nets": [
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "bitwrap/Combined",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#acl:tokenBurn/1",
+          "symbol": "bitwrap/Combined.tokenBurn.guard[1]",
+          "text": "(((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)) || ((id in tokenApproved ? tokenApproved[id] : \"0x0000000000000000000000000000000000000000\") == caller))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#acl:tokenBurnBatch/1",
+          "symbol": "bitwrap/Combined.tokenBurnBatch.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#acl:tokenTransfer/1",
+          "symbol": "bitwrap/Combined.tokenTransfer.guard[1]",
+          "text": "(((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)) || ((id in tokenApproved ? tokenApproved[id] : \"0x0000000000000000000000000000000000000000\") == caller))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#acl:tokenTransferBatch/1",
+          "symbol": "bitwrap/Combined.tokenTransferBatch.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#acl:transferFrom/2",
+          "symbol": "bitwrap/Combined.transferFrom.guard[2]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:approve/1",
+          "symbol": "bitwrap/Combined.approve.guard[1]",
+          "text": "(amount <= totalSupply)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:burn/1",
+          "symbol": "bitwrap/Combined.burn.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:mint/1",
+          "symbol": "bitwrap/Combined.mint.guard[1]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:tokenBurn/1",
+          "symbol": "bitwrap/Combined.tokenBurn.guard[1]",
+          "text": "(((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)) || ((id in tokenApproved ? tokenApproved[id] : \"0x0000000000000000000000000000000000000000\") == caller))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:tokenBurnBatch/1",
+          "symbol": "bitwrap/Combined.tokenBurnBatch.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:tokenMint/1",
+          "symbol": "bitwrap/Combined.tokenMint.guard[1]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:tokenMintBatch/1",
+          "symbol": "bitwrap/Combined.tokenMintBatch.guard[1]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:tokenTransfer/1",
+          "symbol": "bitwrap/Combined.tokenTransfer.guard[1]",
+          "text": "(((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)) || ((id in tokenApproved ? tokenApproved[id] : \"0x0000000000000000000000000000000000000000\") == caller))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:tokenTransferBatch/1",
+          "symbol": "bitwrap/Combined.tokenTransferBatch.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:transfer/1",
+          "symbol": "bitwrap/Combined.transfer.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:transfer/2",
+          "symbol": "bitwrap/Combined.transfer.guard[2]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:transferFrom/1",
+          "symbol": "bitwrap/Combined.transferFrom.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#clause:transferFrom/2",
+          "symbol": "bitwrap/Combined.transferFrom.guard[2]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:approve",
+          "symbol": "bitwrap/Combined.approve.guard",
+          "text": "(amount <= totalSupply)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:burn",
+          "symbol": "bitwrap/Combined.burn.guard",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:mint",
+          "symbol": "bitwrap/Combined.mint.guard",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:tokenBurn",
+          "symbol": "bitwrap/Combined.tokenBurn.guard",
+          "text": "(((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)) || ((id in tokenApproved ? tokenApproved[id] : \"0x0000000000000000000000000000000000000000\") == caller))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:tokenBurnBatch",
+          "symbol": "bitwrap/Combined.tokenBurnBatch.guard",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:tokenMint",
+          "symbol": "bitwrap/Combined.tokenMint.guard",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:tokenMintBatch",
+          "symbol": "bitwrap/Combined.tokenMintBatch.guard",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:tokenTransfer",
+          "symbol": "bitwrap/Combined.tokenTransfer.guard",
+          "text": "(((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)) || ((id in tokenApproved ? tokenApproved[id] : \"0x0000000000000000000000000000000000000000\") == caller))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:tokenTransferBatch",
+          "symbol": "bitwrap/Combined.tokenTransferBatch.guard",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:transfer",
+          "symbol": "bitwrap/Combined.transfer.guard",
+          "text": "(((from in balances ? balances[from] : 0) >= amount) && (to != \"0x0000000000000000000000000000000000000000\"))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/Combined#guard:transferFrom",
+          "symbol": "bitwrap/Combined.transferFrom.guard",
+          "text": "(((from in balances ? balances[from] : 0) >= amount) && ((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:allowances",
+          "symbol": "allowances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:operators",
+          "symbol": "operators",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:tokenApproved",
+          "symbol": "tokenApproved",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:tokenBalances",
+          "symbol": "tokenBalances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:tokenSupply",
+          "symbol": "tokenSupply",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:totalSupply",
+          "symbol": "totalSupply",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:vaultShares",
+          "symbol": "vaultShares",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:vaultTotalAssets",
+          "symbol": "vaultTotalAssets",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:vaultTotalShares",
+          "symbol": "vaultTotalShares",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:vestClaimed",
+          "symbol": "vestClaimed",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:vestCreators",
+          "symbol": "vestCreators",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:vestSchedules",
+          "symbol": "vestSchedules",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/Combined#place:vestTotalLocked",
+          "symbol": "vestTotalLocked",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:approve",
+          "symbol": "validate_firing(bitwrap/Combined, approve)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:burn",
+          "symbol": "validate_firing(bitwrap/Combined, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:mint",
+          "symbol": "validate_firing(bitwrap/Combined, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:setApprovalForAll",
+          "symbol": "validate_firing(bitwrap/Combined, setApprovalForAll)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:tokenApprove",
+          "symbol": "validate_firing(bitwrap/Combined, tokenApprove)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:tokenBurn",
+          "symbol": "validate_firing(bitwrap/Combined, tokenBurn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:tokenBurnBatch",
+          "symbol": "validate_firing(bitwrap/Combined, tokenBurnBatch)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:tokenMint",
+          "symbol": "validate_firing(bitwrap/Combined, tokenMint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:tokenMintBatch",
+          "symbol": "validate_firing(bitwrap/Combined, tokenMintBatch)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:tokenTransfer",
+          "symbol": "validate_firing(bitwrap/Combined, tokenTransfer)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:tokenTransferBatch",
+          "symbol": "validate_firing(bitwrap/Combined, tokenTransferBatch)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:transfer",
+          "symbol": "validate_firing(bitwrap/Combined, transfer)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:transferFrom",
+          "symbol": "validate_firing(bitwrap/Combined, transferFrom)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vaultDeposit",
+          "symbol": "validate_firing(bitwrap/Combined, vaultDeposit)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vaultHarvest",
+          "symbol": "validate_firing(bitwrap/Combined, vaultHarvest)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vaultMint",
+          "symbol": "validate_firing(bitwrap/Combined, vaultMint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vaultRedeem",
+          "symbol": "validate_firing(bitwrap/Combined, vaultRedeem)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vaultWithdraw",
+          "symbol": "validate_firing(bitwrap/Combined, vaultWithdraw)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vestBurn",
+          "symbol": "validate_firing(bitwrap/Combined, vestBurn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vestClaim",
+          "symbol": "validate_firing(bitwrap/Combined, vestClaim)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vestCreate",
+          "symbol": "validate_firing(bitwrap/Combined, vestCreate)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/Combined#transition:vestRevoke",
+          "symbol": "validate_firing(bitwrap/Combined, vestRevoke)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "bitwrap/ERC1155",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#acl:burn/2",
+          "symbol": "bitwrap/ERC1155.burn.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#acl:burnBatch/1",
+          "symbol": "bitwrap/ERC1155.burnBatch.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#acl:safeBatchTransferFrom/1",
+          "symbol": "bitwrap/ERC1155.safeBatchTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#acl:safeTransferFrom/2",
+          "symbol": "bitwrap/ERC1155.safeTransferFrom.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#clause:burn/1",
+          "symbol": "bitwrap/ERC1155.burn.guard[1]",
+          "text": "((from in (id in balances ? balances[id] : {}) ? (id in balances ? balances[id] : {})[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#clause:burn/2",
+          "symbol": "bitwrap/ERC1155.burn.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#clause:burnBatch/1",
+          "symbol": "bitwrap/ERC1155.burnBatch.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#clause:safeBatchTransferFrom/1",
+          "symbol": "bitwrap/ERC1155.safeBatchTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#clause:safeTransferFrom/1",
+          "symbol": "bitwrap/ERC1155.safeTransferFrom.guard[1]",
+          "text": "((from in (id in balances ? balances[id] : {}) ? (id in balances ? balances[id] : {})[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#clause:safeTransferFrom/2",
+          "symbol": "bitwrap/ERC1155.safeTransferFrom.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#guard:burn",
+          "symbol": "bitwrap/ERC1155.burn.guard",
+          "text": "(((from in (id in balances ? balances[id] : {}) ? (id in balances ? balances[id] : {})[from] : 0) >= amount) && ((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#guard:burnBatch",
+          "symbol": "bitwrap/ERC1155.burnBatch.guard",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#guard:safeBatchTransferFrom",
+          "symbol": "bitwrap/ERC1155.safeBatchTransferFrom.guard",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC1155#guard:safeTransferFrom",
+          "symbol": "bitwrap/ERC1155.safeTransferFrom.guard",
+          "text": "(((from in (id in balances ? balances[id] : {}) ? (id in balances ? balances[id] : {})[from] : 0) >= amount) && ((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC1155#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC1155#place:operators",
+          "symbol": "operators",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC1155#transition:burn",
+          "symbol": "validate_firing(bitwrap/ERC1155, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC1155#transition:burnBatch",
+          "symbol": "validate_firing(bitwrap/ERC1155, burnBatch)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC1155#transition:mint",
+          "symbol": "validate_firing(bitwrap/ERC1155, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC1155#transition:mintBatch",
+          "symbol": "validate_firing(bitwrap/ERC1155, mintBatch)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "symbol": "validate_firing(bitwrap/ERC1155, safeBatchTransferFrom)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "symbol": "validate_firing(bitwrap/ERC1155, safeTransferFrom)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC1155#transition:setApprovalForAll",
+          "symbol": "validate_firing(bitwrap/ERC1155, setApprovalForAll)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "bitwrap/ERC20",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#acl:transferFrom/2",
+          "symbol": "bitwrap/ERC20.transferFrom.guard[2]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#clause:burn/1",
+          "symbol": "bitwrap/ERC20.burn.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#clause:mint/1",
+          "symbol": "bitwrap/ERC20.mint.guard[1]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#clause:transfer/1",
+          "symbol": "bitwrap/ERC20.transfer.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#clause:transfer/2",
+          "symbol": "bitwrap/ERC20.transfer.guard[2]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#clause:transferFrom/1",
+          "symbol": "bitwrap/ERC20.transferFrom.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#clause:transferFrom/2",
+          "symbol": "bitwrap/ERC20.transferFrom.guard[2]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#guard:burn",
+          "symbol": "bitwrap/ERC20.burn.guard",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#guard:mint",
+          "symbol": "bitwrap/ERC20.mint.guard",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#guard:transfer",
+          "symbol": "bitwrap/ERC20.transfer.guard",
+          "text": "(((from in balances ? balances[from] : 0) >= amount) && (to != \"0x0000000000000000000000000000000000000000\"))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC20#guard:transferFrom",
+          "symbol": "bitwrap/ERC20.transferFrom.guard",
+          "text": "(((from in balances ? balances[from] : 0) >= amount) && ((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC20#place:allowances",
+          "symbol": "allowances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC20#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC20#place:totalSupply",
+          "symbol": "totalSupply",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC20#transition:approve",
+          "symbol": "validate_firing(bitwrap/ERC20, approve)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC20#transition:burn",
+          "symbol": "validate_firing(bitwrap/ERC20, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC20#transition:mint",
+          "symbol": "validate_firing(bitwrap/ERC20, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC20#transition:transfer",
+          "symbol": "validate_firing(bitwrap/ERC20, transfer)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC20#transition:transferFrom",
+          "symbol": "validate_firing(bitwrap/ERC20, transferFrom)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [
+        {
+          "element": "bitwrap/ERC4626#clause:redeem/2",
+          "reason": "guard has no CEL form: function maxRedeem() (CEL has no such function; a validator cannot call contract code)"
+        },
+        {
+          "element": "bitwrap/ERC4626#clause:withdraw/2",
+          "reason": "guard has no CEL form: function maxWithdraw() (CEL has no such function; a validator cannot call contract code)"
+        },
+        {
+          "element": "bitwrap/ERC4626#guard:redeem",
+          "reason": "guard has no CEL form: function maxRedeem() (CEL has no such function; a validator cannot call contract code)"
+        },
+        {
+          "element": "bitwrap/ERC4626#guard:withdraw",
+          "reason": "guard has no CEL form: function maxWithdraw() (CEL has no such function; a validator cannot call contract code)"
+        }
+      ],
+      "net": "bitwrap/ERC4626",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:deposit/1",
+          "symbol": "bitwrap/ERC4626.deposit.guard[1]",
+          "text": "(assets > 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:deposit/2",
+          "symbol": "bitwrap/ERC4626.deposit.guard[2]",
+          "text": "(receiver != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:harvest/1",
+          "symbol": "bitwrap/ERC4626.harvest.guard[1]",
+          "text": "(yieldAmount > 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:mint/1",
+          "symbol": "bitwrap/ERC4626.mint.guard[1]",
+          "text": "(shares > 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:mint/2",
+          "symbol": "bitwrap/ERC4626.mint.guard[2]",
+          "text": "(receiver != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:redeem/1",
+          "symbol": "bitwrap/ERC4626.redeem.guard[1]",
+          "text": "(shares > 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:redeem/3",
+          "symbol": "bitwrap/ERC4626.redeem.guard[3]",
+          "text": "(receiver != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:withdraw/1",
+          "symbol": "bitwrap/ERC4626.withdraw.guard[1]",
+          "text": "(assets > 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#clause:withdraw/3",
+          "symbol": "bitwrap/ERC4626.withdraw.guard[3]",
+          "text": "(receiver != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#guard:deposit",
+          "symbol": "bitwrap/ERC4626.deposit.guard",
+          "text": "((assets > 0) && (receiver != \"0x0000000000000000000000000000000000000000\"))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#guard:harvest",
+          "symbol": "bitwrap/ERC4626.harvest.guard",
+          "text": "(yieldAmount > 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC4626#guard:mint",
+          "symbol": "bitwrap/ERC4626.mint.guard",
+          "text": "((shares > 0) && (receiver != \"0x0000000000000000000000000000000000000000\"))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC4626#place:asset",
+          "symbol": "asset",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC4626#place:assetBalances",
+          "symbol": "assetBalances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC4626#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC4626#place:totalAssets",
+          "symbol": "totalAssets",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC4626#place:totalShares",
+          "symbol": "totalShares",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC4626#transition:deposit",
+          "symbol": "validate_firing(bitwrap/ERC4626, deposit)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC4626#transition:harvest",
+          "symbol": "validate_firing(bitwrap/ERC4626, harvest)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC4626#transition:mint",
+          "symbol": "validate_firing(bitwrap/ERC4626, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC4626#transition:redeem",
+          "symbol": "validate_firing(bitwrap/ERC4626, redeem)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC4626#transition:withdraw",
+          "symbol": "validate_firing(bitwrap/ERC4626, withdraw)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": [
+        {
+          "expect": "guard_untranslatable",
+          "id": "vault-redeem-contract-call",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC4626#transition:redeem"
+        }
+      ]
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [
+        {
+          "element": "bitwrap/ERC5725#clause:claim/1",
+          "reason": "guard has no CEL form: function vestedAmount() (CEL has no such function; a validator cannot call contract code)"
+        },
+        {
+          "element": "bitwrap/ERC5725#guard:claim",
+          "reason": "guard has no CEL form: function vestedAmount() (CEL has no such function; a validator cannot call contract code)"
+        }
+      ],
+      "net": "bitwrap/ERC5725",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#acl:burn/1",
+          "symbol": "bitwrap/ERC5725.burn.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#acl:revoke/1",
+          "symbol": "bitwrap/ERC5725.revoke.guard[1]",
+          "text": "((tokenId in creators ? creators[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:burn/1",
+          "symbol": "bitwrap/ERC5725.burn.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:burn/2",
+          "symbol": "bitwrap/ERC5725.burn.guard[2]",
+          "text": "((tokenId in claimed ? claimed[tokenId] : 0) >= schedules[tokenId].total)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:create/1",
+          "symbol": "bitwrap/ERC5725.create.guard[1]",
+          "text": "(total > 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:create/2",
+          "symbol": "bitwrap/ERC5725.create.guard[2]",
+          "text": "(end > start)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:create/3",
+          "symbol": "bitwrap/ERC5725.create.guard[3]",
+          "text": "(beneficiary != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:revoke/1",
+          "symbol": "bitwrap/ERC5725.revoke.guard[1]",
+          "text": "((tokenId in creators ? creators[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:revoke/2",
+          "symbol": "bitwrap/ERC5725.revoke.guard[2]",
+          "text": "schedules[tokenId].revocable"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:revoke/3",
+          "symbol": "bitwrap/ERC5725.revoke.guard[3]",
+          "text": "(schedules[tokenId].revokedAt == 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:transfer/1",
+          "symbol": "bitwrap/ERC5725.transfer.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == from)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#clause:transfer/2",
+          "symbol": "bitwrap/ERC5725.transfer.guard[2]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#guard:burn",
+          "symbol": "bitwrap/ERC5725.burn.guard",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) && ((tokenId in claimed ? claimed[tokenId] : 0) >= schedules[tokenId].total))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#guard:create",
+          "symbol": "bitwrap/ERC5725.create.guard",
+          "text": "(((total > 0) && (end > start)) && (beneficiary != \"0x0000000000000000000000000000000000000000\"))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#guard:revoke",
+          "symbol": "bitwrap/ERC5725.revoke.guard",
+          "text": "((((tokenId in creators ? creators[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) && schedules[tokenId].revocable) && (schedules[tokenId].revokedAt == 0))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC5725#guard:transfer",
+          "symbol": "bitwrap/ERC5725.transfer.guard",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == from) && (to != \"0x0000000000000000000000000000000000000000\"))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC5725#place:claimed",
+          "symbol": "claimed",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC5725#place:creators",
+          "symbol": "creators",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC5725#place:nextTokenId",
+          "symbol": "nextTokenId",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC5725#place:owners",
+          "symbol": "owners",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC5725#place:payoutToken",
+          "symbol": "payoutToken",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC5725#place:schedules",
+          "symbol": "schedules",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC5725#place:totalLocked",
+          "symbol": "totalLocked",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC5725#transition:burn",
+          "symbol": "validate_firing(bitwrap/ERC5725, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC5725#transition:claim",
+          "symbol": "validate_firing(bitwrap/ERC5725, claim)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC5725#transition:create",
+          "symbol": "validate_firing(bitwrap/ERC5725, create)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC5725#transition:revoke",
+          "symbol": "validate_firing(bitwrap/ERC5725, revoke)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC5725#transition:transfer",
+          "symbol": "validate_firing(bitwrap/ERC5725, transfer)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": [
+        {
+          "expect": "guard_untranslatable",
+          "id": "vest-claim-contract-call",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC5725#transition:claim"
+        }
+      ]
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "bitwrap/ERC721",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#acl:approve/1",
+          "symbol": "bitwrap/ERC721.approve.guard[1]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#acl:burn/1",
+          "symbol": "bitwrap/ERC721.burn.guard[1]",
+          "text": "((((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#acl:transferFrom/2",
+          "symbol": "bitwrap/ERC721.transferFrom.guard[2]",
+          "text": "(((caller == from) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#clause:approve/1",
+          "symbol": "bitwrap/ERC721.approve.guard[1]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#clause:burn/1",
+          "symbol": "bitwrap/ERC721.burn.guard[1]",
+          "text": "((((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#clause:mint/1",
+          "symbol": "bitwrap/ERC721.mint.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#clause:transferFrom/1",
+          "symbol": "bitwrap/ERC721.transferFrom.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == from)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#clause:transferFrom/2",
+          "symbol": "bitwrap/ERC721.transferFrom.guard[2]",
+          "text": "(((caller == from) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#guard:approve",
+          "symbol": "bitwrap/ERC721.approve.guard",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#guard:burn",
+          "symbol": "bitwrap/ERC721.burn.guard",
+          "text": "((((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#guard:mint",
+          "symbol": "bitwrap/ERC721.mint.guard",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ERC721#guard:transferFrom",
+          "symbol": "bitwrap/ERC721.transferFrom.guard",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == from) && (((caller == from) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC721#place:approved",
+          "symbol": "approved",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC721#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC721#place:operators",
+          "symbol": "operators",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ERC721#place:owners",
+          "symbol": "owners",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC721#transition:approve",
+          "symbol": "validate_firing(bitwrap/ERC721, approve)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC721#transition:burn",
+          "symbol": "validate_firing(bitwrap/ERC721, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC721#transition:mint",
+          "symbol": "validate_firing(bitwrap/ERC721, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC721#transition:setApprovalForAll",
+          "symbol": "validate_firing(bitwrap/ERC721, setApprovalForAll)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ERC721#transition:transferFrom",
+          "symbol": "validate_firing(bitwrap/ERC721, transferFrom)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": [
+        {
+          "expect": "valid",
+          "id": "erc721-mint",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:mint"
+        },
+        {
+          "expect": "guard_false",
+          "id": "erc721-mint-taken",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:mint"
+        },
+        {
+          "expect": "malformed_marking",
+          "id": "erc721-noncanonical-key",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:mint"
+        },
+        {
+          "expect": "valid",
+          "id": "erc721-transfer-by-approved",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:transferFrom"
+        },
+        {
+          "expect": "valid",
+          "id": "erc721-transfer-by-operator",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:transferFrom"
+        },
+        {
+          "expect": "valid",
+          "id": "erc721-transfer-by-owner",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:transferFrom"
+        },
+        {
+          "expect": "guard_false",
+          "id": "erc721-transfer-by-stranger",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:transferFrom"
+        },
+        {
+          "expect": "marking_mismatch",
+          "id": "erc721-transfer-keeps-approval",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ERC721#transition:transferFrom"
+        }
+      ]
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "bitwrap/ZKPoll",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ZKPoll#clause:castVote/1",
+          "symbol": "bitwrap/ZKPoll.castVote.guard[1]",
+          "text": "(pollConfig == 1)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ZKPoll#clause:castVote/2",
+          "symbol": "bitwrap/ZKPoll.castVote.guard[2]",
+          "text": "((nullifier in nullifiers ? nullifiers[nullifier] : false) == false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ZKPoll#clause:closePoll/1",
+          "symbol": "bitwrap/ZKPoll.closePoll.guard[1]",
+          "text": "(pollConfig == 1)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ZKPoll#clause:createPoll/1",
+          "symbol": "bitwrap/ZKPoll.createPoll.guard[1]",
+          "text": "(pollConfig == 0)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ZKPoll#guard:castVote",
+          "symbol": "bitwrap/ZKPoll.castVote.guard",
+          "text": "((pollConfig == 1) && ((nullifier in nullifiers ? nullifiers[nullifier] : false) == false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ZKPoll#guard:closePoll",
+          "symbol": "bitwrap/ZKPoll.closePoll.guard",
+          "text": "(pollConfig == 1)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "bitwrap/ZKPoll#guard:createPoll",
+          "symbol": "bitwrap/ZKPoll.createPoll.guard",
+          "text": "(pollConfig == 0)"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ZKPoll#place:nullifiers",
+          "symbol": "nullifiers",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ZKPoll#place:pollConfig",
+          "symbol": "pollConfig",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ZKPoll#place:registrySlots",
+          "symbol": "registrySlots",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ZKPoll#place:tallies",
+          "symbol": "tallies",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "bitwrap/ZKPoll#place:voterRegistry",
+          "symbol": "voterRegistry",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ZKPoll#transition:castVote",
+          "symbol": "validate_firing(bitwrap/ZKPoll, castVote)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ZKPoll#transition:closePoll",
+          "symbol": "validate_firing(bitwrap/ZKPoll, closePoll)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ZKPoll#transition:createPoll",
+          "symbol": "validate_firing(bitwrap/ZKPoll, createPoll)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "bitwrap/ZKPoll#transition:registerVoter",
+          "symbol": "validate_firing(bitwrap/ZKPoll, registerVoter)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": [
+        {
+          "expect": "valid",
+          "id": "poll-register",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ZKPoll#transition:registerVoter"
+        },
+        {
+          "expect": "guard_false",
+          "id": "poll-vote-closed",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ZKPoll#transition:castVote"
+        },
+        {
+          "expect": "insufficient_tokens",
+          "id": "poll-vote-no-slot",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ZKPoll#transition:castVote"
+        },
+        {
+          "expect": "malformed_bindings",
+          "id": "poll-vote-weight-into-bool",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "bitwrap/ZKPoll#transition:castVote"
+        }
+      ]
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "go-pflow/ERC1155Token",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#acl:burn/2",
+          "symbol": "go-pflow/ERC1155Token.burn.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#acl:safeBatchTransferFrom/1",
+          "symbol": "go-pflow/ERC1155Token.safeBatchTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#acl:safeTransferFrom/2",
+          "symbol": "go-pflow/ERC1155Token.safeTransferFrom.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#clause:burn/1",
+          "symbol": "go-pflow/ERC1155Token.burn.guard[1]",
+          "text": "((from in (tokenId in balances ? balances[tokenId] : {}) ? (tokenId in balances ? balances[tokenId] : {})[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#clause:burn/2",
+          "symbol": "go-pflow/ERC1155Token.burn.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#clause:safeBatchTransferFrom/1",
+          "symbol": "go-pflow/ERC1155Token.safeBatchTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#clause:safeTransferFrom/1",
+          "symbol": "go-pflow/ERC1155Token.safeTransferFrom.guard[1]",
+          "text": "((from in (tokenId in balances ? balances[tokenId] : {}) ? (tokenId in balances ? balances[tokenId] : {})[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#clause:safeTransferFrom/2",
+          "symbol": "go-pflow/ERC1155Token.safeTransferFrom.guard[2]",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#guard:burn",
+          "symbol": "go-pflow/ERC1155Token.burn.guard",
+          "text": "(((from in (tokenId in balances ? balances[tokenId] : {}) ? (tokenId in balances ? balances[tokenId] : {})[from] : 0) >= amount) && ((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#guard:safeBatchTransferFrom",
+          "symbol": "go-pflow/ERC1155Token.safeBatchTransferFrom.guard",
+          "text": "((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC1155Token#guard:safeTransferFrom",
+          "symbol": "go-pflow/ERC1155Token.safeTransferFrom.guard",
+          "text": "(((from in (tokenId in balances ? balances[tokenId] : {}) ? (tokenId in balances ? balances[tokenId] : {})[from] : 0) >= amount) && ((caller == from) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC1155Token#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC1155Token#place:operators",
+          "symbol": "operators",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC1155Token#place:tokenSupply",
+          "symbol": "tokenSupply",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC1155Token#transition:burn",
+          "symbol": "validate_firing(go-pflow/ERC1155Token, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC1155Token#transition:mint",
+          "symbol": "validate_firing(go-pflow/ERC1155Token, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "symbol": "validate_firing(go-pflow/ERC1155Token, safeBatchTransferFrom)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "symbol": "validate_firing(go-pflow/ERC1155Token, safeTransferFrom)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC1155Token#transition:setApprovalForAll",
+          "symbol": "validate_firing(go-pflow/ERC1155Token, setApprovalForAll)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": [
+        {
+          "expect": "valid",
+          "id": "erc1155-transfer-by-operator",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC1155Token#transition:safeTransferFrom"
+        },
+        {
+          "expect": "guard_false",
+          "id": "erc1155-transfer-wrong-token",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC1155Token#transition:safeTransferFrom"
+        }
+      ]
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "go-pflow/ERC20Token",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#acl:transferFrom/2",
+          "symbol": "go-pflow/ERC20Token.transferFrom.guard[2]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#clause:burn/1",
+          "symbol": "go-pflow/ERC20Token.burn.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#clause:mint/1",
+          "symbol": "go-pflow/ERC20Token.mint.guard[1]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#clause:transfer/1",
+          "symbol": "go-pflow/ERC20Token.transfer.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#clause:transfer/2",
+          "symbol": "go-pflow/ERC20Token.transfer.guard[2]",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#clause:transferFrom/1",
+          "symbol": "go-pflow/ERC20Token.transferFrom.guard[1]",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#clause:transferFrom/2",
+          "symbol": "go-pflow/ERC20Token.transferFrom.guard[2]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#guard:burn",
+          "symbol": "go-pflow/ERC20Token.burn.guard",
+          "text": "((from in balances ? balances[from] : 0) >= amount)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#guard:mint",
+          "symbol": "go-pflow/ERC20Token.mint.guard",
+          "text": "(to != \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#guard:transfer",
+          "symbol": "go-pflow/ERC20Token.transfer.guard",
+          "text": "(((from in balances ? balances[from] : 0) >= amount) && (to != \"0x0000000000000000000000000000000000000000\"))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC20Token#guard:transferFrom",
+          "symbol": "go-pflow/ERC20Token.transferFrom.guard",
+          "text": "(((from in balances ? balances[from] : 0) >= amount) && ((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= amount))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC20Token#place:allowances",
+          "symbol": "allowances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC20Token#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC20Token#place:totalSupply",
+          "symbol": "totalSupply",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC20Token#transition:approve",
+          "symbol": "validate_firing(go-pflow/ERC20Token, approve)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC20Token#transition:burn",
+          "symbol": "validate_firing(go-pflow/ERC20Token, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC20Token#transition:mint",
+          "symbol": "validate_firing(go-pflow/ERC20Token, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC20Token#transition:transfer",
+          "symbol": "validate_firing(go-pflow/ERC20Token, transfer)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC20Token#transition:transferFrom",
+          "symbol": "validate_firing(go-pflow/ERC20Token, transferFrom)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": [
+        {
+          "expect": "valid",
+          "id": "erc20-approve",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:approve"
+        },
+        {
+          "expect": "missing_binding",
+          "id": "erc20-approve-missing-key",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:approve"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-burn",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:burn"
+        },
+        {
+          "expect": "underflow",
+          "id": "erc20-burn-supply-underflow",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:burn"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-mint-genesis",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:mint"
+        },
+        {
+          "expect": "malformed_marking",
+          "id": "erc20-negative-balance-in",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-transfer",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-transfer-by-stranger",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-transfer-explicit-zero",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "malformed_bindings",
+          "id": "erc20-transfer-fractional-amount",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "guard_error",
+          "id": "erc20-transfer-missing-to",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "malformed_bindings",
+          "id": "erc20-transfer-negative-amount",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "guard_false",
+          "id": "erc20-transfer-overdraft",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "binding_shadows_state",
+          "id": "erc20-transfer-shadowing",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "marking_mismatch",
+          "id": "erc20-transfer-tampered-recipient",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "marking_mismatch",
+          "id": "erc20-transfer-tampered-supply",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "guard_false",
+          "id": "erc20-transfer-to-zero",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "marking_mismatch",
+          "id": "erc20-transfer-unchanged",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-transfer-whole-balance",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-transfer-zero-from-absent",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "valid",
+          "id": "erc20-transferFrom",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transferFrom"
+        },
+        {
+          "expect": "guard_false",
+          "id": "erc20-transferFrom-no-allowances",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transferFrom"
+        },
+        {
+          "expect": "guard_false",
+          "id": "erc20-transferFrom-over-allowance",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transferFrom"
+        },
+        {
+          "expect": "malformed_marking",
+          "id": "erc20-unknown-place-out",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "expect": "unknown_transition",
+          "id": "erc20-unknown-transition",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": null
+        }
+      ]
+    },
+    {
+      "extras": [],
+      "file": "crates/pflow-cel/testdata/conformance.json",
+      "gaps": [],
+      "net": "go-pflow/ERC721Token",
+      "realizations": [
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#acl:approve/1",
+          "symbol": "go-pflow/ERC721Token.approve.guard[1]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#acl:burn/1",
+          "symbol": "go-pflow/ERC721Token.burn.guard[1]",
+          "text": "((((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#acl:transferFrom/2",
+          "symbol": "go-pflow/ERC721Token.transferFrom.guard[2]",
+          "text": "(((caller == from) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#clause:approve/1",
+          "symbol": "go-pflow/ERC721Token.approve.guard[1]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#clause:burn/1",
+          "symbol": "go-pflow/ERC721Token.burn.guard[1]",
+          "text": "((((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#clause:mint/1",
+          "symbol": "go-pflow/ERC721Token.mint.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#clause:transferFrom/1",
+          "symbol": "go-pflow/ERC721Token.transferFrom.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == from)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#clause:transferFrom/2",
+          "symbol": "go-pflow/ERC721Token.transferFrom.guard[2]",
+          "text": "(((caller == from) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#guard:approve",
+          "symbol": "go-pflow/ERC721Token.approve.guard",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#guard:burn",
+          "symbol": "go-pflow/ERC721Token.burn.guard",
+          "text": "((((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operators ? operators[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#guard:mint",
+          "symbol": "go-pflow/ERC721Token.mint.guard",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == \"0x0000000000000000000000000000000000000000\")"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "go-pflow/ERC721Token#guard:transferFrom",
+          "symbol": "go-pflow/ERC721Token.transferFrom.guard",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == from) && (((caller == from) || ((tokenId in approved ? approved[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in (from in operators ? operators[from] : {}) ? (from in operators ? operators[from] : {})[caller] : false)))"
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC721Token#place:approved",
+          "symbol": "approved",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC721Token#place:balances",
+          "symbol": "balances",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC721Token#place:operators",
+          "symbol": "operators",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.binding",
+          "element": "go-pflow/ERC721Token#place:owners",
+          "symbol": "owners",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC721Token#transition:approve",
+          "symbol": "validate_firing(go-pflow/ERC721Token, approve)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC721Token#transition:burn",
+          "symbol": "validate_firing(go-pflow/ERC721Token, burn)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC721Token#transition:mint",
+          "symbol": "validate_firing(go-pflow/ERC721Token, mint)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC721Token#transition:setApprovalForAll",
+          "symbol": "validate_firing(go-pflow/ERC721Token, setApprovalForAll)",
+          "text": null
+        },
+        {
+          "artifact_kind": "cel.firing",
+          "element": "go-pflow/ERC721Token#transition:transferFrom",
+          "symbol": "validate_firing(go-pflow/ERC721Token, transferFrom)",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": [
+        {
+          "expect": "malformed_bindings",
+          "id": "erc721-go-pflow-mint",
+          "result": "pass",
+          "suite": "pflow-cel/conformance.json@1",
+          "transition": "go-pflow/ERC721Token#transition:mint"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "build_target": "cel",
+    "builder": "pflow-cel 0.3.0",
+    "source_path": "crates/pflow-cel",
+    "source_repo": "pflow-xyz/pflow-rs"
+  },
+  "standards_sha256": "2b0d53eb2350ef48e53c3633060de773d7b544ac1302d838dce956c075a2b312",
+  "version": 1
+}

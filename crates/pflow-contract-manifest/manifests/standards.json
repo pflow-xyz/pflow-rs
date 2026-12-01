@@ -1,0 +1,5809 @@
+{
+  "format": "pflow-contract-manifest",
+  "kind": "standards",
+  "provenance": {
+    "build_target": "standards",
+    "builder": "pflow-contract-manifest 0.3.0",
+    "source_path": "crates/pflow-tokenmodel/src/erc.rs",
+    "source_repo": "pflow-xyz/pflow-rs"
+  },
+  "standards": [
+    {
+      "cid": "cid:6883f7214d8c8d8f6107fbefc508084a16553d6055dae9dd279cce0591940246",
+      "elements": [
+        {
+          "clause": "go-pflow/ERC20Token#clause:transferFrom/2",
+          "id": "go-pflow/ERC20Token#acl:transferFrom/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/2",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "go-pflow/ERC20Token#transition:transferFrom"
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:allowances->transferFrom",
+          "keys": [
+            "from",
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "allowances->transferFrom",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#place:allowances",
+          "target": "go-pflow/ERC20Token#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:approve->allowances",
+          "keys": [
+            "owner",
+            "spender"
+          ],
+          "kind": "arc",
+          "name": "approve->allowances",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#transition:approve",
+          "target": "go-pflow/ERC20Token#place:allowances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:balances->burn",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burn",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#place:balances",
+          "target": "go-pflow/ERC20Token#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:balances->transfer",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transfer",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#place:balances",
+          "target": "go-pflow/ERC20Token#transition:transfer",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:balances->transferFrom",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transferFrom",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#place:balances",
+          "target": "go-pflow/ERC20Token#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:mint->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#transition:mint",
+          "target": "go-pflow/ERC20Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:mint->totalSupply",
+          "keys": [],
+          "kind": "arc",
+          "name": "mint->totalSupply",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#transition:mint",
+          "target": "go-pflow/ERC20Token#place:totalSupply",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:totalSupply->burn",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalSupply->burn",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#place:totalSupply",
+          "target": "go-pflow/ERC20Token#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:transfer->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transfer->balances",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#transition:transfer",
+          "target": "go-pflow/ERC20Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC20Token#arc:transferFrom->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transferFrom->balances",
+          "refs": [],
+          "source": "go-pflow/ERC20Token#transition:transferFrom",
+          "target": "go-pflow/ERC20Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "go-pflow/ERC20Token#guard:burn",
+          "id": "go-pflow/ERC20Token#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "go-pflow/ERC20Token#guard:mint",
+          "id": "go-pflow/ERC20Token#clause:mint/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "mint/1",
+          "refs": []
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "go-pflow/ERC20Token#guard:transfer",
+          "id": "go-pflow/ERC20Token#clause:transfer/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transfer/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "go-pflow/ERC20Token#guard:transfer",
+          "id": "go-pflow/ERC20Token#clause:transfer/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transfer/2",
+          "refs": []
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "go-pflow/ERC20Token#guard:transferFrom",
+          "id": "go-pflow/ERC20Token#clause:transferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "(allowances[from][caller] >= amount)",
+          "guard": "go-pflow/ERC20Token#guard:transferFrom",
+          "id": "go-pflow/ERC20Token#clause:transferFrom/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transferFrom/2",
+          "refs": []
+        },
+        {
+          "expr": "sum(balances) == totalSupply",
+          "id": "go-pflow/ERC20Token#constraint:conservation",
+          "kind": "constraint",
+          "name": "conservation",
+          "refs": []
+        },
+        {
+          "expr": "forall a: balances[a] >= 0",
+          "id": "go-pflow/ERC20Token#constraint:non_negative",
+          "kind": "constraint",
+          "name": "non_negative",
+          "refs": []
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC20Token#clause:burn/1"
+          ],
+          "expr": "balances[from] >= amount",
+          "id": "go-pflow/ERC20Token#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "go-pflow/ERC20Token#transition:burn"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC20Token#clause:mint/1"
+          ],
+          "expr": "to != address(0)",
+          "id": "go-pflow/ERC20Token#guard:mint",
+          "kind": "guard",
+          "name": "mint",
+          "refs": [],
+          "transition": "go-pflow/ERC20Token#transition:mint"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC20Token#clause:transfer/1",
+            "go-pflow/ERC20Token#clause:transfer/2"
+          ],
+          "expr": "balances[from] >= amount && to != address(0)",
+          "id": "go-pflow/ERC20Token#guard:transfer",
+          "kind": "guard",
+          "name": "transfer",
+          "refs": [],
+          "transition": "go-pflow/ERC20Token#transition:transfer"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC20Token#clause:transferFrom/1",
+            "go-pflow/ERC20Token#clause:transferFrom/2"
+          ],
+          "expr": "balances[from] >= amount && allowances[from][caller] >= amount",
+          "id": "go-pflow/ERC20Token#guard:transferFrom",
+          "kind": "guard",
+          "name": "transferFrom",
+          "refs": [],
+          "transition": "go-pflow/ERC20Token#transition:transferFrom"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "go-pflow/ERC20Token#place:allowances",
+          "initial": null,
+          "kind": "place",
+          "name": "allowances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "go-pflow/ERC20Token#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "go-pflow/ERC20Token#place:totalSupply",
+          "initial": null,
+          "kind": "place",
+          "name": "totalSupply",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "go-pflow/ERC20Token#transition:approve",
+          "kind": "transition",
+          "name": "approve",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC20Token#guard:burn",
+          "id": "go-pflow/ERC20Token#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC20Token#guard:mint",
+          "id": "go-pflow/ERC20Token#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC20Token#guard:transfer",
+          "id": "go-pflow/ERC20Token#transition:transfer",
+          "kind": "transition",
+          "name": "transfer",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC20Token#guard:transferFrom",
+          "id": "go-pflow/ERC20Token#transition:transferFrom",
+          "kind": "transition",
+          "name": "transferFrom",
+          "refs": []
+        }
+      ],
+      "id": "go-pflow/ERC20Token",
+      "includes": [],
+      "name": "ERC20Token",
+      "net_type": null,
+      "origin": "go-pflow",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-20"
+      ],
+      "schema_version": "ERC-020:1.0.0"
+    },
+    {
+      "cid": "cid:9bb57036e24fa6c83a6d57f1c20f2061fce37801a1981d7d5c93d2f1cf519484",
+      "elements": [
+        {
+          "clause": "go-pflow/ERC721Token#clause:approve/1",
+          "id": "go-pflow/ERC721Token#acl:approve/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "approve/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "go-pflow/ERC721Token#transition:approve"
+        },
+        {
+          "clause": "go-pflow/ERC721Token#clause:burn/1",
+          "id": "go-pflow/ERC721Token#acl:burn/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "go-pflow/ERC721Token#transition:burn"
+        },
+        {
+          "clause": "go-pflow/ERC721Token#clause:transferFrom/2",
+          "id": "go-pflow/ERC721Token#acl:transferFrom/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "go-pflow/ERC721Token#transition:transferFrom"
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:approve->approved",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "approve->approved",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#transition:approve",
+          "target": "go-pflow/ERC721Token#place:approved",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:approved->transferFrom",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "approved->transferFrom",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#place:approved",
+          "target": "go-pflow/ERC721Token#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:balances->burn",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burn",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#place:balances",
+          "target": "go-pflow/ERC721Token#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:balances->transferFrom",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transferFrom",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#place:balances",
+          "target": "go-pflow/ERC721Token#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:mint->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#transition:mint",
+          "target": "go-pflow/ERC721Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:mint->owners",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "mint->owners",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#transition:mint",
+          "target": "go-pflow/ERC721Token#place:owners",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:owners->burn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "owners->burn",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#place:owners",
+          "target": "go-pflow/ERC721Token#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:owners->transferFrom",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "owners->transferFrom",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#place:owners",
+          "target": "go-pflow/ERC721Token#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:setApprovalForAll->operators",
+          "keys": [
+            "owner",
+            "operator"
+          ],
+          "kind": "arc",
+          "name": "setApprovalForAll->operators",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#transition:setApprovalForAll",
+          "target": "go-pflow/ERC721Token#place:operators",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:transferFrom->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transferFrom->balances",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#transition:transferFrom",
+          "target": "go-pflow/ERC721Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC721Token#arc:transferFrom->owners",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "transferFrom->owners",
+          "refs": [],
+          "source": "go-pflow/ERC721Token#transition:transferFrom",
+          "target": "go-pflow/ERC721Token#place:owners",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "expr": "((owners[tokenId] == caller) || operators[owners[tokenId]][caller])",
+          "guard": "go-pflow/ERC721Token#guard:approve",
+          "id": "go-pflow/ERC721Token#clause:approve/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "approve/1",
+          "refs": []
+        },
+        {
+          "expr": "(((owners[tokenId] == caller) || (approved[tokenId] == caller)) || operators[owners[tokenId]][caller])",
+          "guard": "go-pflow/ERC721Token#guard:burn",
+          "id": "go-pflow/ERC721Token#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "(owners[tokenId] == address(0))",
+          "guard": "go-pflow/ERC721Token#guard:mint",
+          "id": "go-pflow/ERC721Token#clause:mint/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "mint/1",
+          "refs": []
+        },
+        {
+          "expr": "(owners[tokenId] == from)",
+          "guard": "go-pflow/ERC721Token#guard:transferFrom",
+          "id": "go-pflow/ERC721Token#clause:transferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "(((caller == from) || (approved[tokenId] == caller)) || operators[from][caller])",
+          "guard": "go-pflow/ERC721Token#guard:transferFrom",
+          "id": "go-pflow/ERC721Token#clause:transferFrom/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transferFrom/2",
+          "refs": []
+        },
+        {
+          "expr": "forall t: owners[t] != address(0) => balances[owners[t]] >= 1",
+          "id": "go-pflow/ERC721Token#constraint:ownership",
+          "kind": "constraint",
+          "name": "ownership",
+          "refs": []
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC721Token#clause:approve/1"
+          ],
+          "expr": "owners[tokenId] == caller || operators[owners[tokenId]][caller]",
+          "id": "go-pflow/ERC721Token#guard:approve",
+          "kind": "guard",
+          "name": "approve",
+          "refs": [],
+          "transition": "go-pflow/ERC721Token#transition:approve"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC721Token#clause:burn/1"
+          ],
+          "expr": "owners[tokenId] == caller || approved[tokenId] == caller || operators[owners[tokenId]][caller]",
+          "id": "go-pflow/ERC721Token#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "go-pflow/ERC721Token#transition:burn"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC721Token#clause:mint/1"
+          ],
+          "expr": "owners[tokenId] == address(0)",
+          "id": "go-pflow/ERC721Token#guard:mint",
+          "kind": "guard",
+          "name": "mint",
+          "refs": [],
+          "transition": "go-pflow/ERC721Token#transition:mint"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC721Token#clause:transferFrom/1",
+            "go-pflow/ERC721Token#clause:transferFrom/2"
+          ],
+          "expr": "owners[tokenId] == from && (caller == from || approved[tokenId] == caller || operators[from][caller])",
+          "id": "go-pflow/ERC721Token#guard:transferFrom",
+          "kind": "guard",
+          "name": "transferFrom",
+          "refs": [],
+          "transition": "go-pflow/ERC721Token#transition:transferFrom"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "go-pflow/ERC721Token#place:approved",
+          "initial": null,
+          "kind": "place",
+          "name": "approved",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "go-pflow/ERC721Token#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": true,
+          "exported": false,
+          "id": "go-pflow/ERC721Token#place:operators",
+          "initial": null,
+          "kind": "place",
+          "name": "operators",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]bool"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "go-pflow/ERC721Token#place:owners",
+          "initial": null,
+          "kind": "place",
+          "name": "owners",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC721Token#guard:approve",
+          "id": "go-pflow/ERC721Token#transition:approve",
+          "kind": "transition",
+          "name": "approve",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC721Token#guard:burn",
+          "id": "go-pflow/ERC721Token#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC721Token#guard:mint",
+          "id": "go-pflow/ERC721Token#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "go-pflow/ERC721Token#transition:setApprovalForAll",
+          "kind": "transition",
+          "name": "setApprovalForAll",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC721Token#guard:transferFrom",
+          "id": "go-pflow/ERC721Token#transition:transferFrom",
+          "kind": "transition",
+          "name": "transferFrom",
+          "refs": []
+        }
+      ],
+      "id": "go-pflow/ERC721Token",
+      "includes": [],
+      "name": "ERC721Token",
+      "net_type": null,
+      "origin": "go-pflow",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-721"
+      ],
+      "schema_version": "ERC-721:1.0.0"
+    },
+    {
+      "cid": "cid:cacd7f9a641d54fbcd042fde11e8a44f3a4eb8587576d6cfc707f99b842f3795",
+      "elements": [
+        {
+          "clause": "go-pflow/ERC1155Token#clause:burn/2",
+          "id": "go-pflow/ERC1155Token#acl:burn/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "go-pflow/ERC1155Token#transition:burn"
+        },
+        {
+          "clause": "go-pflow/ERC1155Token#clause:safeBatchTransferFrom/1",
+          "id": "go-pflow/ERC1155Token#acl:safeBatchTransferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeBatchTransferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom"
+        },
+        {
+          "clause": "go-pflow/ERC1155Token#clause:safeTransferFrom/2",
+          "id": "go-pflow/ERC1155Token#acl:safeTransferFrom/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeTransferFrom/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "go-pflow/ERC1155Token#transition:safeTransferFrom"
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:balances->burn",
+          "keys": [
+            "tokenId",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burn",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#place:balances",
+          "target": "go-pflow/ERC1155Token#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:balances->safeBatchTransferFrom",
+          "keys": [
+            "tokenId",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->safeBatchTransferFrom",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#place:balances",
+          "target": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:balances->safeTransferFrom",
+          "keys": [
+            "tokenId",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->safeTransferFrom",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#place:balances",
+          "target": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:mint->balances",
+          "keys": [
+            "tokenId",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#transition:mint",
+          "target": "go-pflow/ERC1155Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:mint->tokenSupply",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "mint->tokenSupply",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#transition:mint",
+          "target": "go-pflow/ERC1155Token#place:tokenSupply",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:safeBatchTransferFrom->balances",
+          "keys": [
+            "tokenId",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "safeBatchTransferFrom->balances",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "target": "go-pflow/ERC1155Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:safeTransferFrom->balances",
+          "keys": [
+            "tokenId",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "safeTransferFrom->balances",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "target": "go-pflow/ERC1155Token#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:setApprovalForAll->operators",
+          "keys": [
+            "owner",
+            "operator"
+          ],
+          "kind": "arc",
+          "name": "setApprovalForAll->operators",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#transition:setApprovalForAll",
+          "target": "go-pflow/ERC1155Token#place:operators",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "go-pflow/ERC1155Token#arc:tokenSupply->burn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "tokenSupply->burn",
+          "refs": [],
+          "source": "go-pflow/ERC1155Token#place:tokenSupply",
+          "target": "go-pflow/ERC1155Token#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "expr": "(balances[tokenId][from] >= amount)",
+          "guard": "go-pflow/ERC1155Token#guard:burn",
+          "id": "go-pflow/ERC1155Token#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "go-pflow/ERC1155Token#guard:burn",
+          "id": "go-pflow/ERC1155Token#clause:burn/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "burn/2",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "go-pflow/ERC1155Token#guard:safeBatchTransferFrom",
+          "id": "go-pflow/ERC1155Token#clause:safeBatchTransferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "safeBatchTransferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "(balances[tokenId][from] >= amount)",
+          "guard": "go-pflow/ERC1155Token#guard:safeTransferFrom",
+          "id": "go-pflow/ERC1155Token#clause:safeTransferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "safeTransferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "go-pflow/ERC1155Token#guard:safeTransferFrom",
+          "id": "go-pflow/ERC1155Token#clause:safeTransferFrom/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "safeTransferFrom/2",
+          "refs": []
+        },
+        {
+          "expr": "forall t: sum(balances[t]) == tokenSupply[t]",
+          "id": "go-pflow/ERC1155Token#constraint:conservation",
+          "kind": "constraint",
+          "name": "conservation",
+          "refs": []
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC1155Token#clause:burn/1",
+            "go-pflow/ERC1155Token#clause:burn/2"
+          ],
+          "expr": "balances[tokenId][from] >= amount && (caller == from || operators[from][caller])",
+          "id": "go-pflow/ERC1155Token#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "go-pflow/ERC1155Token#transition:burn"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC1155Token#clause:safeBatchTransferFrom/1"
+          ],
+          "expr": "caller == from || operators[from][caller]",
+          "id": "go-pflow/ERC1155Token#guard:safeBatchTransferFrom",
+          "kind": "guard",
+          "name": "safeBatchTransferFrom",
+          "refs": [],
+          "transition": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom"
+        },
+        {
+          "clauses": [
+            "go-pflow/ERC1155Token#clause:safeTransferFrom/1",
+            "go-pflow/ERC1155Token#clause:safeTransferFrom/2"
+          ],
+          "expr": "balances[tokenId][from] >= amount && (caller == from || operators[from][caller])",
+          "id": "go-pflow/ERC1155Token#guard:safeTransferFrom",
+          "kind": "guard",
+          "name": "safeTransferFrom",
+          "refs": [],
+          "transition": "go-pflow/ERC1155Token#transition:safeTransferFrom"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "go-pflow/ERC1155Token#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]map[address]uint256"
+        },
+        {
+          "acl": true,
+          "exported": true,
+          "id": "go-pflow/ERC1155Token#place:operators",
+          "initial": null,
+          "kind": "place",
+          "name": "operators",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]bool"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "go-pflow/ERC1155Token#place:tokenSupply",
+          "initial": null,
+          "kind": "place",
+          "name": "tokenSupply",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]uint256"
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC1155Token#guard:burn",
+          "id": "go-pflow/ERC1155Token#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "go-pflow/ERC1155Token#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC1155Token#guard:safeBatchTransferFrom",
+          "id": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "kind": "transition",
+          "name": "safeBatchTransferFrom",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "go-pflow/ERC1155Token#guard:safeTransferFrom",
+          "id": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "kind": "transition",
+          "name": "safeTransferFrom",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "go-pflow/ERC1155Token#transition:setApprovalForAll",
+          "kind": "transition",
+          "name": "setApprovalForAll",
+          "refs": []
+        }
+      ],
+      "id": "go-pflow/ERC1155Token",
+      "includes": [],
+      "name": "ERC1155Token",
+      "net_type": null,
+      "origin": "go-pflow",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-1155"
+      ],
+      "schema_version": "ERC-1155:1.0.0"
+    },
+    {
+      "cid": "cid:c631333afdc7c964f7acf1e0851a44ae17776a8f16ab9874b50e2929219baa38",
+      "elements": [
+        {
+          "clause": "bitwrap/ERC20#clause:transferFrom/2",
+          "id": "bitwrap/ERC20#acl:transferFrom/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/2",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "bitwrap/ERC20#transition:transferFrom"
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:allowances->transferFrom",
+          "keys": [
+            "from",
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "allowances->transferFrom",
+          "refs": [],
+          "source": "bitwrap/ERC20#place:allowances",
+          "target": "bitwrap/ERC20#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:approve->allowances",
+          "keys": [
+            "owner",
+            "spender"
+          ],
+          "kind": "arc",
+          "name": "approve->allowances",
+          "refs": [],
+          "source": "bitwrap/ERC20#transition:approve",
+          "target": "bitwrap/ERC20#place:allowances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:balances->burn",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burn",
+          "refs": [],
+          "source": "bitwrap/ERC20#place:balances",
+          "target": "bitwrap/ERC20#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:balances->transfer",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transfer",
+          "refs": [],
+          "source": "bitwrap/ERC20#place:balances",
+          "target": "bitwrap/ERC20#transition:transfer",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:balances->transferFrom",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transferFrom",
+          "refs": [],
+          "source": "bitwrap/ERC20#place:balances",
+          "target": "bitwrap/ERC20#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:mint->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "bitwrap/ERC20#transition:mint",
+          "target": "bitwrap/ERC20#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:mint->totalSupply",
+          "keys": [],
+          "kind": "arc",
+          "name": "mint->totalSupply",
+          "refs": [],
+          "source": "bitwrap/ERC20#transition:mint",
+          "target": "bitwrap/ERC20#place:totalSupply",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:totalSupply->burn",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalSupply->burn",
+          "refs": [],
+          "source": "bitwrap/ERC20#place:totalSupply",
+          "target": "bitwrap/ERC20#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:transfer->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transfer->balances",
+          "refs": [],
+          "source": "bitwrap/ERC20#transition:transfer",
+          "target": "bitwrap/ERC20#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC20#arc:transferFrom->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transferFrom->balances",
+          "refs": [],
+          "source": "bitwrap/ERC20#transition:transferFrom",
+          "target": "bitwrap/ERC20#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "bitwrap/ERC20#guard:burn",
+          "id": "bitwrap/ERC20#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "bitwrap/ERC20#guard:mint",
+          "id": "bitwrap/ERC20#clause:mint/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "mint/1",
+          "refs": []
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "bitwrap/ERC20#guard:transfer",
+          "id": "bitwrap/ERC20#clause:transfer/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transfer/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "bitwrap/ERC20#guard:transfer",
+          "id": "bitwrap/ERC20#clause:transfer/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transfer/2",
+          "refs": []
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "bitwrap/ERC20#guard:transferFrom",
+          "id": "bitwrap/ERC20#clause:transferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "(allowances[from][caller] >= amount)",
+          "guard": "bitwrap/ERC20#guard:transferFrom",
+          "id": "bitwrap/ERC20#clause:transferFrom/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transferFrom/2",
+          "refs": []
+        },
+        {
+          "id": "bitwrap/ERC20#event:Approve",
+          "kind": "event",
+          "name": "Approve",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "spender",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Approve(uint256,uint256,address,address,uint256)",
+          "topic": "0x8564182643cdabb02bdf8c75c713ba3ebc123121157e7998f0681b5d20de89aa"
+        },
+        {
+          "id": "bitwrap/ERC20#event:Burn",
+          "kind": "event",
+          "name": "Burn",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Burn(uint256,uint256,address,uint256)",
+          "topic": "0xf425743f03337ed26b75c5a7d67af831219519d5494ba86024fd56f8270a197f"
+        },
+        {
+          "id": "bitwrap/ERC20#event:Mint",
+          "kind": "event",
+          "name": "Mint",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Mint(uint256,uint256,address,uint256)",
+          "topic": "0xd9ebada3362b7013882590dab065144bb426bd677acedeff7bfe565c01d104f8"
+        },
+        {
+          "id": "bitwrap/ERC20#event:Transfer",
+          "kind": "event",
+          "name": "Transfer",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Transfer(uint256,uint256,address,address,uint256)",
+          "topic": "0x2241a25efee990cbf41182c5b8b2a9e8ff1fcf955ae348d3978a44e371396c36"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC20#clause:burn/1"
+          ],
+          "expr": "balances[from] >= amount",
+          "id": "bitwrap/ERC20#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "bitwrap/ERC20#transition:burn"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC20#clause:mint/1"
+          ],
+          "expr": "to != address(0)",
+          "id": "bitwrap/ERC20#guard:mint",
+          "kind": "guard",
+          "name": "mint",
+          "refs": [],
+          "transition": "bitwrap/ERC20#transition:mint"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC20#clause:transfer/1",
+            "bitwrap/ERC20#clause:transfer/2"
+          ],
+          "expr": "balances[from] >= amount && to != address(0)",
+          "id": "bitwrap/ERC20#guard:transfer",
+          "kind": "guard",
+          "name": "transfer",
+          "refs": [],
+          "transition": "bitwrap/ERC20#transition:transfer"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC20#clause:transferFrom/1",
+            "bitwrap/ERC20#clause:transferFrom/2"
+          ],
+          "expr": "balances[from] >= amount && allowances[from][caller] >= amount",
+          "id": "bitwrap/ERC20#guard:transferFrom",
+          "kind": "guard",
+          "name": "transferFrom",
+          "refs": [],
+          "transition": "bitwrap/ERC20#transition:transferFrom"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/ERC20#place:allowances",
+          "initial": null,
+          "kind": "place",
+          "name": "allowances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/ERC20#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC20#place:totalSupply",
+          "initial": null,
+          "kind": "place",
+          "name": "totalSupply",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "event": "bitwrap/ERC20#event:Approve",
+          "guard": null,
+          "id": "bitwrap/ERC20#transition:approve",
+          "kind": "transition",
+          "name": "approve",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC20#event:Burn",
+          "guard": "bitwrap/ERC20#guard:burn",
+          "id": "bitwrap/ERC20#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC20#event:Mint",
+          "guard": "bitwrap/ERC20#guard:mint",
+          "id": "bitwrap/ERC20#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC20#event:Transfer",
+          "guard": "bitwrap/ERC20#guard:transfer",
+          "id": "bitwrap/ERC20#transition:transfer",
+          "kind": "transition",
+          "name": "transfer",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/ERC20#guard:transferFrom",
+          "id": "bitwrap/ERC20#transition:transferFrom",
+          "kind": "transition",
+          "name": "transferFrom",
+          "refs": []
+        }
+      ],
+      "id": "bitwrap/ERC20",
+      "includes": [],
+      "name": "ERC20",
+      "net_type": null,
+      "origin": "bitwrap",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-20"
+      ],
+      "schema_version": "ERC-020:1.0.0"
+    },
+    {
+      "cid": "cid:1ae63bf3a52816996979e7581077ae94c55ebaca31d115ed99da518d6216dff9",
+      "elements": [
+        {
+          "clause": "bitwrap/ERC721#clause:approve/1",
+          "id": "bitwrap/ERC721#acl:approve/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "approve/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/ERC721#transition:approve"
+        },
+        {
+          "clause": "bitwrap/ERC721#clause:burn/1",
+          "id": "bitwrap/ERC721#acl:burn/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/ERC721#transition:burn"
+        },
+        {
+          "clause": "bitwrap/ERC721#clause:transferFrom/2",
+          "id": "bitwrap/ERC721#acl:transferFrom/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/ERC721#transition:transferFrom"
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:approve->approved",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "approve->approved",
+          "refs": [],
+          "source": "bitwrap/ERC721#transition:approve",
+          "target": "bitwrap/ERC721#place:approved",
+          "value": "to",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:approved->transferFrom",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "approved->transferFrom",
+          "refs": [],
+          "source": "bitwrap/ERC721#place:approved",
+          "target": "bitwrap/ERC721#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:balances->burn",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burn",
+          "refs": [],
+          "source": "bitwrap/ERC721#place:balances",
+          "target": "bitwrap/ERC721#transition:burn",
+          "value": "1",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:balances->transferFrom",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transferFrom",
+          "refs": [],
+          "source": "bitwrap/ERC721#place:balances",
+          "target": "bitwrap/ERC721#transition:transferFrom",
+          "value": "1",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:mint->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "bitwrap/ERC721#transition:mint",
+          "target": "bitwrap/ERC721#place:balances",
+          "value": "1",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:mint->owners",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "mint->owners",
+          "refs": [],
+          "source": "bitwrap/ERC721#transition:mint",
+          "target": "bitwrap/ERC721#place:owners",
+          "value": "to",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:owners->burn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "owners->burn",
+          "refs": [],
+          "source": "bitwrap/ERC721#place:owners",
+          "target": "bitwrap/ERC721#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:owners->transferFrom",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "owners->transferFrom",
+          "refs": [],
+          "source": "bitwrap/ERC721#place:owners",
+          "target": "bitwrap/ERC721#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:setApprovalForAll->operators",
+          "keys": [
+            "owner",
+            "operator"
+          ],
+          "kind": "arc",
+          "name": "setApprovalForAll->operators",
+          "refs": [],
+          "source": "bitwrap/ERC721#transition:setApprovalForAll",
+          "target": "bitwrap/ERC721#place:operators",
+          "value": "isApproved",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:transferFrom->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transferFrom->balances",
+          "refs": [],
+          "source": "bitwrap/ERC721#transition:transferFrom",
+          "target": "bitwrap/ERC721#place:balances",
+          "value": "1",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC721#arc:transferFrom->owners",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "transferFrom->owners",
+          "refs": [],
+          "source": "bitwrap/ERC721#transition:transferFrom",
+          "target": "bitwrap/ERC721#place:owners",
+          "value": "to",
+          "weight": 1
+        },
+        {
+          "expr": "((owners[tokenId] == caller) || operators[owners[tokenId]][caller])",
+          "guard": "bitwrap/ERC721#guard:approve",
+          "id": "bitwrap/ERC721#clause:approve/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "approve/1",
+          "refs": []
+        },
+        {
+          "expr": "(((owners[tokenId] == caller) || (approved[tokenId] == caller)) || operators[owners[tokenId]][caller])",
+          "guard": "bitwrap/ERC721#guard:burn",
+          "id": "bitwrap/ERC721#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "(owners[tokenId] == address(0))",
+          "guard": "bitwrap/ERC721#guard:mint",
+          "id": "bitwrap/ERC721#clause:mint/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "mint/1",
+          "refs": []
+        },
+        {
+          "expr": "(owners[tokenId] == from)",
+          "guard": "bitwrap/ERC721#guard:transferFrom",
+          "id": "bitwrap/ERC721#clause:transferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "(((caller == from) || (approved[tokenId] == caller)) || operators[from][caller])",
+          "guard": "bitwrap/ERC721#guard:transferFrom",
+          "id": "bitwrap/ERC721#clause:transferFrom/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transferFrom/2",
+          "refs": []
+        },
+        {
+          "id": "bitwrap/ERC721#event:Approval",
+          "kind": "event",
+          "name": "Approval",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "approved",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Approval(uint256,uint256,address,address,uint256)",
+          "topic": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
+        },
+        {
+          "id": "bitwrap/ERC721#event:ApprovalForAll",
+          "kind": "event",
+          "name": "ApprovalForAll",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "approved",
+              "type": "bool"
+            }
+          ],
+          "refs": [],
+          "signature": "ApprovalForAll(uint256,uint256,address,address,bool)",
+          "topic": "0x17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31"
+        },
+        {
+          "id": "bitwrap/ERC721#event:Burn",
+          "kind": "event",
+          "name": "Burn",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Burn(uint256,uint256,address,uint256)",
+          "topic": "0xcc16f5dbb4873280815c1ee09dbd06736cffcc184412cf7a71a0fdb75d397ca5"
+        },
+        {
+          "id": "bitwrap/ERC721#event:Mint",
+          "kind": "event",
+          "name": "Mint",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Mint(uint256,uint256,address,uint256)",
+          "topic": "0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f"
+        },
+        {
+          "id": "bitwrap/ERC721#event:Transfer",
+          "kind": "event",
+          "name": "Transfer",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "tokenId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Transfer(uint256,uint256,address,address,uint256)",
+          "topic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC721#clause:approve/1"
+          ],
+          "expr": "owners[tokenId] == caller || operators[owners[tokenId]][caller]",
+          "id": "bitwrap/ERC721#guard:approve",
+          "kind": "guard",
+          "name": "approve",
+          "refs": [],
+          "transition": "bitwrap/ERC721#transition:approve"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC721#clause:burn/1"
+          ],
+          "expr": "owners[tokenId] == caller || approved[tokenId] == caller || operators[owners[tokenId]][caller]",
+          "id": "bitwrap/ERC721#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "bitwrap/ERC721#transition:burn"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC721#clause:mint/1"
+          ],
+          "expr": "owners[tokenId] == address(0)",
+          "id": "bitwrap/ERC721#guard:mint",
+          "kind": "guard",
+          "name": "mint",
+          "refs": [],
+          "transition": "bitwrap/ERC721#transition:mint"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC721#clause:transferFrom/1",
+            "bitwrap/ERC721#clause:transferFrom/2"
+          ],
+          "expr": "owners[tokenId] == from && (caller == from || approved[tokenId] == caller || operators[from][caller])",
+          "id": "bitwrap/ERC721#guard:transferFrom",
+          "kind": "guard",
+          "name": "transferFrom",
+          "refs": [],
+          "transition": "bitwrap/ERC721#transition:transferFrom"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC721#place:approved",
+          "initial": null,
+          "kind": "place",
+          "name": "approved",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC721#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": true,
+          "exported": false,
+          "id": "bitwrap/ERC721#place:operators",
+          "initial": null,
+          "kind": "place",
+          "name": "operators",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]bool"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/ERC721#place:owners",
+          "initial": null,
+          "kind": "place",
+          "name": "owners",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "event": "bitwrap/ERC721#event:Approval",
+          "guard": "bitwrap/ERC721#guard:approve",
+          "id": "bitwrap/ERC721#transition:approve",
+          "kind": "transition",
+          "name": "approve",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC721#event:Burn",
+          "guard": "bitwrap/ERC721#guard:burn",
+          "id": "bitwrap/ERC721#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC721#event:Mint",
+          "guard": "bitwrap/ERC721#guard:mint",
+          "id": "bitwrap/ERC721#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC721#event:ApprovalForAll",
+          "guard": null,
+          "id": "bitwrap/ERC721#transition:setApprovalForAll",
+          "kind": "transition",
+          "name": "setApprovalForAll",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC721#event:Transfer",
+          "guard": "bitwrap/ERC721#guard:transferFrom",
+          "id": "bitwrap/ERC721#transition:transferFrom",
+          "kind": "transition",
+          "name": "transferFrom",
+          "refs": []
+        }
+      ],
+      "id": "bitwrap/ERC721",
+      "includes": [],
+      "name": "ERC721",
+      "net_type": null,
+      "origin": "bitwrap",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-721"
+      ],
+      "schema_version": "ERC-0721:1.0.0"
+    },
+    {
+      "cid": "cid:0ecccf33ccba5d4659af569e87243870c25f16993f5b11fdaf7187a89aa7e2e6",
+      "elements": [
+        {
+          "clause": "bitwrap/ERC1155#clause:burn/2",
+          "id": "bitwrap/ERC1155#acl:burn/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/ERC1155#transition:burn"
+        },
+        {
+          "clause": "bitwrap/ERC1155#clause:burnBatch/1",
+          "id": "bitwrap/ERC1155#acl:burnBatch/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burnBatch/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/ERC1155#transition:burnBatch"
+        },
+        {
+          "clause": "bitwrap/ERC1155#clause:safeBatchTransferFrom/1",
+          "id": "bitwrap/ERC1155#acl:safeBatchTransferFrom/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeBatchTransferFrom/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/ERC1155#transition:safeBatchTransferFrom"
+        },
+        {
+          "clause": "bitwrap/ERC1155#clause:safeTransferFrom/2",
+          "id": "bitwrap/ERC1155#acl:safeTransferFrom/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "safeTransferFrom/2",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/ERC1155#transition:safeTransferFrom"
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:balances->burn",
+          "keys": [
+            "id",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burn",
+          "refs": [],
+          "source": "bitwrap/ERC1155#place:balances",
+          "target": "bitwrap/ERC1155#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:balances->burnBatch",
+          "keys": [
+            "id",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burnBatch",
+          "refs": [],
+          "source": "bitwrap/ERC1155#place:balances",
+          "target": "bitwrap/ERC1155#transition:burnBatch",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:balances->safeBatchTransferFrom",
+          "keys": [
+            "id",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->safeBatchTransferFrom",
+          "refs": [],
+          "source": "bitwrap/ERC1155#place:balances",
+          "target": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:balances->safeTransferFrom",
+          "keys": [
+            "id",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->safeTransferFrom",
+          "refs": [],
+          "source": "bitwrap/ERC1155#place:balances",
+          "target": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:mint->balances",
+          "keys": [
+            "id",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "bitwrap/ERC1155#transition:mint",
+          "target": "bitwrap/ERC1155#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:mintBatch->balances",
+          "keys": [
+            "id",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mintBatch->balances",
+          "refs": [],
+          "source": "bitwrap/ERC1155#transition:mintBatch",
+          "target": "bitwrap/ERC1155#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:safeBatchTransferFrom->balances",
+          "keys": [
+            "id",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "safeBatchTransferFrom->balances",
+          "refs": [],
+          "source": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "target": "bitwrap/ERC1155#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:safeTransferFrom->balances",
+          "keys": [
+            "id",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "safeTransferFrom->balances",
+          "refs": [],
+          "source": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "target": "bitwrap/ERC1155#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC1155#arc:setApprovalForAll->operators",
+          "keys": [
+            "owner",
+            "operator"
+          ],
+          "kind": "arc",
+          "name": "setApprovalForAll->operators",
+          "refs": [],
+          "source": "bitwrap/ERC1155#transition:setApprovalForAll",
+          "target": "bitwrap/ERC1155#place:operators",
+          "value": "isApproved",
+          "weight": 1
+        },
+        {
+          "expr": "(balances[id][from] >= amount)",
+          "guard": "bitwrap/ERC1155#guard:burn",
+          "id": "bitwrap/ERC1155#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "bitwrap/ERC1155#guard:burn",
+          "id": "bitwrap/ERC1155#clause:burn/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "burn/2",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "bitwrap/ERC1155#guard:burnBatch",
+          "id": "bitwrap/ERC1155#clause:burnBatch/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burnBatch/1",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "bitwrap/ERC1155#guard:safeBatchTransferFrom",
+          "id": "bitwrap/ERC1155#clause:safeBatchTransferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "safeBatchTransferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "(balances[id][from] >= amount)",
+          "guard": "bitwrap/ERC1155#guard:safeTransferFrom",
+          "id": "bitwrap/ERC1155#clause:safeTransferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "safeTransferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "bitwrap/ERC1155#guard:safeTransferFrom",
+          "id": "bitwrap/ERC1155#clause:safeTransferFrom/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "safeTransferFrom/2",
+          "refs": []
+        },
+        {
+          "id": "bitwrap/ERC1155#event:ApprovalForAll",
+          "kind": "event",
+          "name": "ApprovalForAll",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "account",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "approved",
+              "type": "bool"
+            }
+          ],
+          "refs": [],
+          "signature": "ApprovalForAll(uint256,uint256,address,address,bool)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC1155#event:Burn",
+          "kind": "event",
+          "name": "Burn",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Burn(uint256,uint256,address,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC1155#event:BurnBatch",
+          "kind": "event",
+          "name": "BurnBatch",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "ids",
+              "type": "uint256[]"
+            },
+            {
+              "indexed": false,
+              "name": "values",
+              "type": "uint256[]"
+            }
+          ],
+          "refs": [],
+          "signature": "BurnBatch(uint256,uint256,address,address,uint256[],uint256[])",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC1155#event:Mint",
+          "kind": "event",
+          "name": "Mint",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Mint(uint256,uint256,address,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC1155#event:MintBatch",
+          "kind": "event",
+          "name": "MintBatch",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "ids",
+              "type": "uint256[]"
+            },
+            {
+              "indexed": false,
+              "name": "values",
+              "type": "uint256[]"
+            }
+          ],
+          "refs": [],
+          "signature": "MintBatch(uint256,uint256,address,address,uint256[],uint256[])",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC1155#event:TransferBatch",
+          "kind": "event",
+          "name": "TransferBatch",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "ids",
+              "type": "uint256[]"
+            },
+            {
+              "indexed": false,
+              "name": "values",
+              "type": "uint256[]"
+            }
+          ],
+          "refs": [],
+          "signature": "TransferBatch(uint256,uint256,address,address,address,uint256[],uint256[])",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC1155#event:TransferSingle",
+          "kind": "event",
+          "name": "TransferSingle",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "operator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "TransferSingle(uint256,uint256,address,address,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC1155#clause:burn/1",
+            "bitwrap/ERC1155#clause:burn/2"
+          ],
+          "expr": "balances[id][from] >= amount && (caller == from || operators[from][caller])",
+          "id": "bitwrap/ERC1155#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "bitwrap/ERC1155#transition:burn"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC1155#clause:burnBatch/1"
+          ],
+          "expr": "caller == from || operators[from][caller]",
+          "id": "bitwrap/ERC1155#guard:burnBatch",
+          "kind": "guard",
+          "name": "burnBatch",
+          "refs": [],
+          "transition": "bitwrap/ERC1155#transition:burnBatch"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC1155#clause:safeBatchTransferFrom/1"
+          ],
+          "expr": "caller == from || operators[from][caller]",
+          "id": "bitwrap/ERC1155#guard:safeBatchTransferFrom",
+          "kind": "guard",
+          "name": "safeBatchTransferFrom",
+          "refs": [],
+          "transition": "bitwrap/ERC1155#transition:safeBatchTransferFrom"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC1155#clause:safeTransferFrom/1",
+            "bitwrap/ERC1155#clause:safeTransferFrom/2"
+          ],
+          "expr": "balances[id][from] >= amount && (caller == from || operators[from][caller])",
+          "id": "bitwrap/ERC1155#guard:safeTransferFrom",
+          "kind": "guard",
+          "name": "safeTransferFrom",
+          "refs": [],
+          "transition": "bitwrap/ERC1155#transition:safeTransferFrom"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/ERC1155#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]map[address]uint256"
+        },
+        {
+          "acl": true,
+          "exported": false,
+          "id": "bitwrap/ERC1155#place:operators",
+          "initial": null,
+          "kind": "place",
+          "name": "operators",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]bool"
+        },
+        {
+          "event": "bitwrap/ERC1155#event:Burn",
+          "guard": "bitwrap/ERC1155#guard:burn",
+          "id": "bitwrap/ERC1155#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC1155#event:BurnBatch",
+          "guard": "bitwrap/ERC1155#guard:burnBatch",
+          "id": "bitwrap/ERC1155#transition:burnBatch",
+          "kind": "transition",
+          "name": "burnBatch",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC1155#event:Mint",
+          "guard": null,
+          "id": "bitwrap/ERC1155#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC1155#event:MintBatch",
+          "guard": null,
+          "id": "bitwrap/ERC1155#transition:mintBatch",
+          "kind": "transition",
+          "name": "mintBatch",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC1155#event:TransferBatch",
+          "guard": "bitwrap/ERC1155#guard:safeBatchTransferFrom",
+          "id": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "kind": "transition",
+          "name": "safeBatchTransferFrom",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC1155#event:TransferSingle",
+          "guard": "bitwrap/ERC1155#guard:safeTransferFrom",
+          "id": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "kind": "transition",
+          "name": "safeTransferFrom",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC1155#event:ApprovalForAll",
+          "guard": null,
+          "id": "bitwrap/ERC1155#transition:setApprovalForAll",
+          "kind": "transition",
+          "name": "setApprovalForAll",
+          "refs": []
+        }
+      ],
+      "id": "bitwrap/ERC1155",
+      "includes": [],
+      "name": "ERC1155",
+      "net_type": null,
+      "origin": "bitwrap",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-1155"
+      ],
+      "schema_version": "ERC-01155:1.0.0"
+    },
+    {
+      "cid": "cid:4bdca610da4d75bc2bdaccd42f203063d097210745f3a4addc49ce3bfdaa2053",
+      "elements": [
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:assetBalances->deposit",
+          "keys": [
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "assetBalances->deposit",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:assetBalances",
+          "target": "bitwrap/ERC4626#transition:deposit",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:assetBalances->mint",
+          "keys": [
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "assetBalances->mint",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:assetBalances",
+          "target": "bitwrap/ERC4626#transition:mint",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:balances->redeem",
+          "keys": [
+            "owner"
+          ],
+          "kind": "arc",
+          "name": "balances->redeem",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:balances",
+          "target": "bitwrap/ERC4626#transition:redeem",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:balances->withdraw",
+          "keys": [
+            "owner"
+          ],
+          "kind": "arc",
+          "name": "balances->withdraw",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:balances",
+          "target": "bitwrap/ERC4626#transition:withdraw",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:deposit->balances",
+          "keys": [
+            "receiver"
+          ],
+          "kind": "arc",
+          "name": "deposit->balances",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:deposit",
+          "target": "bitwrap/ERC4626#place:balances",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:deposit->totalAssets",
+          "keys": [],
+          "kind": "arc",
+          "name": "deposit->totalAssets",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:deposit",
+          "target": "bitwrap/ERC4626#place:totalAssets",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:deposit->totalShares",
+          "keys": [],
+          "kind": "arc",
+          "name": "deposit->totalShares",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:deposit",
+          "target": "bitwrap/ERC4626#place:totalShares",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:harvest->totalAssets",
+          "keys": [],
+          "kind": "arc",
+          "name": "harvest->totalAssets",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:harvest",
+          "target": "bitwrap/ERC4626#place:totalAssets",
+          "value": "yieldAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:mint->balances",
+          "keys": [
+            "receiver"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:mint",
+          "target": "bitwrap/ERC4626#place:balances",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:mint->totalAssets",
+          "keys": [],
+          "kind": "arc",
+          "name": "mint->totalAssets",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:mint",
+          "target": "bitwrap/ERC4626#place:totalAssets",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:mint->totalShares",
+          "keys": [],
+          "kind": "arc",
+          "name": "mint->totalShares",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:mint",
+          "target": "bitwrap/ERC4626#place:totalShares",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:redeem->assetBalances",
+          "keys": [
+            "receiver"
+          ],
+          "kind": "arc",
+          "name": "redeem->assetBalances",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:redeem",
+          "target": "bitwrap/ERC4626#place:assetBalances",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:totalAssets->redeem",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalAssets->redeem",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:totalAssets",
+          "target": "bitwrap/ERC4626#transition:redeem",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:totalAssets->withdraw",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalAssets->withdraw",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:totalAssets",
+          "target": "bitwrap/ERC4626#transition:withdraw",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:totalShares->redeem",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalShares->redeem",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:totalShares",
+          "target": "bitwrap/ERC4626#transition:redeem",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:totalShares->withdraw",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalShares->withdraw",
+          "refs": [],
+          "source": "bitwrap/ERC4626#place:totalShares",
+          "target": "bitwrap/ERC4626#transition:withdraw",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC4626#arc:withdraw->assetBalances",
+          "keys": [
+            "receiver"
+          ],
+          "kind": "arc",
+          "name": "withdraw->assetBalances",
+          "refs": [],
+          "source": "bitwrap/ERC4626#transition:withdraw",
+          "target": "bitwrap/ERC4626#place:assetBalances",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "expr": "(assets > 0)",
+          "guard": "bitwrap/ERC4626#guard:deposit",
+          "id": "bitwrap/ERC4626#clause:deposit/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "deposit/1",
+          "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "bitwrap/ERC4626#guard:deposit",
+          "id": "bitwrap/ERC4626#clause:deposit/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "deposit/2",
+          "refs": []
+        },
+        {
+          "expr": "(yieldAmount > 0)",
+          "guard": "bitwrap/ERC4626#guard:harvest",
+          "id": "bitwrap/ERC4626#clause:harvest/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "harvest/1",
+          "refs": []
+        },
+        {
+          "expr": "(shares > 0)",
+          "guard": "bitwrap/ERC4626#guard:mint",
+          "id": "bitwrap/ERC4626#clause:mint/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "mint/1",
+          "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "bitwrap/ERC4626#guard:mint",
+          "id": "bitwrap/ERC4626#clause:mint/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "mint/2",
+          "refs": []
+        },
+        {
+          "expr": "(shares > 0)",
+          "guard": "bitwrap/ERC4626#guard:redeem",
+          "id": "bitwrap/ERC4626#clause:redeem/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "redeem/1",
+          "refs": []
+        },
+        {
+          "expr": "(shares <= maxRedeem(owner))",
+          "guard": "bitwrap/ERC4626#guard:redeem",
+          "id": "bitwrap/ERC4626#clause:redeem/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "redeem/2",
+          "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "bitwrap/ERC4626#guard:redeem",
+          "id": "bitwrap/ERC4626#clause:redeem/3",
+          "index": 3,
+          "kind": "clause",
+          "name": "redeem/3",
+          "refs": []
+        },
+        {
+          "expr": "(assets > 0)",
+          "guard": "bitwrap/ERC4626#guard:withdraw",
+          "id": "bitwrap/ERC4626#clause:withdraw/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "withdraw/1",
+          "refs": []
+        },
+        {
+          "expr": "(assets <= maxWithdraw(owner))",
+          "guard": "bitwrap/ERC4626#guard:withdraw",
+          "id": "bitwrap/ERC4626#clause:withdraw/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "withdraw/2",
+          "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "bitwrap/ERC4626#guard:withdraw",
+          "id": "bitwrap/ERC4626#clause:withdraw/3",
+          "index": 3,
+          "kind": "clause",
+          "name": "withdraw/3",
+          "refs": []
+        },
+        {
+          "id": "bitwrap/ERC4626#event:Deposit",
+          "kind": "event",
+          "name": "Deposit",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "assets",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "shares",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Deposit(uint256,uint256,address,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC4626#event:Harvest",
+          "kind": "event",
+          "name": "Harvest",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "yieldAmount",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "totalAssets",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Harvest(uint256,uint256,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC4626#event:Mint",
+          "kind": "event",
+          "name": "Mint",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "assets",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "shares",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Mint(uint256,uint256,address,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC4626#event:Redeem",
+          "kind": "event",
+          "name": "Redeem",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "receiver",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "assets",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "shares",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Redeem(uint256,uint256,address,address,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC4626#event:Withdraw",
+          "kind": "event",
+          "name": "Withdraw",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "receiver",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "assets",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "shares",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "Withdraw(uint256,uint256,address,address,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC4626#clause:deposit/1",
+            "bitwrap/ERC4626#clause:deposit/2"
+          ],
+          "expr": "assets > 0 && receiver != address(0)",
+          "id": "bitwrap/ERC4626#guard:deposit",
+          "kind": "guard",
+          "name": "deposit",
+          "refs": [],
+          "transition": "bitwrap/ERC4626#transition:deposit"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC4626#clause:harvest/1"
+          ],
+          "expr": "yieldAmount > 0",
+          "id": "bitwrap/ERC4626#guard:harvest",
+          "kind": "guard",
+          "name": "harvest",
+          "refs": [],
+          "transition": "bitwrap/ERC4626#transition:harvest"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC4626#clause:mint/1",
+            "bitwrap/ERC4626#clause:mint/2"
+          ],
+          "expr": "shares > 0 && receiver != address(0)",
+          "id": "bitwrap/ERC4626#guard:mint",
+          "kind": "guard",
+          "name": "mint",
+          "refs": [],
+          "transition": "bitwrap/ERC4626#transition:mint"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC4626#clause:redeem/1",
+            "bitwrap/ERC4626#clause:redeem/2",
+            "bitwrap/ERC4626#clause:redeem/3"
+          ],
+          "expr": "shares > 0 && shares <= maxRedeem(owner) && receiver != address(0)",
+          "id": "bitwrap/ERC4626#guard:redeem",
+          "kind": "guard",
+          "name": "redeem",
+          "refs": [],
+          "transition": "bitwrap/ERC4626#transition:redeem"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC4626#clause:withdraw/1",
+            "bitwrap/ERC4626#clause:withdraw/2",
+            "bitwrap/ERC4626#clause:withdraw/3"
+          ],
+          "expr": "assets > 0 && assets <= maxWithdraw(owner) && receiver != address(0)",
+          "id": "bitwrap/ERC4626#guard:withdraw",
+          "kind": "guard",
+          "name": "withdraw",
+          "refs": [],
+          "transition": "bitwrap/ERC4626#transition:withdraw"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC4626#place:asset",
+          "initial": null,
+          "kind": "place",
+          "name": "asset",
+          "refs": [],
+          "state_kind": "data",
+          "type": "address"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC4626#place:assetBalances",
+          "initial": null,
+          "kind": "place",
+          "name": "assetBalances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC4626#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC4626#place:totalAssets",
+          "initial": null,
+          "kind": "place",
+          "name": "totalAssets",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC4626#place:totalShares",
+          "initial": null,
+          "kind": "place",
+          "name": "totalShares",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "event": "bitwrap/ERC4626#event:Deposit",
+          "guard": "bitwrap/ERC4626#guard:deposit",
+          "id": "bitwrap/ERC4626#transition:deposit",
+          "kind": "transition",
+          "name": "deposit",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC4626#event:Harvest",
+          "guard": "bitwrap/ERC4626#guard:harvest",
+          "id": "bitwrap/ERC4626#transition:harvest",
+          "kind": "transition",
+          "name": "harvest",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC4626#event:Mint",
+          "guard": "bitwrap/ERC4626#guard:mint",
+          "id": "bitwrap/ERC4626#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC4626#event:Redeem",
+          "guard": "bitwrap/ERC4626#guard:redeem",
+          "id": "bitwrap/ERC4626#transition:redeem",
+          "kind": "transition",
+          "name": "redeem",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC4626#event:Withdraw",
+          "guard": "bitwrap/ERC4626#guard:withdraw",
+          "id": "bitwrap/ERC4626#transition:withdraw",
+          "kind": "transition",
+          "name": "withdraw",
+          "refs": []
+        }
+      ],
+      "id": "bitwrap/ERC4626",
+      "includes": [],
+      "name": "ERC4626",
+      "net_type": null,
+      "origin": "bitwrap",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-4626"
+      ],
+      "schema_version": "ERC-04626:1.0.0"
+    },
+    {
+      "cid": "cid:2c20d065b58685db197687be15f9beff99a36d0b210ea0bbd95d07aef4925da5",
+      "elements": [
+        {
+          "clause": "bitwrap/ERC5725#clause:burn/1",
+          "id": "bitwrap/ERC5725#acl:burn/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "burn/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "bitwrap/ERC5725#transition:burn"
+        },
+        {
+          "clause": "bitwrap/ERC5725#clause:revoke/1",
+          "id": "bitwrap/ERC5725#acl:revoke/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "revoke/1",
+          "refs": [],
+          "role": null,
+          "rule": "caller",
+          "transition": "bitwrap/ERC5725#transition:revoke"
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:claim->claimed",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "claim->claimed",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:claim",
+          "target": "bitwrap/ERC5725#place:claimed",
+          "value": "claimAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:claimed->burn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "claimed->burn",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:claimed",
+          "target": "bitwrap/ERC5725#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:claimed->claim",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "claimed->claim",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:claimed",
+          "target": "bitwrap/ERC5725#transition:claim",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:create->creators",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "create->creators",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:create",
+          "target": "bitwrap/ERC5725#place:creators",
+          "value": "caller",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:create->nextTokenId",
+          "keys": [],
+          "kind": "arc",
+          "name": "create->nextTokenId",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:create",
+          "target": "bitwrap/ERC5725#place:nextTokenId",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:create->owners",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "create->owners",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:create",
+          "target": "bitwrap/ERC5725#place:owners",
+          "value": "beneficiary",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:create->schedules",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "create->schedules",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:create",
+          "target": "bitwrap/ERC5725#place:schedules",
+          "value": "schedule",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:create->totalLocked",
+          "keys": [],
+          "kind": "arc",
+          "name": "create->totalLocked",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:create",
+          "target": "bitwrap/ERC5725#place:totalLocked",
+          "value": "total",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:creators->burn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "creators->burn",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:creators",
+          "target": "bitwrap/ERC5725#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:nextTokenId->create",
+          "keys": [],
+          "kind": "arc",
+          "name": "nextTokenId->create",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:nextTokenId",
+          "target": "bitwrap/ERC5725#transition:create",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:owners->burn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "owners->burn",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:owners",
+          "target": "bitwrap/ERC5725#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:owners->transfer",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "owners->transfer",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:owners",
+          "target": "bitwrap/ERC5725#transition:transfer",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:revoke->schedules",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "revoke->schedules",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:revoke",
+          "target": "bitwrap/ERC5725#place:schedules",
+          "value": "schedule",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:schedules->burn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "schedules->burn",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:schedules",
+          "target": "bitwrap/ERC5725#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:schedules->claim",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "schedules->claim",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:schedules",
+          "target": "bitwrap/ERC5725#transition:claim",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:schedules->revoke",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "schedules->revoke",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:schedules",
+          "target": "bitwrap/ERC5725#transition:revoke",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:totalLocked->claim",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalLocked->claim",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:totalLocked",
+          "target": "bitwrap/ERC5725#transition:claim",
+          "value": "claimAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:totalLocked->revoke",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalLocked->revoke",
+          "refs": [],
+          "source": "bitwrap/ERC5725#place:totalLocked",
+          "target": "bitwrap/ERC5725#transition:revoke",
+          "value": "unvestedAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ERC5725#arc:transfer->owners",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "transfer->owners",
+          "refs": [],
+          "source": "bitwrap/ERC5725#transition:transfer",
+          "target": "bitwrap/ERC5725#place:owners",
+          "value": "to",
+          "weight": 1
+        },
+        {
+          "expr": "(owners[tokenId] == caller)",
+          "guard": "bitwrap/ERC5725#guard:burn",
+          "id": "bitwrap/ERC5725#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "(claimed[tokenId] >= schedules[tokenId].total)",
+          "guard": "bitwrap/ERC5725#guard:burn",
+          "id": "bitwrap/ERC5725#clause:burn/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "burn/2",
+          "refs": []
+        },
+        {
+          "expr": "(vestedAmount(tokenId) > claimed[tokenId])",
+          "guard": "bitwrap/ERC5725#guard:claim",
+          "id": "bitwrap/ERC5725#clause:claim/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "claim/1",
+          "refs": []
+        },
+        {
+          "expr": "(total > 0)",
+          "guard": "bitwrap/ERC5725#guard:create",
+          "id": "bitwrap/ERC5725#clause:create/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "create/1",
+          "refs": []
+        },
+        {
+          "expr": "(end > start)",
+          "guard": "bitwrap/ERC5725#guard:create",
+          "id": "bitwrap/ERC5725#clause:create/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "create/2",
+          "refs": []
+        },
+        {
+          "expr": "(beneficiary != address(0))",
+          "guard": "bitwrap/ERC5725#guard:create",
+          "id": "bitwrap/ERC5725#clause:create/3",
+          "index": 3,
+          "kind": "clause",
+          "name": "create/3",
+          "refs": []
+        },
+        {
+          "expr": "(creators[tokenId] == caller)",
+          "guard": "bitwrap/ERC5725#guard:revoke",
+          "id": "bitwrap/ERC5725#clause:revoke/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "revoke/1",
+          "refs": []
+        },
+        {
+          "expr": "schedules[tokenId].revocable",
+          "guard": "bitwrap/ERC5725#guard:revoke",
+          "id": "bitwrap/ERC5725#clause:revoke/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "revoke/2",
+          "refs": []
+        },
+        {
+          "expr": "(schedules[tokenId].revokedAt == 0)",
+          "guard": "bitwrap/ERC5725#guard:revoke",
+          "id": "bitwrap/ERC5725#clause:revoke/3",
+          "index": 3,
+          "kind": "clause",
+          "name": "revoke/3",
+          "refs": []
+        },
+        {
+          "expr": "(owners[tokenId] == from)",
+          "guard": "bitwrap/ERC5725#guard:transfer",
+          "id": "bitwrap/ERC5725#clause:transfer/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transfer/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "bitwrap/ERC5725#guard:transfer",
+          "id": "bitwrap/ERC5725#clause:transfer/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transfer/2",
+          "refs": []
+        },
+        {
+          "id": "bitwrap/ERC5725#event:VestBurn",
+          "kind": "event",
+          "name": "VestBurn",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "tokenId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "owner",
+              "type": "address"
+            }
+          ],
+          "refs": [],
+          "signature": "VestBurn(uint256,uint256,uint256,address)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC5725#event:VestClaim",
+          "kind": "event",
+          "name": "VestClaim",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "caller",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "tokenId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "claimAmount",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "VestClaim(uint256,uint256,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC5725#event:VestCreate",
+          "kind": "event",
+          "name": "VestCreate",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "caller",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "beneficiary",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "tokenId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "nftAmount",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "total",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "VestCreate(uint256,uint256,address,address,uint256,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC5725#event:VestRevoke",
+          "kind": "event",
+          "name": "VestRevoke",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "tokenId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "revoker",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "name": "revokedAmount",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "revokedAt",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "VestRevoke(uint256,uint256,uint256,address,uint256,uint256)",
+          "topic": ""
+        },
+        {
+          "id": "bitwrap/ERC5725#event:VestTransfer",
+          "kind": "event",
+          "name": "VestTransfer",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "tokenId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address"
+            }
+          ],
+          "refs": [],
+          "signature": "VestTransfer(uint256,uint256,uint256,address,address)",
+          "topic": ""
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC5725#clause:burn/1",
+            "bitwrap/ERC5725#clause:burn/2"
+          ],
+          "expr": "owners[tokenId] == caller && claimed[tokenId] >= schedules[tokenId].total",
+          "id": "bitwrap/ERC5725#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "bitwrap/ERC5725#transition:burn"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC5725#clause:claim/1"
+          ],
+          "expr": "vestedAmount(tokenId) > claimed[tokenId]",
+          "id": "bitwrap/ERC5725#guard:claim",
+          "kind": "guard",
+          "name": "claim",
+          "refs": [],
+          "transition": "bitwrap/ERC5725#transition:claim"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC5725#clause:create/1",
+            "bitwrap/ERC5725#clause:create/2",
+            "bitwrap/ERC5725#clause:create/3"
+          ],
+          "expr": "total > 0 && end > start && beneficiary != address(0)",
+          "id": "bitwrap/ERC5725#guard:create",
+          "kind": "guard",
+          "name": "create",
+          "refs": [],
+          "transition": "bitwrap/ERC5725#transition:create"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC5725#clause:revoke/1",
+            "bitwrap/ERC5725#clause:revoke/2",
+            "bitwrap/ERC5725#clause:revoke/3"
+          ],
+          "expr": "creators[tokenId] == caller && schedules[tokenId].revocable && schedules[tokenId].revokedAt == 0",
+          "id": "bitwrap/ERC5725#guard:revoke",
+          "kind": "guard",
+          "name": "revoke",
+          "refs": [],
+          "transition": "bitwrap/ERC5725#transition:revoke"
+        },
+        {
+          "clauses": [
+            "bitwrap/ERC5725#clause:transfer/1",
+            "bitwrap/ERC5725#clause:transfer/2"
+          ],
+          "expr": "owners[tokenId] == from && to != address(0)",
+          "id": "bitwrap/ERC5725#guard:transfer",
+          "kind": "guard",
+          "name": "transfer",
+          "refs": [],
+          "transition": "bitwrap/ERC5725#transition:transfer"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC5725#place:claimed",
+          "initial": null,
+          "kind": "place",
+          "name": "claimed",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC5725#place:creators",
+          "initial": null,
+          "kind": "place",
+          "name": "creators",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC5725#place:nextTokenId",
+          "initial": 1,
+          "kind": "place",
+          "name": "nextTokenId",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC5725#place:owners",
+          "initial": null,
+          "kind": "place",
+          "name": "owners",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC5725#place:payoutToken",
+          "initial": null,
+          "kind": "place",
+          "name": "payoutToken",
+          "refs": [],
+          "state_kind": "data",
+          "type": "address"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC5725#place:schedules",
+          "initial": null,
+          "kind": "place",
+          "name": "schedules",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]VestingSchedule"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ERC5725#place:totalLocked",
+          "initial": null,
+          "kind": "place",
+          "name": "totalLocked",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "event": "bitwrap/ERC5725#event:VestBurn",
+          "guard": "bitwrap/ERC5725#guard:burn",
+          "id": "bitwrap/ERC5725#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC5725#event:VestClaim",
+          "guard": "bitwrap/ERC5725#guard:claim",
+          "id": "bitwrap/ERC5725#transition:claim",
+          "kind": "transition",
+          "name": "claim",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC5725#event:VestCreate",
+          "guard": "bitwrap/ERC5725#guard:create",
+          "id": "bitwrap/ERC5725#transition:create",
+          "kind": "transition",
+          "name": "create",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC5725#event:VestRevoke",
+          "guard": "bitwrap/ERC5725#guard:revoke",
+          "id": "bitwrap/ERC5725#transition:revoke",
+          "kind": "transition",
+          "name": "revoke",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ERC5725#event:VestTransfer",
+          "guard": "bitwrap/ERC5725#guard:transfer",
+          "id": "bitwrap/ERC5725#transition:transfer",
+          "kind": "transition",
+          "name": "transfer",
+          "refs": []
+        }
+      ],
+      "id": "bitwrap/ERC5725",
+      "includes": [],
+      "name": "ERC5725",
+      "net_type": null,
+      "origin": "bitwrap",
+      "refs": [
+        "https://eips.ethereum.org/EIPS/eip-5725"
+      ],
+      "schema_version": "ERC-05725:1.0.0"
+    },
+    {
+      "cid": "cid:02a59b5930a9be770edd72c3a37a91ef69ff388e6cf23e6fe48143e08f1856be",
+      "elements": [
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ZKPoll#arc:castVote->nullifiers",
+          "keys": [
+            "nullifier"
+          ],
+          "kind": "arc",
+          "name": "castVote->nullifiers",
+          "refs": [],
+          "source": "bitwrap/ZKPoll#transition:castVote",
+          "target": "bitwrap/ZKPoll#place:nullifiers",
+          "value": "weight",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ZKPoll#arc:castVote->tallies",
+          "keys": [
+            "choice"
+          ],
+          "kind": "arc",
+          "name": "castVote->tallies",
+          "refs": [],
+          "source": "bitwrap/ZKPoll#transition:castVote",
+          "target": "bitwrap/ZKPoll#place:tallies",
+          "value": "weight",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ZKPoll#arc:registerVoter->registrySlots",
+          "keys": [],
+          "kind": "arc",
+          "name": "registerVoter->registrySlots",
+          "refs": [],
+          "source": "bitwrap/ZKPoll#transition:registerVoter",
+          "target": "bitwrap/ZKPoll#place:registrySlots",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/ZKPoll#arc:registrySlots->castVote",
+          "keys": [],
+          "kind": "arc",
+          "name": "registrySlots->castVote",
+          "refs": [],
+          "source": "bitwrap/ZKPoll#place:registrySlots",
+          "target": "bitwrap/ZKPoll#transition:castVote",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "expr": "(pollConfig == 1)",
+          "guard": "bitwrap/ZKPoll#guard:castVote",
+          "id": "bitwrap/ZKPoll#clause:castVote/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "castVote/1",
+          "refs": []
+        },
+        {
+          "expr": "(nullifiers[nullifier] == false)",
+          "guard": "bitwrap/ZKPoll#guard:castVote",
+          "id": "bitwrap/ZKPoll#clause:castVote/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "castVote/2",
+          "refs": []
+        },
+        {
+          "expr": "(pollConfig == 1)",
+          "guard": "bitwrap/ZKPoll#guard:closePoll",
+          "id": "bitwrap/ZKPoll#clause:closePoll/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "closePoll/1",
+          "refs": []
+        },
+        {
+          "expr": "(pollConfig == 0)",
+          "guard": "bitwrap/ZKPoll#guard:createPoll",
+          "id": "bitwrap/ZKPoll#clause:createPoll/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "createPoll/1",
+          "refs": []
+        },
+        {
+          "id": "bitwrap/ZKPoll#event:PollClosed",
+          "kind": "event",
+          "name": "PollClosed",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "pollId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "PollClosed(uint256,uint256,uint256)",
+          "topic": "0x5e2f8a95e5b3c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1"
+        },
+        {
+          "id": "bitwrap/ZKPoll#event:PollCreated",
+          "kind": "event",
+          "name": "PollCreated",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "pollId",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "PollCreated(uint256,uint256,uint256)",
+          "topic": "0x1c9c94bf784c3abe5ad5e8f368e489aad039ae0b4efcf53f28d01c8e1f8e0e4a"
+        },
+        {
+          "id": "bitwrap/ZKPoll#event:VoteCast",
+          "kind": "event",
+          "name": "VoteCast",
+          "params": [
+            {
+              "indexed": false,
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "seq",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "name": "nullifier",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "name": "choice",
+              "type": "uint256"
+            }
+          ],
+          "refs": [],
+          "signature": "VoteCast(uint256,uint256,uint256,uint256)",
+          "topic": "0x3a4d2e8dd6e4076b2f2e9e3b6dbde64e1df44c23e6f5c4e8b19a76c38d4f1b2d"
+        },
+        {
+          "clauses": [
+            "bitwrap/ZKPoll#clause:castVote/1",
+            "bitwrap/ZKPoll#clause:castVote/2"
+          ],
+          "expr": "pollConfig == 1 && nullifiers[nullifier] == false",
+          "id": "bitwrap/ZKPoll#guard:castVote",
+          "kind": "guard",
+          "name": "castVote",
+          "refs": [],
+          "transition": "bitwrap/ZKPoll#transition:castVote"
+        },
+        {
+          "clauses": [
+            "bitwrap/ZKPoll#clause:closePoll/1"
+          ],
+          "expr": "pollConfig == 1",
+          "id": "bitwrap/ZKPoll#guard:closePoll",
+          "kind": "guard",
+          "name": "closePoll",
+          "refs": [],
+          "transition": "bitwrap/ZKPoll#transition:closePoll"
+        },
+        {
+          "clauses": [
+            "bitwrap/ZKPoll#clause:createPoll/1"
+          ],
+          "expr": "pollConfig == 0",
+          "id": "bitwrap/ZKPoll#guard:createPoll",
+          "kind": "guard",
+          "name": "createPoll",
+          "refs": [],
+          "transition": "bitwrap/ZKPoll#transition:createPoll"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/ZKPoll#place:nullifiers",
+          "initial": null,
+          "kind": "place",
+          "name": "nullifiers",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]bool"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ZKPoll#place:pollConfig",
+          "initial": null,
+          "kind": "place",
+          "name": "pollConfig",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/ZKPoll#place:registrySlots",
+          "initial": null,
+          "kind": "place",
+          "name": "registrySlots",
+          "refs": [],
+          "state_kind": "token",
+          "type": "int"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/ZKPoll#place:tallies",
+          "initial": null,
+          "kind": "place",
+          "name": "tallies",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/ZKPoll#place:voterRegistry",
+          "initial": null,
+          "kind": "place",
+          "name": "voterRegistry",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]uint256"
+        },
+        {
+          "event": "bitwrap/ZKPoll#event:VoteCast",
+          "guard": "bitwrap/ZKPoll#guard:castVote",
+          "id": "bitwrap/ZKPoll#transition:castVote",
+          "kind": "transition",
+          "name": "castVote",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ZKPoll#event:PollClosed",
+          "guard": "bitwrap/ZKPoll#guard:closePoll",
+          "id": "bitwrap/ZKPoll#transition:closePoll",
+          "kind": "transition",
+          "name": "closePoll",
+          "refs": []
+        },
+        {
+          "event": "bitwrap/ZKPoll#event:PollCreated",
+          "guard": "bitwrap/ZKPoll#guard:createPoll",
+          "id": "bitwrap/ZKPoll#transition:createPoll",
+          "kind": "transition",
+          "name": "createPoll",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/ZKPoll#transition:registerVoter",
+          "kind": "transition",
+          "name": "registerVoter",
+          "refs": []
+        }
+      ],
+      "id": "bitwrap/ZKPoll",
+      "includes": [],
+      "name": "ZKPoll",
+      "net_type": null,
+      "origin": "bitwrap",
+      "refs": [],
+      "schema_version": "Vote:1.0.0"
+    },
+    {
+      "cid": "cid:3d9912d3f4e70c19a36949a10985798ad1838455c433c1b63bf5f2b05eac39b1",
+      "elements": [
+        {
+          "clause": "bitwrap/Combined#clause:tokenBurn/1",
+          "id": "bitwrap/Combined#acl:tokenBurn/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenBurn/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/Combined#transition:tokenBurn"
+        },
+        {
+          "clause": "bitwrap/Combined#clause:tokenBurnBatch/1",
+          "id": "bitwrap/Combined#acl:tokenBurnBatch/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenBurnBatch/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/Combined#transition:tokenBurnBatch"
+        },
+        {
+          "clause": "bitwrap/Combined#clause:tokenTransfer/1",
+          "id": "bitwrap/Combined#acl:tokenTransfer/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenTransfer/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/Combined#transition:tokenTransfer"
+        },
+        {
+          "clause": "bitwrap/Combined#clause:tokenTransferBatch/1",
+          "id": "bitwrap/Combined#acl:tokenTransferBatch/1",
+          "kind": "acl",
+          "modifier": null,
+          "name": "tokenTransferBatch/1",
+          "refs": [],
+          "role": null,
+          "rule": "operator",
+          "transition": "bitwrap/Combined#transition:tokenTransferBatch"
+        },
+        {
+          "clause": "bitwrap/Combined#clause:transferFrom/2",
+          "id": "bitwrap/Combined#acl:transferFrom/2",
+          "kind": "acl",
+          "modifier": null,
+          "name": "transferFrom/2",
+          "refs": [],
+          "role": null,
+          "rule": "allowance",
+          "transition": "bitwrap/Combined#transition:transferFrom"
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:allowances->transferFrom",
+          "keys": [
+            "from",
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "allowances->transferFrom",
+          "refs": [],
+          "source": "bitwrap/Combined#place:allowances",
+          "target": "bitwrap/Combined#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:approve->allowances",
+          "keys": [
+            "owner",
+            "spender"
+          ],
+          "kind": "arc",
+          "name": "approve->allowances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:approve",
+          "target": "bitwrap/Combined#place:allowances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:balances->burn",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->burn",
+          "refs": [],
+          "source": "bitwrap/Combined#place:balances",
+          "target": "bitwrap/Combined#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:balances->transfer",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transfer",
+          "refs": [],
+          "source": "bitwrap/Combined#place:balances",
+          "target": "bitwrap/Combined#transition:transfer",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:balances->transferFrom",
+          "keys": [
+            "from"
+          ],
+          "kind": "arc",
+          "name": "balances->transferFrom",
+          "refs": [],
+          "source": "bitwrap/Combined#place:balances",
+          "target": "bitwrap/Combined#transition:transferFrom",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:balances->vaultDeposit",
+          "keys": [
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "balances->vaultDeposit",
+          "refs": [],
+          "source": "bitwrap/Combined#place:balances",
+          "target": "bitwrap/Combined#transition:vaultDeposit",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:balances->vestCreate",
+          "keys": [
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "balances->vestCreate",
+          "refs": [],
+          "source": "bitwrap/Combined#place:balances",
+          "target": "bitwrap/Combined#transition:vestCreate",
+          "value": "total",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:mint->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "mint->balances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:mint",
+          "target": "bitwrap/Combined#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:mint->totalSupply",
+          "keys": [],
+          "kind": "arc",
+          "name": "mint->totalSupply",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:mint",
+          "target": "bitwrap/Combined#place:totalSupply",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:setApprovalForAll->operators",
+          "keys": [
+            "owner",
+            "operator"
+          ],
+          "kind": "arc",
+          "name": "setApprovalForAll->operators",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:setApprovalForAll",
+          "target": "bitwrap/Combined#place:operators",
+          "value": "approved",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenApprove->tokenApproved",
+          "keys": [
+            "id"
+          ],
+          "kind": "arc",
+          "name": "tokenApprove->tokenApproved",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:tokenApprove",
+          "target": "bitwrap/Combined#place:tokenApproved",
+          "value": "to",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenBalances->tokenBurn",
+          "keys": [
+            "id",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "tokenBalances->tokenBurn",
+          "refs": [],
+          "source": "bitwrap/Combined#place:tokenBalances",
+          "target": "bitwrap/Combined#transition:tokenBurn",
+          "value": "amount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenBalances->tokenTransfer",
+          "keys": [
+            "id",
+            "from"
+          ],
+          "kind": "arc",
+          "name": "tokenBalances->tokenTransfer",
+          "refs": [],
+          "source": "bitwrap/Combined#place:tokenBalances",
+          "target": "bitwrap/Combined#transition:tokenTransfer",
+          "value": "amount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenBalances->vestBurn",
+          "keys": [
+            "tokenId",
+            "owner"
+          ],
+          "kind": "arc",
+          "name": "tokenBalances->vestBurn",
+          "refs": [],
+          "source": "bitwrap/Combined#place:tokenBalances",
+          "target": "bitwrap/Combined#transition:vestBurn",
+          "value": "nftAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenBalances->vestRevoke",
+          "keys": [
+            "tokenId",
+            "owner"
+          ],
+          "kind": "arc",
+          "name": "tokenBalances->vestRevoke",
+          "refs": [],
+          "source": "bitwrap/Combined#place:tokenBalances",
+          "target": "bitwrap/Combined#transition:vestRevoke",
+          "value": "nftAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenMint->tokenBalances",
+          "keys": [
+            "id",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "tokenMint->tokenBalances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:tokenMint",
+          "target": "bitwrap/Combined#place:tokenBalances",
+          "value": "amount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenMint->tokenSupply",
+          "keys": [
+            "id"
+          ],
+          "kind": "arc",
+          "name": "tokenMint->tokenSupply",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:tokenMint",
+          "target": "bitwrap/Combined#place:tokenSupply",
+          "value": "amount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenSupply->tokenBurn",
+          "keys": [
+            "id"
+          ],
+          "kind": "arc",
+          "name": "tokenSupply->tokenBurn",
+          "refs": [],
+          "source": "bitwrap/Combined#place:tokenSupply",
+          "target": "bitwrap/Combined#transition:tokenBurn",
+          "value": "amount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenSupply->vestBurn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "tokenSupply->vestBurn",
+          "refs": [],
+          "source": "bitwrap/Combined#place:tokenSupply",
+          "target": "bitwrap/Combined#transition:vestBurn",
+          "value": "nftAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenSupply->vestRevoke",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "tokenSupply->vestRevoke",
+          "refs": [],
+          "source": "bitwrap/Combined#place:tokenSupply",
+          "target": "bitwrap/Combined#transition:vestRevoke",
+          "value": "nftAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:tokenTransfer->tokenBalances",
+          "keys": [
+            "id",
+            "to"
+          ],
+          "kind": "arc",
+          "name": "tokenTransfer->tokenBalances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:tokenTransfer",
+          "target": "bitwrap/Combined#place:tokenBalances",
+          "value": "amount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:totalSupply->burn",
+          "keys": [],
+          "kind": "arc",
+          "name": "totalSupply->burn",
+          "refs": [],
+          "source": "bitwrap/Combined#place:totalSupply",
+          "target": "bitwrap/Combined#transition:burn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:transfer->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transfer->balances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:transfer",
+          "target": "bitwrap/Combined#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:transferFrom->balances",
+          "keys": [
+            "to"
+          ],
+          "kind": "arc",
+          "name": "transferFrom->balances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:transferFrom",
+          "target": "bitwrap/Combined#place:balances",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultDeposit->vaultShares",
+          "keys": [
+            "receiver"
+          ],
+          "kind": "arc",
+          "name": "vaultDeposit->vaultShares",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vaultDeposit",
+          "target": "bitwrap/Combined#place:vaultShares",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultDeposit->vaultTotalAssets",
+          "keys": [],
+          "kind": "arc",
+          "name": "vaultDeposit->vaultTotalAssets",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vaultDeposit",
+          "target": "bitwrap/Combined#place:vaultTotalAssets",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultDeposit->vaultTotalShares",
+          "keys": [],
+          "kind": "arc",
+          "name": "vaultDeposit->vaultTotalShares",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vaultDeposit",
+          "target": "bitwrap/Combined#place:vaultTotalShares",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultHarvest->vaultTotalAssets",
+          "keys": [],
+          "kind": "arc",
+          "name": "vaultHarvest->vaultTotalAssets",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vaultHarvest",
+          "target": "bitwrap/Combined#place:vaultTotalAssets",
+          "value": "yieldAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultRedeem->balances",
+          "keys": [
+            "receiver"
+          ],
+          "kind": "arc",
+          "name": "vaultRedeem->balances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vaultRedeem",
+          "target": "bitwrap/Combined#place:balances",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultShares->vaultRedeem",
+          "keys": [
+            "owner"
+          ],
+          "kind": "arc",
+          "name": "vaultShares->vaultRedeem",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vaultShares",
+          "target": "bitwrap/Combined#transition:vaultRedeem",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultShares->vaultWithdraw",
+          "keys": [
+            "owner"
+          ],
+          "kind": "arc",
+          "name": "vaultShares->vaultWithdraw",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vaultShares",
+          "target": "bitwrap/Combined#transition:vaultWithdraw",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultTotalAssets->vaultRedeem",
+          "keys": [],
+          "kind": "arc",
+          "name": "vaultTotalAssets->vaultRedeem",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vaultTotalAssets",
+          "target": "bitwrap/Combined#transition:vaultRedeem",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultTotalAssets->vaultWithdraw",
+          "keys": [],
+          "kind": "arc",
+          "name": "vaultTotalAssets->vaultWithdraw",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vaultTotalAssets",
+          "target": "bitwrap/Combined#transition:vaultWithdraw",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultTotalShares->vaultRedeem",
+          "keys": [],
+          "kind": "arc",
+          "name": "vaultTotalShares->vaultRedeem",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vaultTotalShares",
+          "target": "bitwrap/Combined#transition:vaultRedeem",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultTotalShares->vaultWithdraw",
+          "keys": [],
+          "kind": "arc",
+          "name": "vaultTotalShares->vaultWithdraw",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vaultTotalShares",
+          "target": "bitwrap/Combined#transition:vaultWithdraw",
+          "value": "shares",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vaultWithdraw->balances",
+          "keys": [
+            "receiver"
+          ],
+          "kind": "arc",
+          "name": "vaultWithdraw->balances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vaultWithdraw",
+          "target": "bitwrap/Combined#place:balances",
+          "value": "assets",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestClaim->balances",
+          "keys": [
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "vestClaim->balances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestClaim",
+          "target": "bitwrap/Combined#place:balances",
+          "value": "claimAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestClaim->vestClaimed",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "vestClaim->vestClaimed",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestClaim",
+          "target": "bitwrap/Combined#place:vestClaimed",
+          "value": "claimAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestCreate->tokenBalances",
+          "keys": [
+            "tokenId",
+            "beneficiary"
+          ],
+          "kind": "arc",
+          "name": "vestCreate->tokenBalances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestCreate",
+          "target": "bitwrap/Combined#place:tokenBalances",
+          "value": "nftAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestCreate->tokenSupply",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "vestCreate->tokenSupply",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestCreate",
+          "target": "bitwrap/Combined#place:tokenSupply",
+          "value": "nftAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestCreate->vestCreators",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "vestCreate->vestCreators",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestCreate",
+          "target": "bitwrap/Combined#place:vestCreators",
+          "value": "caller",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestCreate->vestSchedules",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "vestCreate->vestSchedules",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestCreate",
+          "target": "bitwrap/Combined#place:vestSchedules",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestCreate->vestTotalLocked",
+          "keys": [],
+          "kind": "arc",
+          "name": "vestCreate->vestTotalLocked",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestCreate",
+          "target": "bitwrap/Combined#place:vestTotalLocked",
+          "value": "total",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestRevoke->balances",
+          "keys": [
+            "caller"
+          ],
+          "kind": "arc",
+          "name": "vestRevoke->balances",
+          "refs": [],
+          "source": "bitwrap/Combined#transition:vestRevoke",
+          "target": "bitwrap/Combined#place:balances",
+          "value": "unvestedAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestSchedules->vestBurn",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "vestSchedules->vestBurn",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vestSchedules",
+          "target": "bitwrap/Combined#transition:vestBurn",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestSchedules->vestRevoke",
+          "keys": [
+            "tokenId"
+          ],
+          "kind": "arc",
+          "name": "vestSchedules->vestRevoke",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vestSchedules",
+          "target": "bitwrap/Combined#transition:vestRevoke",
+          "value": "",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestTotalLocked->vestClaim",
+          "keys": [],
+          "kind": "arc",
+          "name": "vestTotalLocked->vestClaim",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vestTotalLocked",
+          "target": "bitwrap/Combined#transition:vestClaim",
+          "value": "claimAmount",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "id": "bitwrap/Combined#arc:vestTotalLocked->vestRevoke",
+          "keys": [],
+          "kind": "arc",
+          "name": "vestTotalLocked->vestRevoke",
+          "refs": [],
+          "source": "bitwrap/Combined#place:vestTotalLocked",
+          "target": "bitwrap/Combined#transition:vestRevoke",
+          "value": "unvestedAmount",
+          "weight": 1
+        },
+        {
+          "expr": "(amount <= totalSupply)",
+          "guard": "bitwrap/Combined#guard:approve",
+          "id": "bitwrap/Combined#clause:approve/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "approve/1",
+          "refs": []
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "bitwrap/Combined#guard:burn",
+          "id": "bitwrap/Combined#clause:burn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "burn/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "bitwrap/Combined#guard:mint",
+          "id": "bitwrap/Combined#clause:mint/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "mint/1",
+          "refs": []
+        },
+        {
+          "expr": "(((caller == from) || operators[from][caller]) || (tokenApproved[id] == caller))",
+          "guard": "bitwrap/Combined#guard:tokenBurn",
+          "id": "bitwrap/Combined#clause:tokenBurn/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "tokenBurn/1",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "bitwrap/Combined#guard:tokenBurnBatch",
+          "id": "bitwrap/Combined#clause:tokenBurnBatch/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "tokenBurnBatch/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "bitwrap/Combined#guard:tokenMint",
+          "id": "bitwrap/Combined#clause:tokenMint/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "tokenMint/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "bitwrap/Combined#guard:tokenMintBatch",
+          "id": "bitwrap/Combined#clause:tokenMintBatch/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "tokenMintBatch/1",
+          "refs": []
+        },
+        {
+          "expr": "(((caller == from) || operators[from][caller]) || (tokenApproved[id] == caller))",
+          "guard": "bitwrap/Combined#guard:tokenTransfer",
+          "id": "bitwrap/Combined#clause:tokenTransfer/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "tokenTransfer/1",
+          "refs": []
+        },
+        {
+          "expr": "((caller == from) || operators[from][caller])",
+          "guard": "bitwrap/Combined#guard:tokenTransferBatch",
+          "id": "bitwrap/Combined#clause:tokenTransferBatch/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "tokenTransferBatch/1",
+          "refs": []
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "bitwrap/Combined#guard:transfer",
+          "id": "bitwrap/Combined#clause:transfer/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transfer/1",
+          "refs": []
+        },
+        {
+          "expr": "(to != address(0))",
+          "guard": "bitwrap/Combined#guard:transfer",
+          "id": "bitwrap/Combined#clause:transfer/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transfer/2",
+          "refs": []
+        },
+        {
+          "expr": "(balances[from] >= amount)",
+          "guard": "bitwrap/Combined#guard:transferFrom",
+          "id": "bitwrap/Combined#clause:transferFrom/1",
+          "index": 1,
+          "kind": "clause",
+          "name": "transferFrom/1",
+          "refs": []
+        },
+        {
+          "expr": "(allowances[from][caller] >= amount)",
+          "guard": "bitwrap/Combined#guard:transferFrom",
+          "id": "bitwrap/Combined#clause:transferFrom/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "transferFrom/2",
+          "refs": []
+        },
+        {
+          "expr": "sum(\"balances\") + vaultTotalAssets + vestTotalLocked == totalSupply",
+          "id": "bitwrap/Combined#constraint:fungibleConservation",
+          "kind": "constraint",
+          "name": "fungibleConservation",
+          "refs": []
+        },
+        {
+          "expr": "forall id: sum(\"tokenBalances\") == tokenSupply[id]",
+          "id": "bitwrap/Combined#constraint:tokenSupplyConservation",
+          "kind": "constraint",
+          "name": "tokenSupplyConservation",
+          "refs": []
+        },
+        {
+          "expr": "sum(\"vaultShares\") == vaultTotalShares",
+          "id": "bitwrap/Combined#constraint:vaultSharesConservation",
+          "kind": "constraint",
+          "name": "vaultSharesConservation",
+          "refs": []
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:approve/1"
+          ],
+          "expr": "amount <= totalSupply",
+          "id": "bitwrap/Combined#guard:approve",
+          "kind": "guard",
+          "name": "approve",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:approve"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:burn/1"
+          ],
+          "expr": "balances[from] >= amount",
+          "id": "bitwrap/Combined#guard:burn",
+          "kind": "guard",
+          "name": "burn",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:burn"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:mint/1"
+          ],
+          "expr": "to != address(0)",
+          "id": "bitwrap/Combined#guard:mint",
+          "kind": "guard",
+          "name": "mint",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:mint"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:tokenBurn/1"
+          ],
+          "expr": "caller == from || operators[from][caller] || tokenApproved[id] == caller",
+          "id": "bitwrap/Combined#guard:tokenBurn",
+          "kind": "guard",
+          "name": "tokenBurn",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:tokenBurn"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:tokenBurnBatch/1"
+          ],
+          "expr": "caller == from || operators[from][caller]",
+          "id": "bitwrap/Combined#guard:tokenBurnBatch",
+          "kind": "guard",
+          "name": "tokenBurnBatch",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:tokenBurnBatch"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:tokenMint/1"
+          ],
+          "expr": "to != address(0)",
+          "id": "bitwrap/Combined#guard:tokenMint",
+          "kind": "guard",
+          "name": "tokenMint",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:tokenMint"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:tokenMintBatch/1"
+          ],
+          "expr": "to != address(0)",
+          "id": "bitwrap/Combined#guard:tokenMintBatch",
+          "kind": "guard",
+          "name": "tokenMintBatch",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:tokenMintBatch"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:tokenTransfer/1"
+          ],
+          "expr": "caller == from || operators[from][caller] || tokenApproved[id] == caller",
+          "id": "bitwrap/Combined#guard:tokenTransfer",
+          "kind": "guard",
+          "name": "tokenTransfer",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:tokenTransfer"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:tokenTransferBatch/1"
+          ],
+          "expr": "caller == from || operators[from][caller]",
+          "id": "bitwrap/Combined#guard:tokenTransferBatch",
+          "kind": "guard",
+          "name": "tokenTransferBatch",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:tokenTransferBatch"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:transfer/1",
+            "bitwrap/Combined#clause:transfer/2"
+          ],
+          "expr": "balances[from] >= amount && to != address(0)",
+          "id": "bitwrap/Combined#guard:transfer",
+          "kind": "guard",
+          "name": "transfer",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:transfer"
+        },
+        {
+          "clauses": [
+            "bitwrap/Combined#clause:transferFrom/1",
+            "bitwrap/Combined#clause:transferFrom/2"
+          ],
+          "expr": "balances[from] >= amount && allowances[from][caller] >= amount",
+          "id": "bitwrap/Combined#guard:transferFrom",
+          "kind": "guard",
+          "name": "transferFrom",
+          "refs": [],
+          "transition": "bitwrap/Combined#transition:transferFrom"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:allowances",
+          "initial": null,
+          "kind": "place",
+          "name": "allowances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:balances",
+          "initial": null,
+          "kind": "place",
+          "name": "balances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": true,
+          "exported": true,
+          "id": "bitwrap/Combined#place:operators",
+          "initial": null,
+          "kind": "place",
+          "name": "operators",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]map[address]bool"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:tokenApproved",
+          "initial": null,
+          "kind": "place",
+          "name": "tokenApproved",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:tokenBalances",
+          "initial": null,
+          "kind": "place",
+          "name": "tokenBalances",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:tokenSupply",
+          "initial": null,
+          "kind": "place",
+          "name": "tokenSupply",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/Combined#place:totalSupply",
+          "initial": null,
+          "kind": "place",
+          "name": "totalSupply",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:vaultShares",
+          "initial": null,
+          "kind": "place",
+          "name": "vaultShares",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[address]uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/Combined#place:vaultTotalAssets",
+          "initial": null,
+          "kind": "place",
+          "name": "vaultTotalAssets",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/Combined#place:vaultTotalShares",
+          "initial": null,
+          "kind": "place",
+          "name": "vaultTotalShares",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:vestClaimed",
+          "initial": null,
+          "kind": "place",
+          "name": "vestClaimed",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:vestCreators",
+          "initial": null,
+          "kind": "place",
+          "name": "vestCreators",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]address"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "bitwrap/Combined#place:vestSchedules",
+          "initial": null,
+          "kind": "place",
+          "name": "vestSchedules",
+          "refs": [],
+          "state_kind": "data",
+          "type": "map[uint256]VestingSchedule"
+        },
+        {
+          "acl": false,
+          "exported": false,
+          "id": "bitwrap/Combined#place:vestTotalLocked",
+          "initial": null,
+          "kind": "place",
+          "name": "vestTotalLocked",
+          "refs": [],
+          "state_kind": "data",
+          "type": "uint256"
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:approve",
+          "id": "bitwrap/Combined#transition:approve",
+          "kind": "transition",
+          "name": "approve",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:burn",
+          "id": "bitwrap/Combined#transition:burn",
+          "kind": "transition",
+          "name": "burn",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:mint",
+          "id": "bitwrap/Combined#transition:mint",
+          "kind": "transition",
+          "name": "mint",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:setApprovalForAll",
+          "kind": "transition",
+          "name": "setApprovalForAll",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:tokenApprove",
+          "kind": "transition",
+          "name": "tokenApprove",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:tokenBurn",
+          "id": "bitwrap/Combined#transition:tokenBurn",
+          "kind": "transition",
+          "name": "tokenBurn",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:tokenBurnBatch",
+          "id": "bitwrap/Combined#transition:tokenBurnBatch",
+          "kind": "transition",
+          "name": "tokenBurnBatch",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:tokenMint",
+          "id": "bitwrap/Combined#transition:tokenMint",
+          "kind": "transition",
+          "name": "tokenMint",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:tokenMintBatch",
+          "id": "bitwrap/Combined#transition:tokenMintBatch",
+          "kind": "transition",
+          "name": "tokenMintBatch",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:tokenTransfer",
+          "id": "bitwrap/Combined#transition:tokenTransfer",
+          "kind": "transition",
+          "name": "tokenTransfer",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:tokenTransferBatch",
+          "id": "bitwrap/Combined#transition:tokenTransferBatch",
+          "kind": "transition",
+          "name": "tokenTransferBatch",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:transfer",
+          "id": "bitwrap/Combined#transition:transfer",
+          "kind": "transition",
+          "name": "transfer",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": "bitwrap/Combined#guard:transferFrom",
+          "id": "bitwrap/Combined#transition:transferFrom",
+          "kind": "transition",
+          "name": "transferFrom",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vaultDeposit",
+          "kind": "transition",
+          "name": "vaultDeposit",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vaultHarvest",
+          "kind": "transition",
+          "name": "vaultHarvest",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vaultMint",
+          "kind": "transition",
+          "name": "vaultMint",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vaultRedeem",
+          "kind": "transition",
+          "name": "vaultRedeem",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vaultWithdraw",
+          "kind": "transition",
+          "name": "vaultWithdraw",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vestBurn",
+          "kind": "transition",
+          "name": "vestBurn",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vestClaim",
+          "kind": "transition",
+          "name": "vestClaim",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vestCreate",
+          "kind": "transition",
+          "name": "vestCreate",
+          "refs": []
+        },
+        {
+          "event": null,
+          "guard": null,
+          "id": "bitwrap/Combined#transition:vestRevoke",
+          "kind": "transition",
+          "name": "vestRevoke",
+          "refs": []
+        }
+      ],
+      "id": "bitwrap/Combined",
+      "includes": [],
+      "name": "Combined",
+      "net_type": null,
+      "origin": "bitwrap",
+      "refs": [],
+      "schema_version": "Combined:1.0.0"
+    }
+  ],
+  "version": 1
+}
