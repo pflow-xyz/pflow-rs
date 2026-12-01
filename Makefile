@@ -188,3 +188,13 @@ verify-solidity:
 	cargo run -q --release -p pflow-solidity --example verify -- $(SOLIDITY_VERIFY)
 	forge build --root $(SOLIDITY_VERIFY) --contracts production
 	forge test --root $(SOLIDITY_VERIFY)
+
+# ---- Contract manifests (crates/pflow-contract-manifest) ----
+# The contract set as data for the pflow ontology's contract graph
+# (ontology-pflow-xyz docs/contract-manifest.md): the standards as nets, and
+# what pflow-solidity and pflow-cel emit for each net element. The crate's
+# tests fail when the committed files differ from what it generates; this
+# rewrites them. Review the diff.
+.PHONY: contract-manifests
+contract-manifests:
+	cargo run -q -p pflow-contract-manifest --example dump

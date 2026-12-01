@@ -1,0 +1,3331 @@
+{
+  "backend": "solidity",
+  "format": "pflow-contract-manifest",
+  "kind": "realizations",
+  "nets": [
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "bitwrap/Combined",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "Combined.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "Combined.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/Combined",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "Combined.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/Combined",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "Combined.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/Combined",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "Combined.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "bitwrap/Combined",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "Combined.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:approve",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.Approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:burn",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:mint",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/Combined#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "Combined.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:setApprovalForAll",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.SetApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:tokenApprove",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TokenApprove",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:tokenBurn",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TokenBurn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:tokenBurnBatch",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TokenBurnBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:tokenMint",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TokenMint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/Combined#transition:tokenMint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "Combined.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:tokenMintBatch",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TokenMintBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:tokenTransfer",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TokenTransfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:tokenTransferBatch",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TokenTransferBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:transfer",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.Transfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:transferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.TransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vaultDeposit",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VaultDeposit",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vaultHarvest",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VaultHarvest",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/Combined#transition:vaultHarvest",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "Combined.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vaultMint",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VaultMint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vaultRedeem",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VaultRedeem",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vaultWithdraw",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VaultWithdraw",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vestBurn",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VestBurn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vestClaim",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VestClaim",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vestCreate",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VestCreate",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/Combined#transition:vestRevoke",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "Combined.VestRevoke",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/Combined.sol",
+      "gaps": [],
+      "net": "bitwrap/Combined",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#acl:tokenBurn/1",
+          "symbol": "Combined.tokenBurn",
+          "text": "require(msg.sender == from || operators[from][msg.sender] || tokenApproved[id] == msg.sender, \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#acl:tokenBurnBatch/1",
+          "symbol": "Combined.tokenBurnBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#acl:tokenTransfer/1",
+          "symbol": "Combined.tokenTransfer",
+          "text": "require(msg.sender == from || operators[from][msg.sender] || tokenApproved[id] == msg.sender, \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#acl:tokenTransferBatch/1",
+          "symbol": "Combined.tokenTransferBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#acl:transferFrom/2",
+          "symbol": "Combined.transferFrom",
+          "text": "require(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:approve/1",
+          "symbol": "Combined.approve",
+          "text": "require(amount <= totalSupply, \"amount <= totalSupply\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:burn/1",
+          "symbol": "Combined.burn",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:mint/1",
+          "symbol": "Combined.mint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:tokenBurn/1",
+          "symbol": "Combined.tokenBurn",
+          "text": "require(msg.sender == from || operators[from][msg.sender] || tokenApproved[id] == msg.sender, \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:tokenBurnBatch/1",
+          "symbol": "Combined.tokenBurnBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:tokenMint/1",
+          "symbol": "Combined.tokenMint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:tokenMintBatch/1",
+          "symbol": "Combined.tokenMintBatch",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:tokenTransfer/1",
+          "symbol": "Combined.tokenTransfer",
+          "text": "require(msg.sender == from || operators[from][msg.sender] || tokenApproved[id] == msg.sender, \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:tokenTransferBatch/1",
+          "symbol": "Combined.tokenTransferBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:transfer/1",
+          "symbol": "Combined.transfer",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:transfer/2",
+          "symbol": "Combined.transfer",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:transferFrom/1",
+          "symbol": "Combined.transferFrom",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#clause:transferFrom/2",
+          "symbol": "Combined.transferFrom",
+          "text": "require(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:approve",
+          "symbol": "Combined.approve",
+          "text": "require(amount <= totalSupply, \"amount <= totalSupply\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:burn",
+          "symbol": "Combined.burn",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:mint",
+          "symbol": "Combined.mint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:tokenBurn",
+          "symbol": "Combined.tokenBurn",
+          "text": "require(msg.sender == from || operators[from][msg.sender] || tokenApproved[id] == msg.sender, \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:tokenBurnBatch",
+          "symbol": "Combined.tokenBurnBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:tokenMint",
+          "symbol": "Combined.tokenMint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:tokenMintBatch",
+          "symbol": "Combined.tokenMintBatch",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:tokenTransfer",
+          "symbol": "Combined.tokenTransfer",
+          "text": "require(msg.sender == from || operators[from][msg.sender] || tokenApproved[id] == msg.sender, \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:tokenTransferBatch",
+          "symbol": "Combined.tokenTransferBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:transfer",
+          "symbol": "Combined.transfer",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");\nrequire(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/Combined#guard:transferFrom",
+          "symbol": "Combined.transferFrom",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");\nrequire(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:allowances",
+          "symbol": "Combined.allowances",
+          "text": "mapping(address => mapping(address => uint256)) public allowances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:balances",
+          "symbol": "Combined.balances",
+          "text": "mapping(address => uint256) public balances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:operators",
+          "symbol": "Combined.operators",
+          "text": "mapping(address => mapping(address => bool)) public operators;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:tokenApproved",
+          "symbol": "Combined.tokenApproved",
+          "text": "mapping(uint256 => address) public tokenApproved;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:tokenBalances",
+          "symbol": "Combined.tokenBalances",
+          "text": "mapping(uint256 => mapping(address => uint256)) public tokenBalances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:tokenSupply",
+          "symbol": "Combined.tokenSupply",
+          "text": "mapping(uint256 => uint256) public tokenSupply;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/Combined#place:totalSupply",
+          "symbol": "Combined.totalSupply",
+          "text": "uint256 internal totalSupply;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:vaultShares",
+          "symbol": "Combined.vaultShares",
+          "text": "mapping(address => uint256) public vaultShares;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/Combined#place:vaultTotalAssets",
+          "symbol": "Combined.vaultTotalAssets",
+          "text": "uint256 internal vaultTotalAssets;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/Combined#place:vaultTotalShares",
+          "symbol": "Combined.vaultTotalShares",
+          "text": "uint256 internal vaultTotalShares;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:vestClaimed",
+          "symbol": "Combined.vestClaimed",
+          "text": "mapping(uint256 => uint256) public vestClaimed;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:vestCreators",
+          "symbol": "Combined.vestCreators",
+          "text": "mapping(uint256 => address) public vestCreators;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/Combined#place:vestSchedules",
+          "symbol": "Combined.vestSchedules",
+          "text": "mapping(uint256 => VestingSchedule) public vestSchedules;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/Combined#place:vestTotalLocked",
+          "symbol": "Combined.vestTotalLocked",
+          "text": "uint256 internal vestTotalLocked;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:approve",
+          "symbol": "Combined.approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:approve",
+          "symbol": "CombinedTest.test_approve_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:approve",
+          "symbol": "CombinedTest.test_approve_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:burn",
+          "symbol": "Combined.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:burn",
+          "symbol": "CombinedTest.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:burn",
+          "symbol": "CombinedTest.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:mint",
+          "symbol": "Combined.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:mint",
+          "symbol": "CombinedTest.test_mint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:mint",
+          "symbol": "CombinedTest.test_mint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:setApprovalForAll",
+          "symbol": "Combined.setApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:setApprovalForAll",
+          "symbol": "CombinedTest.test_setApprovalForAll_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:tokenApprove",
+          "symbol": "Combined.tokenApprove",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenApprove",
+          "symbol": "CombinedTest.test_tokenApprove_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:tokenBurn",
+          "symbol": "Combined.tokenBurn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenBurn",
+          "symbol": "CombinedTest.test_tokenBurn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenBurn",
+          "symbol": "CombinedTest.test_tokenBurn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:tokenBurnBatch",
+          "symbol": "Combined.tokenBurnBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenBurnBatch",
+          "symbol": "CombinedTest.test_tokenBurnBatch_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenBurnBatch",
+          "symbol": "CombinedTest.test_tokenBurnBatch_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:tokenMint",
+          "symbol": "Combined.tokenMint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenMint",
+          "symbol": "CombinedTest.test_tokenMint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenMint",
+          "symbol": "CombinedTest.test_tokenMint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:tokenMintBatch",
+          "symbol": "Combined.tokenMintBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenMintBatch",
+          "symbol": "CombinedTest.test_tokenMintBatch_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenMintBatch",
+          "symbol": "CombinedTest.test_tokenMintBatch_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:tokenTransfer",
+          "symbol": "Combined.tokenTransfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenTransfer",
+          "symbol": "CombinedTest.test_tokenTransfer_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenTransfer",
+          "symbol": "CombinedTest.test_tokenTransfer_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:tokenTransferBatch",
+          "symbol": "Combined.tokenTransferBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenTransferBatch",
+          "symbol": "CombinedTest.test_tokenTransferBatch_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:tokenTransferBatch",
+          "symbol": "CombinedTest.test_tokenTransferBatch_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:transfer",
+          "symbol": "Combined.transfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:transfer",
+          "symbol": "CombinedTest.test_transfer_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:transfer",
+          "symbol": "CombinedTest.test_transfer_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:transferFrom",
+          "symbol": "Combined.transferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:transferFrom",
+          "symbol": "CombinedTest.test_transferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:transferFrom",
+          "symbol": "CombinedTest.test_transferFrom_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vaultDeposit",
+          "symbol": "Combined.vaultDeposit",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultDeposit",
+          "symbol": "CombinedTest.test_vaultDeposit_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultDeposit",
+          "symbol": "CombinedTest.test_vaultDeposit_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vaultHarvest",
+          "symbol": "Combined.vaultHarvest",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultHarvest",
+          "symbol": "CombinedTest.test_vaultHarvest_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultHarvest",
+          "symbol": "CombinedTest.test_vaultHarvest_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vaultMint",
+          "symbol": "Combined.vaultMint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultMint",
+          "symbol": "CombinedTest.test_vaultMint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vaultRedeem",
+          "symbol": "Combined.vaultRedeem",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultRedeem",
+          "symbol": "CombinedTest.test_vaultRedeem_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultRedeem",
+          "symbol": "CombinedTest.test_vaultRedeem_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vaultWithdraw",
+          "symbol": "Combined.vaultWithdraw",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultWithdraw",
+          "symbol": "CombinedTest.test_vaultWithdraw_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vaultWithdraw",
+          "symbol": "CombinedTest.test_vaultWithdraw_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vestBurn",
+          "symbol": "Combined.vestBurn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestBurn",
+          "symbol": "CombinedTest.test_vestBurn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestBurn",
+          "symbol": "CombinedTest.test_vestBurn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vestClaim",
+          "symbol": "Combined.vestClaim",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestClaim",
+          "symbol": "CombinedTest.test_vestClaim_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestClaim",
+          "symbol": "CombinedTest.test_vestClaim_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vestCreate",
+          "symbol": "Combined.vestCreate",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestCreate",
+          "symbol": "CombinedTest.test_vestCreate_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestCreate",
+          "symbol": "CombinedTest.test_vestCreate_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/Combined#transition:vestRevoke",
+          "symbol": "Combined.vestRevoke",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestRevoke",
+          "symbol": "CombinedTest.test_vestRevoke_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/Combined#transition:vestRevoke",
+          "symbol": "CombinedTest.test_vestRevoke_rejects",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "bitwrap/ERC1155",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC1155",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC1155",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC1155",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC1155",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "bitwrap/ERC1155",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC1155#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ERC1155.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155.SafeBatchTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155.SafeTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC1155#transition:setApprovalForAll",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155.SetApprovalForAll",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC1155.sol",
+      "gaps": [],
+      "net": "bitwrap/ERC1155",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#acl:burn/2",
+          "symbol": "ERC1155.burn",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#acl:burnBatch/1",
+          "symbol": "ERC1155.burnBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#acl:safeBatchTransferFrom/1",
+          "symbol": "ERC1155.safeBatchTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#acl:safeTransferFrom/2",
+          "symbol": "ERC1155.safeTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#clause:burn/1",
+          "symbol": "ERC1155.burn",
+          "text": "require(balances[id][from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#clause:burn/2",
+          "symbol": "ERC1155.burn",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#clause:burnBatch/1",
+          "symbol": "ERC1155.burnBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#clause:safeBatchTransferFrom/1",
+          "symbol": "ERC1155.safeBatchTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#clause:safeTransferFrom/1",
+          "symbol": "ERC1155.safeTransferFrom",
+          "text": "require(balances[id][from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#clause:safeTransferFrom/2",
+          "symbol": "ERC1155.safeTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC1155#event:Burn",
+          "symbol": "ERC1155.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC1155#event:BurnBatch",
+          "symbol": "ERC1155.BurnBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC1155#event:Mint",
+          "symbol": "ERC1155.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC1155#event:MintBatch",
+          "symbol": "ERC1155.MintBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#guard:burn",
+          "symbol": "ERC1155.burn",
+          "text": "require(balances[id][from] >= amount, \"insufficient balance\");\nrequire(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#guard:burnBatch",
+          "symbol": "ERC1155.burnBatch",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#guard:safeBatchTransferFrom",
+          "symbol": "ERC1155.safeBatchTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC1155#guard:safeTransferFrom",
+          "symbol": "ERC1155.safeTransferFrom",
+          "text": "require(balances[id][from] >= amount, \"insufficient balance\");\nrequire(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC1155#place:balances",
+          "symbol": "ERC1155.balances",
+          "text": "mapping(uint256 => mapping(address => uint256)) public balances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC1155#place:operators",
+          "symbol": "ERC1155.operators",
+          "text": "mapping(address => mapping(address => bool)) internal operators;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC1155#transition:burn",
+          "symbol": "ERC1155.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:burn",
+          "symbol": "ERC1155Test.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:burn",
+          "symbol": "ERC1155Test.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC1155#transition:burnBatch",
+          "symbol": "ERC1155.burnBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:burnBatch",
+          "symbol": "ERC1155Test.test_burnBatch_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:burnBatch",
+          "symbol": "ERC1155Test.test_burnBatch_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC1155#transition:mint",
+          "symbol": "ERC1155.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:mint",
+          "symbol": "ERC1155Test.test_mint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:mint",
+          "symbol": "ERC1155Test.test_mint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC1155#transition:mintBatch",
+          "symbol": "ERC1155.mintBatch",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:mintBatch",
+          "symbol": "ERC1155Test.test_mintBatch_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "symbol": "ERC1155.safeBatchTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "symbol": "ERC1155Test.test_safeBatchTransferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:safeBatchTransferFrom",
+          "symbol": "ERC1155Test.test_safeBatchTransferFrom_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "symbol": "ERC1155.safeTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "symbol": "ERC1155Test.test_safeTransferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:safeTransferFrom",
+          "symbol": "ERC1155Test.test_safeTransferFrom_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC1155#transition:setApprovalForAll",
+          "symbol": "ERC1155.setApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC1155#transition:setApprovalForAll",
+          "symbol": "ERC1155Test.test_setApprovalForAll_fires",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "bitwrap/ERC20",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC20",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC20",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC20",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC20",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "bitwrap/ERC20",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC20#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ERC20.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC20#transition:transferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC20.TransferFrom",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC20.sol",
+      "gaps": [],
+      "net": "bitwrap/ERC20",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#acl:transferFrom/2",
+          "symbol": "ERC20.transferFrom",
+          "text": "require(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#clause:burn/1",
+          "symbol": "ERC20.burn",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#clause:mint/1",
+          "symbol": "ERC20.mint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#clause:transfer/1",
+          "symbol": "ERC20.transfer",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#clause:transfer/2",
+          "symbol": "ERC20.transfer",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#clause:transferFrom/1",
+          "symbol": "ERC20.transferFrom",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#clause:transferFrom/2",
+          "symbol": "ERC20.transferFrom",
+          "text": "require(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC20#event:Approve",
+          "symbol": "ERC20.Approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC20#event:Burn",
+          "symbol": "ERC20.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC20#event:Mint",
+          "symbol": "ERC20.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC20#event:Transfer",
+          "symbol": "ERC20.Transfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#guard:burn",
+          "symbol": "ERC20.burn",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#guard:mint",
+          "symbol": "ERC20.mint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#guard:transfer",
+          "symbol": "ERC20.transfer",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");\nrequire(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC20#guard:transferFrom",
+          "symbol": "ERC20.transferFrom",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");\nrequire(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC20#place:allowances",
+          "symbol": "ERC20.allowances",
+          "text": "mapping(address => mapping(address => uint256)) public allowances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC20#place:balances",
+          "symbol": "ERC20.balances",
+          "text": "mapping(address => uint256) public balances;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ERC20#place:totalSupply",
+          "symbol": "ERC20.totalSupply",
+          "text": "uint256 internal totalSupply;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC20#transition:approve",
+          "symbol": "ERC20.approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:approve",
+          "symbol": "ERC20Test.test_approve_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC20#transition:burn",
+          "symbol": "ERC20.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:burn",
+          "symbol": "ERC20Test.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:burn",
+          "symbol": "ERC20Test.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC20#transition:mint",
+          "symbol": "ERC20.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:mint",
+          "symbol": "ERC20Test.test_mint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:mint",
+          "symbol": "ERC20Test.test_mint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC20#transition:transfer",
+          "symbol": "ERC20.transfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:transfer",
+          "symbol": "ERC20Test.test_transfer_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:transfer",
+          "symbol": "ERC20Test.test_transfer_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC20#transition:transferFrom",
+          "symbol": "ERC20.transferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:transferFrom",
+          "symbol": "ERC20Test.test_transferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC20#transition:transferFrom",
+          "symbol": "ERC20Test.test_transferFrom_rejects",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "bitwrap/ERC4626",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC4626.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC4626",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC4626.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC4626",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC4626.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC4626",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC4626.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC4626",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC4626.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "bitwrap/ERC4626",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC4626.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC4626#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ERC4626.onlyOwner",
+          "text": "onlyOwner"
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC4626.sol",
+      "gaps": [],
+      "net": "bitwrap/ERC4626",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:deposit/1",
+          "symbol": "ERC4626.deposit",
+          "text": "require(assets > 0, \"assets > 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:deposit/2",
+          "symbol": "ERC4626.deposit",
+          "text": "require(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:harvest/1",
+          "symbol": "ERC4626.harvest",
+          "text": "require(yieldAmount > 0, \"yieldAmount > 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:mint/1",
+          "symbol": "ERC4626.mint",
+          "text": "require(shares > 0, \"shares > 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:mint/2",
+          "symbol": "ERC4626.mint",
+          "text": "require(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:redeem/1",
+          "symbol": "ERC4626.redeem",
+          "text": "require(shares > 0, \"shares > 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:redeem/2",
+          "symbol": "ERC4626.redeem",
+          "text": "require(shares <= maxRedeem(owner), \"shares <= maxRedeem(owner)\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:redeem/3",
+          "symbol": "ERC4626.redeem",
+          "text": "require(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:withdraw/1",
+          "symbol": "ERC4626.withdraw",
+          "text": "require(assets > 0, \"assets > 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:withdraw/2",
+          "symbol": "ERC4626.withdraw",
+          "text": "require(assets <= maxWithdraw(owner), \"assets <= maxWithdraw(owner)\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#clause:withdraw/3",
+          "symbol": "ERC4626.withdraw",
+          "text": "require(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC4626#event:Deposit",
+          "symbol": "ERC4626.Deposit",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC4626#event:Harvest",
+          "symbol": "ERC4626.Harvest",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC4626#event:Mint",
+          "symbol": "ERC4626.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC4626#event:Redeem",
+          "symbol": "ERC4626.Redeem",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC4626#event:Withdraw",
+          "symbol": "ERC4626.Withdraw",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#guard:deposit",
+          "symbol": "ERC4626.deposit",
+          "text": "require(assets > 0, \"assets > 0\");\nrequire(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#guard:harvest",
+          "symbol": "ERC4626.harvest",
+          "text": "require(yieldAmount > 0, \"yieldAmount > 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#guard:mint",
+          "symbol": "ERC4626.mint",
+          "text": "require(shares > 0, \"shares > 0\");\nrequire(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#guard:redeem",
+          "symbol": "ERC4626.redeem",
+          "text": "require(shares > 0, \"shares > 0\");\nrequire(shares <= maxRedeem(owner), \"shares <= maxRedeem(owner)\");\nrequire(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC4626#guard:withdraw",
+          "symbol": "ERC4626.withdraw",
+          "text": "require(assets > 0, \"assets > 0\");\nrequire(assets <= maxWithdraw(owner), \"assets <= maxWithdraw(owner)\");\nrequire(receiver != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ERC4626#place:asset",
+          "symbol": "ERC4626.asset",
+          "text": "address internal asset;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC4626#place:assetBalances",
+          "symbol": "ERC4626.assetBalances",
+          "text": "mapping(address => uint256) internal assetBalances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC4626#place:balances",
+          "symbol": "ERC4626.balances",
+          "text": "mapping(address => uint256) internal balances;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ERC4626#place:totalAssets",
+          "symbol": "ERC4626.totalAssets",
+          "text": "uint256 internal totalAssets;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ERC4626#place:totalShares",
+          "symbol": "ERC4626.totalShares",
+          "text": "uint256 internal totalShares;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC4626#transition:deposit",
+          "symbol": "ERC4626.deposit",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC4626#transition:harvest",
+          "symbol": "ERC4626.harvest",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC4626#transition:harvest",
+          "symbol": "ERC4626Test.test_harvest_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC4626#transition:harvest",
+          "symbol": "ERC4626Test.test_harvest_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC4626#transition:mint",
+          "symbol": "ERC4626.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC4626#transition:redeem",
+          "symbol": "ERC4626.redeem",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC4626#transition:withdraw",
+          "symbol": "ERC4626.withdraw",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "bitwrap/ERC5725",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC5725.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC5725",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC5725.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC5725",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC5725.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC5725",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC5725.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC5725",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC5725.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "bitwrap/ERC5725",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC5725.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC5725#transition:burn",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC5725.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC5725#transition:claim",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC5725.Claim",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC5725#transition:create",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC5725.Create",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC5725#transition:revoke",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC5725.Revoke",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC5725#transition:transfer",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC5725.Transfer",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC5725.sol",
+      "gaps": [],
+      "net": "bitwrap/ERC5725",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#acl:burn/1",
+          "symbol": "ERC5725.burn",
+          "text": "require(owners[tokenId] == msg.sender, \"owners[tokenId] == msg.sender\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#acl:revoke/1",
+          "symbol": "ERC5725.revoke",
+          "text": "require(creators[tokenId] == msg.sender, \"creators[tokenId] == msg.sender\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:burn/1",
+          "symbol": "ERC5725.burn",
+          "text": "require(owners[tokenId] == msg.sender, \"owners[tokenId] == msg.sender\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:burn/2",
+          "symbol": "ERC5725.burn",
+          "text": "require(claimed[tokenId] >= schedules[tokenId].total, \"precondition failed\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:claim/1",
+          "symbol": "ERC5725.claim",
+          "text": "require(vestedAmount(tokenId) > claimed[tokenId], \"vestedAmount(tokenId) > claimed[tokenId]\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:create/1",
+          "symbol": "ERC5725.create",
+          "text": "require(total > 0, \"total > 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:create/2",
+          "symbol": "ERC5725.create",
+          "text": "require(end > start, \"end > start\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:create/3",
+          "symbol": "ERC5725.create",
+          "text": "require(beneficiary != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:revoke/1",
+          "symbol": "ERC5725.revoke",
+          "text": "require(creators[tokenId] == msg.sender, \"creators[tokenId] == msg.sender\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:revoke/2",
+          "symbol": "ERC5725.revoke",
+          "text": "require(schedules[tokenId].revocable, \"precondition failed\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:revoke/3",
+          "symbol": "ERC5725.revoke",
+          "text": "require(schedules[tokenId].revokedAt == 0, \"schedules[tokenId].revokedAt == 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:transfer/1",
+          "symbol": "ERC5725.transfer",
+          "text": "require(owners[tokenId] == from, \"owners[tokenId] == from\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#clause:transfer/2",
+          "symbol": "ERC5725.transfer",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#guard:burn",
+          "symbol": "ERC5725.burn",
+          "text": "require(owners[tokenId] == msg.sender, \"owners[tokenId] == msg.sender\");\nrequire(claimed[tokenId] >= schedules[tokenId].total, \"precondition failed\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#guard:claim",
+          "symbol": "ERC5725.claim",
+          "text": "require(vestedAmount(tokenId) > claimed[tokenId], \"vestedAmount(tokenId) > claimed[tokenId]\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#guard:create",
+          "symbol": "ERC5725.create",
+          "text": "require(total > 0, \"total > 0\");\nrequire(end > start, \"end > start\");\nrequire(beneficiary != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#guard:revoke",
+          "symbol": "ERC5725.revoke",
+          "text": "require(creators[tokenId] == msg.sender, \"creators[tokenId] == msg.sender\");\nrequire(schedules[tokenId].revocable, \"precondition failed\");\nrequire(schedules[tokenId].revokedAt == 0, \"schedules[tokenId].revokedAt == 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC5725#guard:transfer",
+          "symbol": "ERC5725.transfer",
+          "text": "require(owners[tokenId] == from, \"owners[tokenId] == from\");\nrequire(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC5725#place:claimed",
+          "symbol": "ERC5725.claimed",
+          "text": "mapping(uint256 => uint256) internal claimed;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC5725#place:creators",
+          "symbol": "ERC5725.creators",
+          "text": "mapping(uint256 => address) internal creators;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ERC5725#place:nextTokenId",
+          "symbol": "ERC5725.nextTokenId",
+          "text": "uint256 internal nextTokenId = 1;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC5725#place:owners",
+          "symbol": "ERC5725.owners",
+          "text": "mapping(uint256 => address) internal owners;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ERC5725#place:payoutToken",
+          "symbol": "ERC5725.payoutToken",
+          "text": "address internal payoutToken;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC5725#place:schedules",
+          "symbol": "ERC5725.schedules",
+          "text": "mapping(uint256 => VestingSchedule) internal schedules;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ERC5725#place:totalLocked",
+          "symbol": "ERC5725.totalLocked",
+          "text": "uint256 internal totalLocked;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC5725#transition:burn",
+          "symbol": "ERC5725.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:burn",
+          "symbol": "ERC5725Test.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:burn",
+          "symbol": "ERC5725Test.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC5725#transition:claim",
+          "symbol": "ERC5725.claim",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:claim",
+          "symbol": "ERC5725Test.test_claim_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:claim",
+          "symbol": "ERC5725Test.test_claim_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC5725#transition:create",
+          "symbol": "ERC5725.create",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:create",
+          "symbol": "ERC5725Test.test_create_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:create",
+          "symbol": "ERC5725Test.test_create_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC5725#transition:revoke",
+          "symbol": "ERC5725.revoke",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:revoke",
+          "symbol": "ERC5725Test.test_revoke_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:revoke",
+          "symbol": "ERC5725Test.test_revoke_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC5725#transition:transfer",
+          "symbol": "ERC5725.transfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:transfer",
+          "symbol": "ERC5725Test.test_transfer_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC5725#transition:transfer",
+          "symbol": "ERC5725Test.test_transfer_rejects",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "bitwrap/ERC721",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC721",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC721",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ERC721",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC721",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "bitwrap/ERC721",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC721#transition:approve",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721.Approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ERC721#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ERC721.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC721#transition:setApprovalForAll",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721.SetApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ERC721#transition:transferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721.TransferFrom",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC721.sol",
+      "gaps": [],
+      "net": "bitwrap/ERC721",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#acl:approve/1",
+          "symbol": "ERC721.approve",
+          "text": "require(owners[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#acl:burn/1",
+          "symbol": "ERC721.burn",
+          "text": "require(owners[tokenId] == msg.sender || approved[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#acl:transferFrom/2",
+          "symbol": "ERC721.transferFrom",
+          "text": "require(msg.sender == from || approved[tokenId] == msg.sender || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#clause:approve/1",
+          "symbol": "ERC721.approve",
+          "text": "require(owners[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#clause:burn/1",
+          "symbol": "ERC721.burn",
+          "text": "require(owners[tokenId] == msg.sender || approved[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#clause:mint/1",
+          "symbol": "ERC721.mint",
+          "text": "require(owners[tokenId] == address(0), \"owners[tokenId] == address(0)\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#clause:transferFrom/1",
+          "symbol": "ERC721.transferFrom",
+          "text": "require(owners[tokenId] == from, \"owners[tokenId] == from\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#clause:transferFrom/2",
+          "symbol": "ERC721.transferFrom",
+          "text": "require(msg.sender == from || approved[tokenId] == msg.sender || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC721#event:Burn",
+          "symbol": "ERC721.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "element": "bitwrap/ERC721#event:Mint",
+          "symbol": "ERC721.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#guard:approve",
+          "symbol": "ERC721.approve",
+          "text": "require(owners[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#guard:burn",
+          "symbol": "ERC721.burn",
+          "text": "require(owners[tokenId] == msg.sender || approved[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#guard:mint",
+          "symbol": "ERC721.mint",
+          "text": "require(owners[tokenId] == address(0), \"owners[tokenId] == address(0)\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ERC721#guard:transferFrom",
+          "symbol": "ERC721.transferFrom",
+          "text": "require(owners[tokenId] == from, \"owners[tokenId] == from\");\nrequire(msg.sender == from || approved[tokenId] == msg.sender || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC721#place:approved",
+          "symbol": "ERC721.approved",
+          "text": "mapping(uint256 => address) internal approved;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC721#place:balances",
+          "symbol": "ERC721.balances",
+          "text": "mapping(address => uint256) internal balances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC721#place:operators",
+          "symbol": "ERC721.operators",
+          "text": "mapping(address => mapping(address => bool)) internal operators;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ERC721#place:owners",
+          "symbol": "ERC721.owners",
+          "text": "mapping(uint256 => address) public owners;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC721#transition:approve",
+          "symbol": "ERC721.approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:approve",
+          "symbol": "ERC721Test.test_approve_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:approve",
+          "symbol": "ERC721Test.test_approve_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC721#transition:burn",
+          "symbol": "ERC721.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:burn",
+          "symbol": "ERC721Test.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:burn",
+          "symbol": "ERC721Test.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC721#transition:mint",
+          "symbol": "ERC721.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:mint",
+          "symbol": "ERC721Test.test_mint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:mint",
+          "symbol": "ERC721Test.test_mint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC721#transition:setApprovalForAll",
+          "symbol": "ERC721.setApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:setApprovalForAll",
+          "symbol": "ERC721Test.test_setApprovalForAll_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ERC721#transition:transferFrom",
+          "symbol": "ERC721.transferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:transferFrom",
+          "symbol": "ERC721Test.test_transferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ERC721#transition:transferFrom",
+          "symbol": "ERC721Test.test_transferFrom_rejects",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "bitwrap/ZKPoll",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ZKPoll.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ZKPoll",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ZKPoll.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ZKPoll",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ZKPoll.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "bitwrap/ZKPoll",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ZKPoll.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ZKPoll",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ZKPoll.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "bitwrap/ZKPoll",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ZKPoll.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ZKPoll#transition:castVote",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ZKPoll.CastVote",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ZKPoll#transition:closePoll",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ZKPoll.ClosePoll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ZKPoll#transition:closePoll",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ZKPoll.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ZKPoll#transition:createPoll",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ZKPoll.CreatePoll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "bitwrap/ZKPoll#transition:createPoll",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ZKPoll.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "bitwrap/ZKPoll#transition:registerVoter",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ZKPoll.RegisterVoter",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ZKPoll.sol",
+      "gaps": [
+        {
+          "element": "bitwrap/ZKPoll#guard:castVote",
+          "reason": "hand-written ZK-verified function: the guard is not translated"
+        }
+      ],
+      "net": "bitwrap/ZKPoll",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ZKPoll#clause:closePoll/1",
+          "symbol": "ZKPoll.closePoll",
+          "text": "require(pollConfig == 1, \"pollConfig == 1\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ZKPoll#clause:createPoll/1",
+          "symbol": "ZKPoll.createPoll",
+          "text": "require(pollConfig == 0, \"pollConfig == 0\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ZKPoll#guard:closePoll",
+          "symbol": "ZKPoll.closePoll",
+          "text": "require(pollConfig == 1, \"pollConfig == 1\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "bitwrap/ZKPoll#guard:createPoll",
+          "symbol": "ZKPoll.createPoll",
+          "text": "require(pollConfig == 0, \"pollConfig == 0\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ZKPoll#place:nullifiers",
+          "symbol": "ZKPoll.nullifiers",
+          "text": "mapping(uint256 => bool) public nullifiers;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ZKPoll#place:pollConfig",
+          "symbol": "ZKPoll.pollConfig",
+          "text": "uint256 internal pollConfig;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "bitwrap/ZKPoll#place:registrySlots",
+          "symbol": "ZKPoll.registrySlots",
+          "text": "uint256 internal registrySlots;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ZKPoll#place:tallies",
+          "symbol": "ZKPoll.tallies",
+          "text": "mapping(uint256 => uint256) public tallies;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "bitwrap/ZKPoll#place:voterRegistry",
+          "symbol": "ZKPoll.voterRegistry",
+          "text": "mapping(uint256 => uint256) public voterRegistry;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ZKPoll#transition:castVote",
+          "symbol": "ZKPoll.castVote",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ZKPoll#transition:closePoll",
+          "symbol": "ZKPoll.closePoll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ZKPoll#transition:closePoll",
+          "symbol": "ZKPollTest.test_closePoll_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ZKPoll#transition:closePoll",
+          "symbol": "ZKPollTest.test_closePoll_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ZKPoll#transition:createPoll",
+          "symbol": "ZKPoll.createPoll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ZKPoll#transition:createPoll",
+          "symbol": "ZKPollTest.test_createPoll_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ZKPoll#transition:createPoll",
+          "symbol": "ZKPollTest.test_createPoll_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "bitwrap/ZKPoll#transition:registerVoter",
+          "symbol": "ZKPoll.registerVoter",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "bitwrap/ZKPoll#transition:registerVoter",
+          "symbol": "ZKPollTest.test_registerVoter_fires",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "go-pflow/ERC1155Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155Token.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC1155Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155Token.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "go-pflow/ERC1155Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155Token.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "go-pflow/ERC1155Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155Token.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "go-pflow/ERC1155Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155Token.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "go-pflow/ERC1155Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC1155Token.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC1155Token#transition:burn",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155Token.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC1155Token#transition:mint",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155Token.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "go-pflow/ERC1155Token#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ERC1155Token.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155Token.SafeBatchTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155Token.SafeTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC1155Token#transition:setApprovalForAll",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC1155Token.SetApprovalForAll",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC1155Token.sol",
+      "gaps": [],
+      "net": "go-pflow/ERC1155Token",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#acl:burn/2",
+          "symbol": "ERC1155Token.burn",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#acl:safeBatchTransferFrom/1",
+          "symbol": "ERC1155Token.safeBatchTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#acl:safeTransferFrom/2",
+          "symbol": "ERC1155Token.safeTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#clause:burn/1",
+          "symbol": "ERC1155Token.burn",
+          "text": "require(balances[tokenId][from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#clause:burn/2",
+          "symbol": "ERC1155Token.burn",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#clause:safeBatchTransferFrom/1",
+          "symbol": "ERC1155Token.safeBatchTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#clause:safeTransferFrom/1",
+          "symbol": "ERC1155Token.safeTransferFrom",
+          "text": "require(balances[tokenId][from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#clause:safeTransferFrom/2",
+          "symbol": "ERC1155Token.safeTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#guard:burn",
+          "symbol": "ERC1155Token.burn",
+          "text": "require(balances[tokenId][from] >= amount, \"insufficient balance\");\nrequire(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#guard:safeBatchTransferFrom",
+          "symbol": "ERC1155Token.safeBatchTransferFrom",
+          "text": "require(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC1155Token#guard:safeTransferFrom",
+          "symbol": "ERC1155Token.safeTransferFrom",
+          "text": "require(balances[tokenId][from] >= amount, \"insufficient balance\");\nrequire(msg.sender == from || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC1155Token#place:balances",
+          "symbol": "ERC1155Token.balances",
+          "text": "mapping(uint256 => mapping(address => uint256)) public balances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC1155Token#place:operators",
+          "symbol": "ERC1155Token.operators",
+          "text": "mapping(address => mapping(address => bool)) public operators;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC1155Token#place:tokenSupply",
+          "symbol": "ERC1155Token.tokenSupply",
+          "text": "mapping(uint256 => uint256) internal tokenSupply;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC1155Token#transition:burn",
+          "symbol": "ERC1155Token.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:burn",
+          "symbol": "ERC1155TokenTest.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:burn",
+          "symbol": "ERC1155TokenTest.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC1155Token#transition:mint",
+          "symbol": "ERC1155Token.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:mint",
+          "symbol": "ERC1155TokenTest.test_mint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:mint",
+          "symbol": "ERC1155TokenTest.test_mint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "symbol": "ERC1155Token.safeBatchTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "symbol": "ERC1155TokenTest.test_safeBatchTransferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:safeBatchTransferFrom",
+          "symbol": "ERC1155TokenTest.test_safeBatchTransferFrom_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "symbol": "ERC1155Token.safeTransferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "symbol": "ERC1155TokenTest.test_safeTransferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:safeTransferFrom",
+          "symbol": "ERC1155TokenTest.test_safeTransferFrom_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC1155Token#transition:setApprovalForAll",
+          "symbol": "ERC1155Token.setApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC1155Token#transition:setApprovalForAll",
+          "symbol": "ERC1155TokenTest.test_setApprovalForAll_fires",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "go-pflow/ERC20Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20Token.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC20Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20Token.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "go-pflow/ERC20Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20Token.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "go-pflow/ERC20Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20Token.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "go-pflow/ERC20Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20Token.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "go-pflow/ERC20Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC20Token.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC20Token#transition:approve",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC20Token.Approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC20Token#transition:burn",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC20Token.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC20Token#transition:mint",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC20Token.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "go-pflow/ERC20Token#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ERC20Token.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC20Token#transition:transfer",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC20Token.Transfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC20Token#transition:transferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC20Token.TransferFrom",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC20Token.sol",
+      "gaps": [],
+      "net": "go-pflow/ERC20Token",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#acl:transferFrom/2",
+          "symbol": "ERC20Token.transferFrom",
+          "text": "require(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#clause:burn/1",
+          "symbol": "ERC20Token.burn",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#clause:mint/1",
+          "symbol": "ERC20Token.mint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#clause:transfer/1",
+          "symbol": "ERC20Token.transfer",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#clause:transfer/2",
+          "symbol": "ERC20Token.transfer",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#clause:transferFrom/1",
+          "symbol": "ERC20Token.transferFrom",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#clause:transferFrom/2",
+          "symbol": "ERC20Token.transferFrom",
+          "text": "require(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#guard:burn",
+          "symbol": "ERC20Token.burn",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#guard:mint",
+          "symbol": "ERC20Token.mint",
+          "text": "require(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#guard:transfer",
+          "symbol": "ERC20Token.transfer",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");\nrequire(to != address(0), \"zero address\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC20Token#guard:transferFrom",
+          "symbol": "ERC20Token.transferFrom",
+          "text": "require(balances[from] >= amount, \"insufficient balance\");\nrequire(allowances[from][msg.sender] >= amount, \"insufficient allowance\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC20Token#place:allowances",
+          "symbol": "ERC20Token.allowances",
+          "text": "mapping(address => mapping(address => uint256)) public allowances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC20Token#place:balances",
+          "symbol": "ERC20Token.balances",
+          "text": "mapping(address => uint256) public balances;"
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "element": "go-pflow/ERC20Token#place:totalSupply",
+          "symbol": "ERC20Token.totalSupply",
+          "text": "uint256 internal totalSupply;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC20Token#transition:approve",
+          "symbol": "ERC20Token.approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:approve",
+          "symbol": "ERC20TokenTest.test_approve_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC20Token#transition:burn",
+          "symbol": "ERC20Token.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:burn",
+          "symbol": "ERC20TokenTest.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:burn",
+          "symbol": "ERC20TokenTest.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC20Token#transition:mint",
+          "symbol": "ERC20Token.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:mint",
+          "symbol": "ERC20TokenTest.test_mint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:mint",
+          "symbol": "ERC20TokenTest.test_mint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC20Token#transition:transfer",
+          "symbol": "ERC20Token.transfer",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:transfer",
+          "symbol": "ERC20TokenTest.test_transfer_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:transfer",
+          "symbol": "ERC20TokenTest.test_transfer_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC20Token#transition:transferFrom",
+          "symbol": "ERC20Token.transferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:transferFrom",
+          "symbol": "ERC20TokenTest.test_transferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC20Token#transition:transferFrom",
+          "symbol": "ERC20TokenTest.test_transferFrom_rejects",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    },
+    {
+      "extras": [
+        {
+          "artifact_kind": "solidity.error",
+          "attached_to": "go-pflow/ERC721Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721Token.Unauthorized",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC721Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721Token.OwnershipTransferred",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "go-pflow/ERC721Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721Token.renounceOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "attached_to": "go-pflow/ERC721Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721Token.transferOwnership",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "go-pflow/ERC721Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721Token.onlyOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.state_var",
+          "attached_to": "go-pflow/ERC721Token",
+          "note": "pflow-solidity's built-in ownership model (an Ownable-like mixin the net does not declare)",
+          "symbol": "ERC721Token.contractOwner",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC721Token#transition:approve",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721Token.Approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC721Token#transition:burn",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721Token.Burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC721Token#transition:mint",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721Token.Mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.modifier",
+          "attached_to": "go-pflow/ERC721Token#transition:mint",
+          "note": "pflow-solidity adds onlyOwner to the actions on its privileged list (is_privileged_action); the net has no ACL element for it",
+          "symbol": "ERC721Token.onlyOwner",
+          "text": "onlyOwner"
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC721Token#transition:setApprovalForAll",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721Token.SetApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.event",
+          "attached_to": "go-pflow/ERC721Token#transition:transferFrom",
+          "note": "pflow-solidity emits one event per transition; the net declares no event by this name",
+          "symbol": "ERC721Token.TransferFrom",
+          "text": null
+        }
+      ],
+      "file": "target/solidity-verify/production/ERC721Token.sol",
+      "gaps": [],
+      "net": "go-pflow/ERC721Token",
+      "realizations": [
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#acl:approve/1",
+          "symbol": "ERC721Token.approve",
+          "text": "require(owners[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#acl:burn/1",
+          "symbol": "ERC721Token.burn",
+          "text": "require(owners[tokenId] == msg.sender || approved[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#acl:transferFrom/2",
+          "symbol": "ERC721Token.transferFrom",
+          "text": "require(msg.sender == from || approved[tokenId] == msg.sender || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#clause:approve/1",
+          "symbol": "ERC721Token.approve",
+          "text": "require(owners[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#clause:burn/1",
+          "symbol": "ERC721Token.burn",
+          "text": "require(owners[tokenId] == msg.sender || approved[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#clause:mint/1",
+          "symbol": "ERC721Token.mint",
+          "text": "require(owners[tokenId] == address(0), \"owners[tokenId] == address(0)\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#clause:transferFrom/1",
+          "symbol": "ERC721Token.transferFrom",
+          "text": "require(owners[tokenId] == from, \"owners[tokenId] == from\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#clause:transferFrom/2",
+          "symbol": "ERC721Token.transferFrom",
+          "text": "require(msg.sender == from || approved[tokenId] == msg.sender || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#guard:approve",
+          "symbol": "ERC721Token.approve",
+          "text": "require(owners[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#guard:burn",
+          "symbol": "ERC721Token.burn",
+          "text": "require(owners[tokenId] == msg.sender || approved[tokenId] == msg.sender || operators[owners[tokenId]][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#guard:mint",
+          "symbol": "ERC721Token.mint",
+          "text": "require(owners[tokenId] == address(0), \"owners[tokenId] == address(0)\");"
+        },
+        {
+          "artifact_kind": "solidity.require",
+          "element": "go-pflow/ERC721Token#guard:transferFrom",
+          "symbol": "ERC721Token.transferFrom",
+          "text": "require(owners[tokenId] == from, \"owners[tokenId] == from\");\nrequire(msg.sender == from || approved[tokenId] == msg.sender || operators[from][msg.sender], \"not authorized\");"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC721Token#place:approved",
+          "symbol": "ERC721Token.approved",
+          "text": "mapping(uint256 => address) internal approved;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC721Token#place:balances",
+          "symbol": "ERC721Token.balances",
+          "text": "mapping(address => uint256) internal balances;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC721Token#place:operators",
+          "symbol": "ERC721Token.operators",
+          "text": "mapping(address => mapping(address => bool)) internal operators;"
+        },
+        {
+          "artifact_kind": "solidity.mapping",
+          "element": "go-pflow/ERC721Token#place:owners",
+          "symbol": "ERC721Token.owners",
+          "text": "mapping(uint256 => address) public owners;"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC721Token#transition:approve",
+          "symbol": "ERC721Token.approve",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:approve",
+          "symbol": "ERC721TokenTest.test_approve_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:approve",
+          "symbol": "ERC721TokenTest.test_approve_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC721Token#transition:burn",
+          "symbol": "ERC721Token.burn",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:burn",
+          "symbol": "ERC721TokenTest.test_burn_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:burn",
+          "symbol": "ERC721TokenTest.test_burn_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC721Token#transition:mint",
+          "symbol": "ERC721Token.mint",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:mint",
+          "symbol": "ERC721TokenTest.test_mint_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:mint",
+          "symbol": "ERC721TokenTest.test_mint_rejects",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC721Token#transition:setApprovalForAll",
+          "symbol": "ERC721Token.setApprovalForAll",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:setApprovalForAll",
+          "symbol": "ERC721TokenTest.test_setApprovalForAll_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "go-pflow/ERC721Token#transition:transferFrom",
+          "symbol": "ERC721Token.transferFrom",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:transferFrom",
+          "symbol": "ERC721TokenTest.test_transferFrom_fires",
+          "text": null
+        },
+        {
+          "artifact_kind": "solidity.test",
+          "element": "go-pflow/ERC721Token#transition:transferFrom",
+          "symbol": "ERC721TokenTest.test_transferFrom_rejects",
+          "text": null
+        }
+      ],
+      "reason": null,
+      "status": "generated",
+      "vectors": []
+    }
+  ],
+  "provenance": {
+    "build_target": "solidity",
+    "builder": "pflow-solidity 0.3.0",
+    "source_path": "crates/pflow-solidity",
+    "source_repo": "pflow-xyz/pflow-rs"
+  },
+  "standards_sha256": "2b0d53eb2350ef48e53c3633060de773d7b544ac1302d838dce956c075a2b312",
+  "version": 1
+}

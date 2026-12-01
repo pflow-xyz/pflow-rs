@@ -29,6 +29,7 @@ members = [
     "crates/pflow-artifact-engine",
     "crates/pflow-engine",
     "crates/pflow-cel",
+    "crates/pflow-contract-manifest",
 ]
 
 [workspace.package]

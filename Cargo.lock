@@ -1207,6 +1207,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pflow-contract-manifest"
+version = "0.3.0"
+dependencies = [
+ "hex",
+ "pflow-cel",
+ "pflow-solidity",
+ "pflow-tokenmodel",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "pflow-core"
 version = "0.3.0"
 dependencies = [
