@@ -75,7 +75,8 @@ genrule(
 [
     sh_test(
         name = s + "_conformance",
-        size = "medium",
+        # Combined carries the most v6 traces: solc alone takes minutes.
+        size = "large" if s == "Combined" else "medium",
         srcs = ["//bazel:forge_test.sh"],
         args = _FORGE_ARGS + [
             "foundry.toml=$(rootpath :foundry.toml)",
