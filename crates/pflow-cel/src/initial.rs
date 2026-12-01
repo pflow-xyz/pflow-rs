@@ -1,12 +1,11 @@
 //! The initial marking as a pure value: a point from the unit into each
 //! place, tensored together.
 
-use pflow_tokenmodel::State;
+use pflow_tokenmodel::firing::value::{canonical_value, check_integers, is_zero, state_type};
+use pflow_tokenmodel::{Schema, State};
 use serde_json::Value;
 
-use crate::marking::{
-    canonical, canonical_value, check_integers, is_zero, state_type, Marking, Net,
-};
+use crate::{canonical, Marking, Net};
 
 /// The marking of no places: the monoidal unit every initial marking is
 /// built out of.
@@ -20,6 +19,11 @@ pub fn unit() -> Marking {
 /// value. An opaque type with no initial value has no point to pick and
 /// contributes nothing.
 pub fn point(st: &State) -> Marking {
+    point_in(&Schema::default(), st)
+}
+
+/// [`point`], with the schema's struct types known.
+fn point_in(schema: &Schema, st: &State) -> Marking {
     let t = state_type(st);
     let mut v = if st.is_token() {
         Some(Value::from(st.initial_tokens()))
@@ -30,7 +34,7 @@ pub fn point(st: &State) -> Marking {
             .map(canonical_value)
     };
     if v.as_ref().is_none_or(|v| !t.is_map() && is_zero(v)) {
-        v = t.zero_value();
+        v = t.zero_value(schema);
     }
     let mut m = unit();
     if let Some(v) = v {
@@ -59,7 +63,7 @@ pub fn tensor(a: Marking, b: Marking) -> Result<Marking, String> {
 pub fn initial_marking(net: &Net) -> Result<Marking, String> {
     let mut m = unit();
     for st in &net.schema.states {
-        m = tensor(m, point(st))?;
+        m = tensor(m, point_in(&net.schema, st))?;
     }
     Ok(canonical(net, &m))
 }

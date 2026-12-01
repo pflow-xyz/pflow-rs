@@ -1,10 +1,9 @@
 //! Guard AST to CEL source.
 
-use pflow_tokenmodel::guard::{self, Node};
+use pflow_tokenmodel::acl;
+use pflow_tokenmodel::firing::value::{class_of, state_type, LeafClass, ValueType, ZERO_ADDRESS, ZERO_BYTES32};
+use pflow_tokenmodel::guard::Node;
 use pflow_tokenmodel::Schema;
-
-use crate::marking::state_type;
-use crate::types::ValueType;
 
 /// A guard that has no CEL form: a float literal, a function CEL does not
 /// have, an identifier CEL reserves.
@@ -76,7 +75,8 @@ pub fn guard_to_cel(node: &Node, schema: &Schema) -> Result<String, TranslateErr
     Ok(out)
 }
 
-/// Compiles and translates an action's guard: `Ok(None)` when it has none.
+/// An action's guard, desugared ([`acl::action_guard`]: `hasRole`,
+/// `getRoleAdmin`, role names) and translated: `Ok(None)` when it has none.
 pub fn action_guard_cel(
     schema: &Schema,
     action_id: &str,
@@ -84,10 +84,26 @@ pub fn action_guard_cel(
     let action = schema
         .action_by_id(action_id)
         .ok_or_else(|| untranslatable(format!("no action {action_id:?}")))?;
-    match guard::compile(&action.guard) {
+    match acl::action_guard(schema, action) {
         Ok(None) => Ok(None),
         Ok(Some(node)) => guard_to_cel(&node, schema).map(Some),
-        Err(e) => Err(untranslatable(format!("parse error: {e}"))),
+        Err(e) => Err(untranslatable(e.to_string())),
+    }
+}
+
+/// An action's access modifier as the CEL conjunct it desugars to
+/// ([`acl::access_guard`]): `Ok(None)` when anyone may fire it.
+pub fn action_access_cel(
+    schema: &Schema,
+    action_id: &str,
+) -> Result<Option<String>, TranslateError> {
+    let action = schema
+        .action_by_id(action_id)
+        .ok_or_else(|| untranslatable(format!("no action {action_id:?}")))?;
+    match acl::access_guard(schema, action) {
+        Ok(None) => Ok(None),
+        Ok(Some(node)) => guard_to_cel(&node, schema).map(Some),
+        Err(e) => Err(untranslatable(e.to_string())),
     }
 }
 
@@ -118,7 +134,7 @@ fn emit(out: &mut String, node: &Node, schema: &Schema) -> Result<(), TranslateE
             let obj = guard_to_cel(object, schema)?;
             let key = guard_to_cel(index, schema)?;
             if let Some(ValueType::Map { elem, .. }) = type_of(object, schema) {
-                if let Some(zero) = elem.zero_cel() {
+                if let Some(zero) = zero_cel(schema, &elem) {
                     out.push_str(&format!("({key} in {obj} ? {obj}[{key}] : {zero})"));
                     return Ok(());
                 }
@@ -213,7 +229,7 @@ fn quote(v: &str) -> Result<String, TranslateError> {
 }
 
 /// The value type of an expression when the schema says it: a data state
-/// named by an identifier, or an index into one.
+/// named by an identifier, an index into one, or a field of a struct.
 fn type_of(node: &Node, schema: &Schema) -> Option<ValueType> {
     match node {
         Node::Identifier(name) => schema.state_by_id(name).map(state_type),
@@ -221,6 +237,42 @@ fn type_of(node: &Node, schema: &Schema) -> Option<ValueType> {
             ValueType::Map { elem, .. } => Some(*elem),
             ValueType::Scalar(_) => None,
         },
+        Node::Field { object, field } => match type_of(object, schema)? {
+            ValueType::Scalar(n) => schema
+                .struct_type(&n)?
+                .fields
+                .iter()
+                .find(|f| &f.name == field)
+                .map(|f| ValueType::parse(&f.typ)),
+            ValueType::Map { .. } => None,
+        },
         _ => None,
+    }
+}
+
+/// The CEL text of a type's zero value; `None` for a type whose zero is not
+/// known (an undeclared struct). A declared struct's zero is a map literal
+/// of every field at its zero, in declaration order:
+/// `{"total": 0, "revocable": false}`.
+pub(crate) fn zero_cel(schema: &Schema, t: &ValueType) -> Option<String> {
+    match t {
+        ValueType::Map { .. } => Some("{}".into()),
+        ValueType::Scalar(n) => match class_of(schema, n) {
+            LeafClass::Unsigned | LeafClass::Signed => Some("0".into()),
+            LeafClass::Address => Some(format!("\"{ZERO_ADDRESS}\"")),
+            LeafClass::Bytes32 => Some(format!("\"{ZERO_BYTES32}\"")),
+            LeafClass::Bool => Some("false".into()),
+            LeafClass::String => Some("\"\"".into()),
+            LeafClass::Struct => {
+                let st = schema.struct_type(n)?;
+                let mut fields = Vec::new();
+                for f in &st.fields {
+                    let z = zero_cel(schema, &ValueType::parse(&f.typ))?;
+                    fields.push(format!("{}: {z}", quote(&f.name).ok()?));
+                }
+                Some(format!("{{{}}}", fields.join(", ")))
+            }
+            LeafClass::Opaque => None,
+        },
     }
 }

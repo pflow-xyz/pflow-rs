@@ -841,7 +841,7 @@
           "expect": "guard_untranslatable",
           "id": "vault-redeem-contract-call",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC4626#transition:redeem"
         }
       ]
@@ -1037,7 +1037,7 @@
           "expect": "guard_untranslatable",
           "id": "vest-claim-contract-call",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC5725#transition:claim"
         }
       ]
@@ -1182,56 +1182,56 @@
           "expect": "valid",
           "id": "erc721-mint",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:mint"
         },
         {
           "expect": "guard_false",
           "id": "erc721-mint-taken",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:mint"
         },
         {
           "expect": "malformed_marking",
           "id": "erc721-noncanonical-key",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:mint"
         },
         {
           "expect": "valid",
           "id": "erc721-transfer-by-approved",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:transferFrom"
         },
         {
           "expect": "valid",
           "id": "erc721-transfer-by-operator",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:transferFrom"
         },
         {
           "expect": "valid",
           "id": "erc721-transfer-by-owner",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:transferFrom"
         },
         {
           "expect": "guard_false",
           "id": "erc721-transfer-by-stranger",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:transferFrom"
         },
         {
           "expect": "marking_mismatch",
           "id": "erc721-transfer-keeps-approval",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ERC721#transition:transferFrom"
         }
       ]
@@ -1346,28 +1346,28 @@
           "expect": "valid",
           "id": "poll-register",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ZKPoll#transition:registerVoter"
         },
         {
           "expect": "guard_false",
           "id": "poll-vote-closed",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ZKPoll#transition:castVote"
         },
         {
           "expect": "insufficient_tokens",
           "id": "poll-vote-no-slot",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ZKPoll#transition:castVote"
         },
         {
           "expect": "malformed_bindings",
           "id": "poll-vote-weight-into-bool",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "bitwrap/ZKPoll#transition:castVote"
         }
       ]
@@ -1500,14 +1500,14 @@
           "expect": "valid",
           "id": "erc1155-transfer-by-operator",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC1155Token#transition:safeTransferFrom"
         },
         {
           "expect": "guard_false",
           "id": "erc1155-transfer-wrong-token",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC1155Token#transition:safeTransferFrom"
         }
       ]
@@ -1640,175 +1640,175 @@
           "expect": "valid",
           "id": "erc20-approve",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:approve"
         },
         {
           "expect": "missing_binding",
           "id": "erc20-approve-missing-key",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:approve"
         },
         {
           "expect": "valid",
           "id": "erc20-burn",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:burn"
         },
         {
           "expect": "underflow",
           "id": "erc20-burn-supply-underflow",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:burn"
         },
         {
           "expect": "valid",
           "id": "erc20-mint-genesis",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:mint"
         },
         {
           "expect": "malformed_marking",
           "id": "erc20-negative-balance-in",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "valid",
           "id": "erc20-transfer",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "valid",
           "id": "erc20-transfer-by-stranger",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "valid",
           "id": "erc20-transfer-explicit-zero",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "malformed_bindings",
           "id": "erc20-transfer-fractional-amount",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "guard_error",
           "id": "erc20-transfer-missing-to",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "malformed_bindings",
           "id": "erc20-transfer-negative-amount",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "guard_false",
           "id": "erc20-transfer-overdraft",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "binding_shadows_state",
           "id": "erc20-transfer-shadowing",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "marking_mismatch",
           "id": "erc20-transfer-tampered-recipient",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "marking_mismatch",
           "id": "erc20-transfer-tampered-supply",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "guard_false",
           "id": "erc20-transfer-to-zero",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "marking_mismatch",
           "id": "erc20-transfer-unchanged",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "valid",
           "id": "erc20-transfer-whole-balance",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "valid",
           "id": "erc20-transfer-zero-from-absent",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "valid",
           "id": "erc20-transferFrom",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transferFrom"
         },
         {
           "expect": "guard_false",
           "id": "erc20-transferFrom-no-allowances",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transferFrom"
         },
         {
           "expect": "guard_false",
           "id": "erc20-transferFrom-over-allowance",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transferFrom"
         },
         {
           "expect": "malformed_marking",
           "id": "erc20-unknown-place-out",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC20Token#transition:transfer"
         },
         {
           "expect": "unknown_transition",
           "id": "erc20-unknown-transition",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": null
         }
       ]
@@ -1950,10 +1950,10 @@
       "status": "generated",
       "vectors": [
         {
-          "expect": "malformed_bindings",
+          "expect": "valid",
           "id": "erc721-go-pflow-mint",
           "result": "pass",
-          "suite": "pflow-cel/conformance.json@1",
+          "suite": "pflow-cel/conformance.json@2",
           "transition": "go-pflow/ERC721Token#transition:mint"
         }
       ]

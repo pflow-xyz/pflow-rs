@@ -3,14 +3,16 @@
 //! `cel/conformance_test.go` pins the same sha256 and runs the same checks
 //! with cel-go.
 
-use pflow_cel::{action_guard_cel, initial_marking, validate_firing, Bindings, Marking, Net};
+use pflow_cel::{
+    action_access_cel, action_guard_cel, initial_marking, validate_firing, Bindings, Marking, Net,
+};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 /// The sha256 of `testdata/conformance.json`. go-pflow's
 /// `cel/conformance_test.go` pins the same value: change the file in one
 /// repo and both tests fail until the copies, and both pins, agree again.
-const CONFORMANCE_SHA256: &str = "408e941244762de2ce0604c8715655a5c0c04621f7b5e9a4013eab7e15ef07c6";
+const CONFORMANCE_SHA256: &str = "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b";
 
 fn load() -> (Vec<u8>, Value) {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/conformance.json");
@@ -41,18 +43,31 @@ fn checksum_is_pinned() {
 fn guards_translate_byte_for_byte() {
     let (_, doc) = load();
     let guards = doc["guards"].as_array().unwrap();
-    assert!(guards.len() > 40, "too few guards: {}", guards.len());
+    assert!(guards.len() > 150, "too few guards: {}", guards.len());
     for g in guards {
         let n = net(&doc, g["net"].as_str().unwrap());
         let t = g["transition"].as_str().unwrap();
-        let got = action_guard_cel(&n.schema, t);
-        match (g.get("cel"), got) {
-            (Some(want), Ok(Some(text))) => {
-                assert_eq!(text, want.as_str().unwrap(), "{} {t}", g["net"])
+        assert_eq!(
+            g["transition_id"],
+            format!("{}#transition:{t}", g["net"].as_str().unwrap())
+        );
+        if g.get("guard").is_some() {
+            let got = action_guard_cel(&n.schema, t);
+            match (g.get("cel"), got) {
+                (Some(want), Ok(Some(text))) => {
+                    assert_eq!(text, want.as_str().unwrap(), "{} {t}", g["net"])
+                }
+                (None, Err(_)) => assert_eq!(g["error"], "guard_untranslatable"),
+                (want, got) => panic!("{} {t}: want {want:?}, got {got:?}", g["net"]),
             }
-            (None, Err(_)) => assert_eq!(g["error"], "guard_untranslatable"),
-            (want, got) => panic!("{} {t}: want {want:?}, got {got:?}", g["net"]),
         }
+        let access = action_access_cel(&n.schema, t).unwrap();
+        assert_eq!(
+            access.as_deref(),
+            g.get("access_cel").and_then(|v| v.as_str()),
+            "{} {t}",
+            g["net"]
+        );
     }
 }
 
@@ -107,11 +122,14 @@ fn firings() {
     );
 }
 
-/// The ERC nets in the file are this crate's `erc::all()` schemas (go-pflow's
-/// `examples/erc` and bitwrap-io's `erc/`), not retypings of them.
+/// The ERC nets in the file are `erc::all()` (go-pflow's `examples/erc` and
+/// bitwrap-io's `erc/`, frozen) and every canonical standard,
+/// `standards::all()` instantiated with the walk's genesis arguments: the
+/// shared schemas, not retypings of them.
 #[test]
 fn erc_nets_are_the_shared_schemas() {
     let (_, doc) = load();
+    assert_eq!(doc["version"], 2);
     for (origin, name, schema) in pflow_tokenmodel::erc::all() {
         let key = format!("{origin}/{name}");
         assert_eq!(
@@ -119,5 +137,27 @@ fn erc_nets_are_the_shared_schemas() {
             serde_json::to_value(&schema).unwrap(),
             "{key}"
         );
+    }
+    use pflow_tokenmodel::standards::{self, walk};
+    for s in standards::all() {
+        let schema = s.schema.instantiate(&walk::genesis_args()).unwrap();
+        assert_eq!(
+            doc["nets"][&s.id]["schema"],
+            serde_json::to_value(&schema).unwrap(),
+            "{}",
+            s.id
+        );
+        // Every transition of every standard has a vector.
+        for a in &schema.actions {
+            let id = format!("{}#transition:{}", s.id, a.id);
+            assert!(
+                doc["firings"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|f| f["transition_id"] == id && f["expect"]["valid"] == true),
+                "no valid vector for {id}"
+            );
+        }
     }
 }

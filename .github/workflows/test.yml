@@ -76,7 +76,7 @@ jobs:
       # pflow-cel's conformance vectors are generated: the committed file must
       # be what the generator writes (the vectors themselves run in `test`).
       - name: cel conformance vectors are generated
-        run: cargo run -q -p pflow-cel --example gen_conformance | cmp - crates/pflow-cel/testdata/conformance.json
+        run: cargo run -q --release -p pflow-cel --example gen_conformance | cmp - crates/pflow-cel/testdata/conformance.json
 
   # pflow-solidity: every ERC example contract compiled with solc (pinned
   # 0.8.28 in the generated foundry.toml) and the Foundry tests the harness

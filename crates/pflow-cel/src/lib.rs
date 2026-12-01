@@ -9,6 +9,8 @@
 //! - (a) the input marking enables the transition: every normal or read arc
 //!   from a token place finds at least its weight, no inhibitor arc finds
 //!   its weight, and no token place ends above its capacity;
+//! - the caller passes the transition's access modifier (`onlyOwner`,
+//!   `onlyRole(R)`), else the violation is `unauthorized`;
 //! - (b) the transition's guard, translated to CEL by [`guard_to_cel`],
 //!   evaluates to true over the input marking and the bindings;
 //! - (c) the proposed output marking equals the input marking plus the
@@ -16,114 +18,60 @@
 //!
 //! Each failure is a [`Violation`] whose [`Kind`] names the rule broken.
 //!
+//! The checks and the effect are `pflow_tokenmodel::firing`, the one
+//! implementation `pflow_tokenmodel::Runtime` uses too; this crate supplies
+//! the guard evaluator ([`Cel`]): the guard (and the access conjunct)
+//! translated to CEL text and run on cel-rust.
+//!
 //! [`initial_marking`] is a pure value: the [`point`] each place picks out
 //! of the [`unit`], [`tensor`]ed together, so genesis is not a special case.
 //!
-//! The guard AST is pflow-tokenmodel's `guard::Node` (go-pflow's
-//! `tokenmodel/guard`), the one the contract backends translate. go-pflow's
-//! `cel` package implements the same API with cel-go, and both are held to
-//! `testdata/conformance.json`, committed identically in both repos: the same
-//! verdicts and, byte for byte, the same CEL text. See
+//! go-pflow's `cel` package implements the same API with cel-go, and both
+//! are held to `testdata/conformance.json`, committed identically in both
+//! repos: the same verdicts and, byte for byte, the same CEL text. See
 //! `docs/cel-validation.md`.
 
 mod eval;
 mod initial;
-mod marking;
 mod translate;
-mod types;
-mod validate;
 
-pub use eval::{activation, eval_cel};
+pub use eval::{activation, eval_cel, Cel};
 pub use initial::{initial_marking, point, tensor, unit};
-pub use marking::{canonical, Bindings, Marking, Net};
-pub use translate::{action_guard_cel, guard_to_cel, TranslateError};
-pub use types::ZERO_ADDRESS;
-pub use validate::{propose_firing, validate_firing};
+pub use pflow_tokenmodel::firing::value::{ZERO_ADDRESS, ZERO_BYTES32};
+pub use pflow_tokenmodel::firing::{Bindings, Kind, Marking, Net, Violation};
+pub use translate::{action_access_cel, action_guard_cel, guard_to_cel, TranslateError};
 
-/// The rule a proposed firing breaks. [`Kind::as_str`] is the name the
-/// conformance vectors use, shared with go-pflow.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Kind {
-    // The proposal itself.
-    UnknownTransition,
-    MalformedMarking,
-    MalformedBindings,
-    BindingShadowsState,
-    // (a) enablement.
-    InsufficientTokens,
-    Inhibited,
-    CapacityExceeded,
-    // (b) the guard.
-    GuardUntranslatable,
-    GuardError,
-    GuardFalse,
-    // (c) the effect.
-    MissingBinding,
-    UnsupportedArc,
-    Underflow,
-    Overflow,
-    MarkingMismatch,
+/// `m`'s canonical form: every place of the net present, holding its zero
+/// value when `m` does not hold it (an opaque scalar, whose zero value is
+/// not known, is left out instead), and within each place every zero entry
+/// dropped.
+pub fn canonical(net: &Net, m: &Marking) -> Marking {
+    pflow_tokenmodel::firing::canonical(&net.schema, m)
 }
 
-impl Kind {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Kind::UnknownTransition => "unknown_transition",
-            Kind::MalformedMarking => "malformed_marking",
-            Kind::MalformedBindings => "malformed_bindings",
-            Kind::BindingShadowsState => "binding_shadows_state",
-            Kind::InsufficientTokens => "insufficient_tokens",
-            Kind::Inhibited => "inhibited",
-            Kind::CapacityExceeded => "capacity_exceeded",
-            Kind::GuardUntranslatable => "guard_untranslatable",
-            Kind::GuardError => "guard_error",
-            Kind::GuardFalse => "guard_false",
-            Kind::MissingBinding => "missing_binding",
-            Kind::UnsupportedArc => "unsupported_arc",
-            Kind::Underflow => "underflow",
-            Kind::Overflow => "overflow",
-            Kind::MarkingMismatch => "marking_mismatch",
-        }
-    }
+/// Decides whether firing `transition` with `bindings` takes `marking_in` to
+/// `marking_out`: `Ok(())` when the firing is valid, otherwise the first
+/// [`Violation`], checking in this order: the proposal is well formed; (a)
+/// the transition is enabled; the access modifier; (b) its guard; (c)
+/// `marking_out` is `marking_in` plus the transition's effect.
+pub fn validate_firing(
+    net: &Net,
+    marking_in: &Marking,
+    transition: &str,
+    bindings: &Bindings,
+    marking_out: &Marking,
+) -> Result<(), Violation> {
+    pflow_tokenmodel::firing::validate_firing(net, marking_in, transition, bindings, marking_out, &Cel)
 }
 
-impl std::fmt::Display for Kind {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.as_str())
-    }
+/// The output marking a valid firing must propose, in canonical form, or the
+/// [`Violation`] that makes any proposal invalid: what a client builds a
+/// transaction with, never what a validator trusts.
+pub fn propose_firing(
+    net: &Net,
+    marking_in: &Marking,
+    transition: &str,
+    bindings: &Bindings,
+) -> Result<Marking, Violation> {
+    pflow_tokenmodel::firing::propose_firing(net, marking_in, transition, bindings, &Cel)
 }
-
-/// Why a proposed firing is not valid. `at` names the place (or, for a
-/// binding kind, the binding; for a guard kind, the transition) the rule
-/// failed at; `detail` is for people and differs between implementations.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Violation {
-    pub kind: Kind,
-    pub at: String,
-    pub detail: String,
-}
-
-impl Violation {
-    pub fn new(kind: Kind, at: impl Into<String>, detail: impl Into<String>) -> Self {
-        Violation {
-            kind,
-            at: at.into(),
-            detail: detail.into(),
-        }
-    }
-}
-
-impl std::fmt::Display for Violation {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.kind.as_str())?;
-        if !self.at.is_empty() {
-            write!(f, " at {}", self.at)?;
-        }
-        if !self.detail.is_empty() {
-            write!(f, ": {}", self.detail)?;
-        }
-        Ok(())
-    }
-}
-
-impl std::error::Error for Violation {}

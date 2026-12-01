@@ -154,9 +154,11 @@ engine-repro-hosts:
 # ---- CEL validation (crates/pflow-cel) ----
 # The conformance vectors are committed byte for byte here and in go-pflow
 # (cel/testdata/conformance.json); both test suites pin the file's sha256.
-# verify-cel regenerates the file from the generator and fails on any
-# difference, runs the vectors, and, when go-pflow is checked out beside this
-# repo (GO_PFLOW), compares the two copies byte for byte.
+# verify-cel regenerates the file from the generator (release: the
+# standards vectors come from seeded walks) and fails on any difference,
+# runs the vectors through pflow-cel and through pflow_tokenmodel::Runtime,
+# and, when go-pflow is checked out beside this repo (GO_PFLOW), compares
+# the two copies byte for byte.
 GO_PFLOW ?= ../go-pflow
 CEL_VECTORS := crates/pflow-cel/testdata/conformance.json
 
@@ -164,8 +166,9 @@ CEL_VECTORS := crates/pflow-cel/testdata/conformance.json
 verify: verify-cel verify-solidity
 
 verify-cel:
-	cargo run -q -p pflow-cel --example gen_conformance | cmp - $(CEL_VECTORS)
+	cargo run -q --release -p pflow-cel --example gen_conformance | cmp - $(CEL_VECTORS)
 	cargo test -p pflow-cel
+	cargo test -p pflow-tokenmodel --test conformance_runtime
 	@if [ -f "$(GO_PFLOW)/cel/testdata/conformance.json" ]; then \
 		cmp $(CEL_VECTORS) "$(GO_PFLOW)/cel/testdata/conformance.json" && \
 		echo "conformance.json is byte-identical in $(GO_PFLOW)"; \
@@ -174,7 +177,7 @@ verify-cel:
 # Rewrites the vectors after a change to the generator. Then copy the file to
 # go-pflow's cel/testdata/ and update the pinned sha256 in both repos.
 cel-vectors:
-	cargo run -q -p pflow-cel --example gen_conformance > $(CEL_VECTORS)
+	cargo run -q --release -p pflow-cel --example gen_conformance > $(CEL_VECTORS)
 	sha256sum $(CEL_VECTORS)
 
 # pflow-solidity: generate every ERC example contract (and its production
