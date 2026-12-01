@@ -160,8 +160,10 @@ fn free_vars(sch: &Schema, action: &str) -> BTreeMap<String, Ty> {
             }
             t = *elem;
         }
-        let v = firing::arc_value_name(arc);
-        if firing::arc_literal(v).is_none() && v != "caller" && !place.is_token() {
+        let v = firing::arc_value_name(sch, arc, &Bindings::new());
+        // An input arc on a non-numeric place clears it: its value is unused.
+        let clears = arc.target == action && !value::class_of(sch, t.leaf()).is_numeric();
+        if firing::arc_literal(v).is_none() && v != "caller" && !place.is_token() && !clears {
             let ty = if arc.batch {
                 Ty::Array
             } else {
@@ -254,54 +256,88 @@ fn random_value(rng: &mut Rng, sch: &Schema, ty: &Ty, ints: &[i64]) -> Value {
 }
 
 /// Pins the bindings the guard defines by equality (`current ==
-/// allowances[caller][spender]`, `shares == …`, `s.total == total`), as a
-/// client builds a transaction; in a disjunction, the first branch that
-/// then holds.
-fn pin(sch: &Schema, g: &Node, m: &Marking, b: &mut Bindings, free: &BTreeMap<String, Ty>) {
-    for c in g.conjuncts() {
+/// allowances[caller][spender]`, `shares == …`, `s.total == total`, and
+/// `expr == x` as well as `x == expr`), as a client builds a transaction;
+/// in a disjunction, the first branch that then holds. With `track`, a
+/// binding pinned once stays pinned, so a chain (`from == caller &&
+/// owners[t] == from`, read backwards) pins `from` from the owner and then
+/// `caller` from `from`.
+#[allow(clippy::too_many_arguments)]
+fn pin(
+    sch: &Schema,
+    g: &Node,
+    m: &Marking,
+    b: &mut Bindings,
+    free: &BTreeMap<String, Ty>,
+    rev: bool,
+    track: bool,
+    boundary: bool,
+    pinned: &mut BTreeSet<String>,
+) {
+    let mut cs = g.conjuncts();
+    if rev {
+        cs.reverse();
+    }
+    for c in cs {
         match c {
             Node::Binary { op, left, right } if op == "==" => {
-                // `expr == x` pins x as `x == expr` does.
-                let (left, right) = match (left.as_ref(), right.as_ref()) {
-                    (l, Node::Identifier(x))
-                        if free.contains_key(x)
-                            && !matches!(l, Node::Identifier(y) if free.contains_key(y)) =>
-                    {
-                        (right, left)
-                    }
-                    _ => (left, right),
+                let can = |x: &str, pinned: &BTreeSet<String>| {
+                    free.contains_key(x) && !(track && pinned.contains(x))
                 };
-                let target = match left.as_ref() {
-                    Node::Identifier(x) if free.contains_key(x) => Some((x.clone(), None)),
-                    Node::Field { object, field } => match object.as_ref() {
-                        Node::Identifier(x) if free.contains_key(x) => {
-                            Some((x.clone(), Some(field.clone())))
-                        }
+                let target = |n: &Node| -> Option<(String, Option<String>)> {
+                    match n {
+                        Node::Identifier(x) => Some((x.clone(), None)),
+                        Node::Field { object, field } => match object.as_ref() {
+                            Node::Identifier(x) => Some((x.clone(), Some(field.clone()))),
+                            _ => None,
+                        },
                         _ => None,
-                    },
-                    _ => None,
+                    }
                 };
-                if let Some((x, field)) = target {
-                    if let Ok(v) = eval::eval_value(right, sch, m, b) {
-                        match field {
-                            None => {
-                                b.insert(x, v);
+                for (lhs, rhs) in [(left, right), (right, left)] {
+                    let Some((x, field)) = target(lhs) else { continue };
+                    if !can(&x, pinned) {
+                        continue;
+                    }
+                    let Ok(v) = eval::eval_value(rhs, sch, m, b) else { continue };
+                    match field {
+                        None => {
+                            b.insert(x.clone(), v);
+                        }
+                        Some(f) => match b.get_mut(&x) {
+                            Some(Value::Object(o)) => {
+                                o.insert(f, v);
                             }
-                            Some(f) => {
-                                if let Some(Value::Object(o)) = b.get_mut(&x) {
-                                    o.insert(f, v);
-                                }
-                            }
+                            _ => continue,
+                        },
+                    }
+                    pinned.insert(x);
+                    break;
+                }
+            }
+            // At the boundary: `x <= e` (or `e >= x`) pins x := e.
+            Node::Binary { op, left, right } if boundary && (op == "<=" || op == ">=") => {
+                let (x, e) = if op == "<=" { (left, right) } else { (right, left) };
+                if let Node::Identifier(x) = x.as_ref() {
+                    if free.contains_key(x) && !(track && pinned.contains(x)) {
+                        if let Ok(v) = eval::eval_value(e, sch, m, b) {
+                            b.insert(x.clone(), v);
+                            pinned.insert(x.clone());
                         }
                     }
                 }
             }
+            // A bare boolean conjunct over a free binding: make it hold.
+            Node::Unary { op, operand } if op == "!" => set_bool(operand, false, b, free),
+            Node::Field { .. } | Node::Identifier(_) => set_bool(c, true, b, free),
             Node::Binary { op, left, right } if op == "||" => {
                 for branch in [left, right] {
                     let mut trial = b.clone();
-                    pin(sch, branch, m, &mut trial, free);
+                    let mut tp = pinned.clone();
+                    pin(sch, branch, m, &mut trial, free, false, track, boundary, &mut tp);
                     if eval::eval_guard(branch, sch, m, &trial) == Ok(true) {
                         *b = trial;
+                        *pinned = tp;
                         break;
                     }
                 }
@@ -339,6 +375,28 @@ pub fn propose_bindings(rng: &mut Rng, rt: &Runtime, action: &str) -> Bindings {
         b.insert(d.name.clone(), v);
     }
     if let Ok(Some(g)) = acl::effective_guard(sch, a) {
+        // A free integer that indexes a place (`schedules[tokenId]`) is
+        // mostly one of the keys the place holds.
+        for (name, ty) in &free {
+            if *ty != Ty::Int || !rng.chance(70) {
+                continue;
+            }
+            let mut keys: Vec<i64> = Vec::new();
+            g.walk(&mut |n| {
+                if let Node::Index { object, index } = n {
+                    if let (Node::Identifier(p), Node::Identifier(x)) = (object.as_ref(), index.as_ref()) {
+                        if x == name && sch.state_by_id(p).is_some() {
+                            if let Some(Value::Object(o)) = m.get(p) {
+                                keys.extend(o.keys().filter_map(|k| k.parse::<i64>().ok()));
+                            }
+                        }
+                    }
+                }
+            });
+            if !keys.is_empty() {
+                b.insert(name.clone(), json!(*rng.pick(&keys)));
+            }
+        }
         // Half the time the transaction comes from whoever the guard asks
         // for (the owner of the token, the role holder): caller is pinned
         // like any other binding.
@@ -346,8 +404,21 @@ pub fn propose_bindings(rng: &mut Rng, rt: &Runtime, action: &str) -> Bindings {
         if rng.chance(50) {
             pinnable.insert("caller".into(), Ty::Address);
         }
-        pin(sch, &g, &m, &mut b, &pinnable);
-        pin(sch, &g, &m, &mut b, &pinnable);
+        // Declared bindings (a view's value) are the client's to supply too.
+        for d in &a.bindings {
+            if d.typ != "bool" {
+                pinnable.insert(d.name.clone(), Ty::Int);
+            }
+        }
+        let boundary = rng.chance(50);
+        let mut pinned = BTreeSet::new();
+        if rng.chance(50) {
+            pin(sch, &g, &m, &mut b, &pinnable, false, false, boundary, &mut pinned);
+            pin(sch, &g, &m, &mut b, &pinnable, false, false, boundary, &mut pinned);
+        } else {
+            pin(sch, &g, &m, &mut b, &pinnable, true, true, boundary, &mut pinned);
+            pin(sch, &g, &m, &mut b, &pinnable, false, true, boundary, &mut pinned);
+        }
     }
     b
 }
@@ -367,4 +438,22 @@ fn identifiers(n: &Node) -> BTreeSet<String> {
 /// more actions.
 pub fn steps_for(s: &Standard) -> usize {
     (25 * s.schema.actions.len()).max(250)
+}
+
+fn set_bool(n: &Node, v: bool, b: &mut Bindings, free: &BTreeMap<String, Ty>) {
+    match n {
+        Node::Identifier(x) if matches!(free.get(x), Some(Ty::Bool)) => {
+            b.insert(x.clone(), json!(v));
+        }
+        Node::Field { object, field } => {
+            if let Node::Identifier(x) = object.as_ref() {
+                if free.contains_key(x) {
+                    if let Some(Value::Object(o)) = b.get_mut(x) {
+                        o.insert(field.clone(), json!(v));
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
 }

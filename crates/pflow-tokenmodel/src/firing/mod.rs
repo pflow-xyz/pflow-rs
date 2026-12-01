@@ -27,8 +27,9 @@
 //!    against `int64` overflow and, for an unsigned type, underflow; any
 //!    other type (address, bytes32, bool, string, struct) is assigned
 //!    (output) or cleared to its zero (input). The value is a binding named
-//!    by [`Arc::value`] (default `amount`) or a literal: an integer,
-//!    `true` or `false`. A keyless arc on a scalar place applies to the
+//!    by [`Arc::value`] or a literal (an integer, `true` or `false`); a
+//!    value-less arc carries `to` into an address place, `isApproved` (or
+//!    `true`) into a bool place, `amount` otherwise. A keyless arc on a scalar place applies to the
 //!    place itself. A batch arc ([`Arc::batch`]) applies once per element
 //!    of its array bindings.
 //!
@@ -433,12 +434,24 @@ pub fn propose(
     Ok(canonical(s, &next))
 }
 
-/// The value name an arc carries: [`Arc::value`], or `amount` when empty.
-pub fn arc_value_name(arc: &Arc) -> &str {
-    if arc.value.is_empty() {
-        "amount"
-    } else {
-        arc.value.as_str()
+/// The value name an arc carries: [`Arc::value`] or, when it names none,
+/// the default for the place's value type, as every contract backend reads
+/// a value-less arc: `to` into an address place, `isApproved` (when the
+/// transaction binds it, else the literal `true`) into a bool place, and
+/// `amount` otherwise.
+pub fn arc_value_name<'a>(schema: &Schema, arc: &'a Arc, binds: &Bindings) -> &'a str {
+    if !arc.value.is_empty() {
+        return arc.value.as_str();
+    }
+    let place = schema
+        .state_by_id(&arc.target)
+        .or_else(|| schema.state_by_id(&arc.source));
+    let leaf = place.map(|st| state_type(st).leaf().to_string());
+    match leaf.as_deref().map(|l| class_of(schema, l)) {
+        Some(LeafClass::Address) => "to",
+        Some(LeafClass::Bool) if binds.contains_key("isApproved") => "isApproved",
+        Some(LeafClass::Bool) => "true",
+        _ => "amount",
     }
 }
 
@@ -461,7 +474,7 @@ fn apply_batch_arc(
     binds: &Bindings,
     output: bool,
 ) -> Result<(), Violation> {
-    let vname = arc_value_name(arc);
+    let vname = arc_value_name(schema, arc, binds);
     let names: Vec<&str> = arc
         .keys
         .iter()
@@ -568,7 +581,7 @@ fn apply_data_arc(
     let class = class_of(schema, t.leaf());
 
     // The value the arc carries: a literal, or a binding.
-    let vname = arc_value_name(arc);
+    let vname = arc_value_name(schema, arc, binds);
     let value: Option<Value> = arc_literal(vname).or_else(|| binds.get(vname).cloned());
     let numeric = class.is_numeric();
     if value.is_none() && (numeric || output) {

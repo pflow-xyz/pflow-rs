@@ -112,7 +112,7 @@ fn every_standard_validates() {
                 .keys
                 .iter()
                 .map(String::as_str)
-                .chain([firing::arc_value_name(arc)])
+                .chain([firing::arc_value_name(sch, arc, &Bindings::new())])
             {
                 assert!(
                     sch.state_by_id(n).is_none(),

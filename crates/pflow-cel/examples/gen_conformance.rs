@@ -1,21 +1,39 @@
 //! Writes `testdata/conformance.json`, the language-neutral conformance
-//! vectors pflow-cel and go-pflow's `cel` package are both held to:
+//! vectors pflow-cel, go-pflow's `cel` package and
+//! `pflow_tokenmodel::Runtime` are all held to:
 //!
 //! ```text
-//! cargo run -p pflow-cel --example gen_conformance > crates/pflow-cel/testdata/conformance.json
+//! cargo run --release -p pflow-cel --example gen_conformance > crates/pflow-cel/testdata/conformance.json
 //! ```
 //!
-//! Every verdict and every output marking below is written by hand, from
-//! the arcs and guards of the net it names, not computed by the
-//! implementation under test. Two sections are produced by this crate and
-//! then reviewed: `guards` (the CEL text of every guard in every net, which
-//! go-pflow must reproduce byte for byte) and `initial_markings`.
+//! Version 2. Two kinds of vectors:
+//!
+//! - the hand-written ones (`firings()`, kept from version 1): every verdict
+//!   and every output marking is written by hand, from the arcs and guards
+//!   of the net it names, not computed by the implementation under test;
+//! - the canonical standards' (`pflow/*`, from `standards::all()`):
+//!   generated from seeded walks ([`standards_vectors`]), each with the
+//!   expectation the native evaluator computes, and the generator stops if
+//!   pflow-cel's CEL disagrees. Per standard: a valid firing of every
+//!   transition; for an access-guarded one, the same transaction from a
+//!   stranger, the admin and the minter; for one with declared bindings,
+//!   each missing and each bool or clock binding turned against it; one
+//!   refusal of each kind the walks met; one tampered output. Plus
+//!   hand-built int64 boundary vectors.
+//!
+//! `guards` (the CEL text of every guard and access conjunct, which go-pflow
+//! must reproduce byte for byte) and `initial_markings` are produced by
+//! this crate and reviewed.
 //!
 //! After regenerating, copy the file byte for byte to go-pflow's
 //! `cel/testdata/conformance.json` and update the pinned sha256 in both
 //! repos (`tests/conformance.rs` here, `cel/conformance_test.go` there).
 
-use pflow_cel::{action_guard_cel, initial_marking, Net};
+use std::collections::BTreeMap;
+
+use pflow_cel::{action_access_cel, action_guard_cel, initial_marking, Bindings, Marking, Net};
+use pflow_tokenmodel::firing;
+use pflow_tokenmodel::standards::{self, walk, Standard};
 use pflow_tokenmodel::{erc, Schema};
 use serde_json::{json, Map, Value};
 
@@ -29,8 +47,8 @@ fn gate() -> Net {
     let schema: Schema = serde_json::from_value(json!({
         "name": "Gate",
         "states": [
-            {"id": "ready", "kind": "token", "initial": 2, "type": "int"},
-            {"id": "done", "kind": "token", "type": "int"},
+            {"id": "ready", "kind": "token", "initial": 2, "type": "int", "capacity": 3},
+            {"id": "done", "kind": "token", "type": "int", "capacity": 3},
             {"id": "lock", "kind": "token", "type": "int"},
             {"id": "permit", "kind": "token", "initial": 2, "type": "int"}
         ],
@@ -48,10 +66,7 @@ fn gate() -> Net {
         ]
     }))
     .unwrap();
-    let mut net = Net::new(schema);
-    net.capacity.insert("ready".into(), 3);
-    net.capacity.insert("done".into(), 3);
-    net
+    Net::new(schema)
 }
 
 /// A data net whose guards exercise arithmetic, comparison, strings, bools,
@@ -260,9 +275,9 @@ fn firings() -> Vec<Firing> {
         f("erc721-noncanonical-key", "integer keys are canonical decimal", E721, "mint",
           json!({"tokenId": 8, "to": A}), json!({"owners": {"07": A}}),
           json!({"owners": {"07": A, "8": A}, "balances": {A: 1}}), Some(("malformed_marking", "owners"))),
-        f("erc721-go-pflow-mint", "go-pflow's ERC-721 arcs carry no value, so mint assigns the default `amount` to an address map", G721, "mint",
+        f("erc721-go-pflow-mint", "go-pflow's ERC-721 arcs carry no value: into the address map owners the default is `to`, into balances `amount`", G721, "mint",
           json!({"tokenId": 7, "to": A, "amount": 1}), json!({}),
-          json!({"owners": {"7": A}, "balances": {A: 1}}), Some(("malformed_bindings", "amount"))),
+          json!({"owners": {"7": A}, "balances": {A: 1}}), None),
         // ---- ERC-1155 (go-pflow) ----
         f("erc1155-transfer-by-operator", "4 of token 1 from A to B by A's operator C", E1155, "safeTransferFrom",
           json!({"tokenId": 1, "from": A, "to": B, "caller": C, "amount": 4}),
@@ -371,8 +386,223 @@ fn firings() -> Vec<Firing> {
     ]
 }
 
+/// A vector the standards section generates: its expectation is what
+/// `pflow_tokenmodel::firing` (Runtime's native evaluator) answers, and the
+/// generator stops if pflow-cel answers differently.
+struct Gen {
+    name: String,
+    note: String,
+    net: String,
+    transition: String,
+    bindings: Bindings,
+    marking_in: Marking,
+    marking_out: Marking,
+    expect: Option<(String, String)>,
+}
+
+fn expected(net: &Net, m: &Marking, t: &str, b: &Bindings) -> (Marking, Option<(String, String)>) {
+    let native = firing::propose_firing(net, m, t, b, &firing::Native);
+    let cel = pflow_cel::propose_firing(net, m, t, b);
+    match (&native, &cel) {
+        (Ok(x), Ok(y)) if x == y => {}
+        (Err(x), Err(y)) if x.kind == y.kind && x.at == y.at => {}
+        _ => panic!("{t}: native {native:?} but CEL {cel:?}\nmarking {m:?}\nbindings {b:?}"),
+    }
+    match native {
+        Ok(out) => (out, None),
+        Err(v) => (firing::canonical(&net.schema, m), Some((v.kind.as_str().to_string(), v.at))),
+    }
+}
+
+fn gen(name: String, note: &str, key: &str, net: &Net, t: &str, m: &Marking, b: &Bindings) -> Gen {
+    let (out, exp) = expected(net, m, t, b);
+    Gen {
+        name,
+        note: note.to_string(),
+        net: key.to_string(),
+        transition: t.to_string(),
+        bindings: b.clone(),
+        marking_in: m.clone(),
+        marking_out: out,
+        expect: exp,
+    }
+}
+
+fn size(v: &impl serde::Serialize) -> usize {
+    serde_json::to_string(v).unwrap().len()
+}
+
+/// The first leaf of a value, changed: a number + 1, a string to another
+/// address, a bool flipped.
+fn tamper(v: &mut Value) -> bool {
+    match v {
+        Value::Number(n) => {
+            *v = json!(n.as_i64().unwrap() + 1);
+            true
+        }
+        Value::String(_) => {
+            *v = json!(walk::STRANGER);
+            true
+        }
+        Value::Bool(b) => {
+            *b = !*b;
+            true
+        }
+        Value::Object(m) => m.values_mut().any(tamper),
+        _ => false,
+    }
+}
+
+/// The vectors for one standard: from seeded walks, for every transition
+/// the smallest valid firing found; for an access-guarded one, the same
+/// transaction from other callers (a stranger, the admin, the minter); for
+/// one with declared bindings, each missing and each bool or clock binding
+/// against it; one refused firing of each violation kind the walks met;
+/// one tampered output.
+fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
+    let mut valid: BTreeMap<String, (Marking, Bindings)> = BTreeMap::new();
+    let mut refused: BTreeMap<String, (String, Marking, Bindings)> = BTreeMap::new();
+    for seed in 1..=80u64 {
+        walk::walk(s, seed, walk::steps_for(s), &mut |_, st| {
+            let cand = (st.before.clone(), st.bindings.clone());
+            match st.result {
+                Ok(()) => {
+                    let e = valid.entry(st.action.to_string()).or_insert_with(|| cand.clone());
+                    if size(&cand) < size(e) {
+                        *e = cand;
+                    }
+                }
+                Err(v) => {
+                    let k = v.kind.as_str().to_string();
+                    let c = (st.action.to_string(), cand.0, cand.1);
+                    let e = refused.entry(k).or_insert_with(|| c.clone());
+                    if size(&(&c.1, &c.2)) < size(&(&e.1, &e.2)) {
+                        *e = c;
+                    }
+                }
+            }
+        });
+    }
+    let n = s.name();
+    let mut out = Vec::new();
+    let mut tampered = false;
+    for a in &net.schema.actions {
+        let t = a.id.as_str();
+        let (m, b) = valid
+            .get(t)
+            .unwrap_or_else(|| panic!("{key}: no valid firing of {t} found"))
+            .clone();
+        let v = gen(format!("{n}/{t}/valid"), "a firing a seeded walk made", key, net, t, &m, &b);
+        assert!(v.expect.is_none(), "{key} {t}: {:?}", v.expect);
+        if !tampered {
+            if let Some(st) = net.schema.states.iter().find(|st| v.marking_in.get(&st.id) != v.marking_out.get(&st.id)) {
+                let mut bad = v.marking_out.clone();
+                let place = bad.get_mut(&st.id).unwrap();
+                if tamper(place) {
+                    tampered = true;
+                    let exp = firing::validate_firing(net, &m, t, &b, &bad, &firing::Native).unwrap_err();
+                    assert_eq!(exp.kind, firing::Kind::MarkingMismatch);
+                    out.push(Gen {
+                        name: format!("{n}/{t}/tampered-output"),
+                        note: format!("the valid firing's output with {} changed", st.id),
+                        net: key.into(),
+                        transition: t.into(),
+                        bindings: b.clone(),
+                        marking_in: m.clone(),
+                        marking_out: bad,
+                        expect: Some((exp.kind.as_str().into(), exp.at)),
+                    });
+                }
+            }
+        }
+        out.push(v);
+        if !a.access.is_empty() {
+            let who = b.get("caller").cloned().unwrap_or(Value::Null);
+            for (label, addr) in [("stranger", walk::STRANGER), ("admin", walk::ADMIN), ("minter", walk::MINTER)] {
+                if who == json!(addr) {
+                    continue;
+                }
+                let mut b2 = b.clone();
+                b2.insert("caller".into(), json!(addr));
+                let g = gen(format!("{n}/{t}/caller-{label}"), &format!("{} from the {label}", a.access), key, net, t, &m, &b2);
+                if label == "stranger" {
+                    assert_eq!(g.expect.as_ref().map(|e| e.0.as_str()), Some("unauthorized"), "{key} {t}");
+                }
+                out.push(g);
+            }
+        }
+        for d in &a.bindings {
+            let mut b2 = b.clone();
+            b2.remove(&d.name);
+            out.push(gen(format!("{n}/{t}/without-{}", d.name), &format!("the declared {:?} binding {} missing", d.source, d.name), key, net, t, &m, &b2));
+            let flipped = match (d.typ.as_str(), d.source) {
+                ("bool", _) => Some(json!(false)),
+                (_, pflow_tokenmodel::schema::BindingSource::Clock) => Some(json!(1_000_000_000_000i64)),
+                _ => None,
+            };
+            if let Some(x) = flipped {
+                let mut b2 = b.clone();
+                b2.insert(d.name.clone(), x.clone());
+                out.push(gen(format!("{n}/{t}/{}-{x}", d.name), &format!("{} = {x}", d.name), key, net, t, &m, &b2));
+            }
+        }
+    }
+    for (kind, (t, m, b)) in &refused {
+        let g = gen(format!("{n}/{t}/{kind}"), "a refusal a seeded walk met", key, net, t, m, b);
+        assert_eq!(g.expect.as_ref().map(|e| &e.0), Some(kind), "{key} {t}");
+        out.push(g);
+    }
+    out
+}
+
+/// Hand-built vectors at the int64 boundary.
+fn boundary_vectors(nets: &BTreeMap<String, Net>) -> Vec<Gen> {
+    let mut out = Vec::new();
+    let e20 = &nets["pflow/ERC20"];
+    let k = "pflow/ERC20";
+    let mut m = initial_marking(e20).unwrap();
+    let mint = |amount: i64| -> Bindings {
+        serde_json::from_value(json!({"caller": walk::MINTER, "to": walk::B, "amount": amount})).unwrap()
+    };
+    let g = gen("ERC20/mint/int64-max".into(), "mint 2^63-1: the largest value", k, e20, "mint", &m, &mint(i64::MAX));
+    assert!(g.expect.is_none());
+    m = g.marking_out.clone();
+    out.push(g);
+    let g = gen("ERC20/mint/int64-overflow".into(), "one more past 2^63-1 is refused, not wrapped", k, e20, "mint", &m, &mint(1));
+    assert_eq!(g.expect.as_ref().unwrap().0, "overflow");
+    out.push(g);
+    let tr: Bindings = serde_json::from_value(json!({"caller": walk::B, "to": walk::C, "value": i64::MAX})).unwrap();
+    let g = gen("ERC20/transfer/int64-max".into(), "move the whole 2^63-1 balance", k, e20, "transfer", &m, &tr);
+    assert!(g.expect.is_none());
+    out.push(g);
+
+    let v = &nets["pflow/ERC4626"];
+    let k = "pflow/ERC4626";
+    let big = 1i64 << 62;
+    let m: Marking = serde_json::from_value(json!({
+        "assetBalances": {walk::B: big}, "assetSupply": big + 3,
+        "totalAssets": 3, "totalSupply": 3, "balances": {walk::C: 3},
+        "owner": walk::ADMIN
+    })).unwrap();
+    let b: Bindings = serde_json::from_value(json!({"caller": walk::B, "assets": big, "receiver": walk::B, "shares": 0})).unwrap();
+    let g = gen("ERC4626/deposit/guard-overflow".into(), "assets * (totalSupply + 1) leaves int64: the guard errs", k, v, "deposit", &m, &b);
+    assert_eq!(g.expect.as_ref().unwrap().0, "guard_error");
+    out.push(g);
+    let b: Bindings = serde_json::from_value(json!({"caller": walk::B, "assets": 2, "receiver": walk::B, "shares": 2})).unwrap();
+    let g = gen("ERC4626/deposit/rounding".into(), "2 * (3 + 1) / (3 + 1) = 2 shares", k, v, "deposit", &m, &b);
+    assert!(g.expect.is_none());
+    out.push(g);
+    out
+}
+
 fn main() {
-    let nets = nets();
+    let mut nets: Vec<(String, Net)> = nets();
+    let standards = standards::all();
+    for s in &standards {
+        let schema = s.schema.instantiate(&walk::genesis_args()).unwrap();
+        nets.push((s.id.clone(), Net::new(schema)));
+    }
+    let by_key: BTreeMap<String, Net> = nets.iter().cloned().collect();
     let mut net_map = Map::new();
     for (name, net) in &nets {
         net_map.insert(name.clone(), serde_json::to_value(net).unwrap());
@@ -381,14 +611,24 @@ fn main() {
     let mut guards = Vec::new();
     for (name, net) in &nets {
         for a in &net.schema.actions {
-            if a.guard.trim().is_empty() {
+            if a.guard.trim().is_empty() && a.access.is_empty() {
                 continue;
             }
-            let mut g = json!({"net": name, "transition": a.id, "guard": a.guard});
-            match action_guard_cel(&net.schema, &a.id) {
-                Ok(Some(cel)) => g["cel"] = json!(cel),
-                Ok(None) => unreachable!(),
-                Err(_) => g["error"] = json!("guard_untranslatable"),
+            let mut g = json!({
+                "net": name, "transition": a.id,
+                "transition_id": format!("{name}#transition:{}", a.id),
+            });
+            if !a.guard.trim().is_empty() {
+                g["guard"] = json!(a.guard);
+                match action_guard_cel(&net.schema, &a.id) {
+                    Ok(Some(cel)) => g["cel"] = json!(cel),
+                    Ok(None) => unreachable!(),
+                    Err(_) => g["error"] = json!("guard_untranslatable"),
+                }
+            }
+            if !a.access.is_empty() {
+                g["access"] = json!(a.access);
+                g["access_cel"] = json!(action_access_cel(&net.schema, &a.id).unwrap().unwrap());
             }
             guards.push(g);
         }
@@ -399,7 +639,7 @@ fn main() {
         .map(|(name, net)| json!({"net": name, "marking": initial_marking(net).unwrap()}))
         .collect();
 
-    let firings: Vec<Value> = firings()
+    let mut firings: Vec<Value> = firings()
         .into_iter()
         .map(|x| {
             let expect = match x.expect {
@@ -408,21 +648,43 @@ fn main() {
             };
             json!({
                 "name": x.name, "note": x.note, "net": x.net, "transition": x.transition,
+                "transition_id": format!("{}#transition:{}", x.net, x.transition),
                 "bindings": x.bindings, "marking_in": x.marking_in, "marking_out": x.marking_out,
                 "expect": expect,
             })
         })
         .collect();
+    let mut generated = Vec::new();
+    for s in &standards {
+        generated.extend(standards_vectors(s, &s.id, &by_key[&s.id]));
+    }
+    generated.extend(boundary_vectors(&by_key));
+    for x in generated {
+        let expect = match x.expect {
+            None => json!({"valid": true}),
+            Some((kind, at)) => json!({"valid": false, "violation": kind, "at": at}),
+        };
+        firings.push(json!({
+            "name": x.name, "note": x.note, "net": x.net, "transition": x.transition,
+            "transition_id": format!("{}#transition:{}", x.net, x.transition),
+            "bindings": x.bindings, "marking_in": x.marking_in, "marking_out": x.marking_out,
+            "expect": expect,
+        }));
+    }
 
     let doc = json!({
-        "about": "pflow CEL validation conformance vectors. Committed byte for byte in pflow-rs \
+        "about": "pflow CEL validation conformance vectors, version 2. Committed byte for byte in pflow-rs \
                   (crates/pflow-cel/testdata) and go-pflow (cel/testdata); both test suites pin its \
                   sha256. Generated by pflow-rs: cargo run -p pflow-cel --example gen_conformance. \
-                  A firing is valid iff (a) marking_in enables the transition, (b) its guard, in CEL, \
-                  holds over marking_in and the bindings, and (c) marking_out is marking_in plus the \
-                  transition's effect. Absent places and map entries hold their type's zero value. \
-                  `guards` is the CEL text each implementation must write, byte for byte.",
-        "version": 1,
+                  A firing is valid iff (a) marking_in enables the transition, the caller passes its \
+                  access modifier (else `unauthorized`), (b) its guard, in CEL, holds over marking_in and \
+                  the bindings, and (c) marking_out is marking_in plus the transition's effect. Absent \
+                  places and map entries hold their type's zero value. `guards` is the CEL text each \
+                  implementation must write, byte for byte (`access_cel` for the access conjunct). The \
+                  pflow/* nets are pflow_tokenmodel::standards::all(), instantiated with the genesis \
+                  arguments of standards::walk; their vectors come from seeded walks and are checked \
+                  against both the native evaluator and CEL when generated. See docs/standards.md.",
+        "version": 2,
         "nets": net_map,
         "guards": guards,
         "initial_markings": initial,

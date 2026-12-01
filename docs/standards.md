@@ -105,6 +105,10 @@ guard evaluator differs (CEL text on cel-rust, or `firing::Native`). The rules:
 - an address, bytes32, bool, string or struct place is assigned (output) or
   cleared to its zero (input);
 - a keyless arc on a scalar place applies to the place itself;
+- an arc that names no value carries `to` into an address place,
+  `isApproved` (or `true` when unbound) into a bool place, and `amount`
+  otherwise, as every contract backend reads it. The canonical schemas
+  name every value anyway;
 - input arcs are applied, then output arcs, each in schema order.
 
 `Runtime::fire(action, bindings)` applies a firing with these rules
