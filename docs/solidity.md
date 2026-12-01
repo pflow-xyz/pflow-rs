@@ -520,8 +520,25 @@ constructor events agree.
 The ERC721 differential found one fault, fixed with it: the generated
 `balanceOf(address(0))` returned 0, where OZ reverts
 `ERC721InvalidOwner(address(0))` and EIP-721 says queries about the zero
-address throw. The emitter now writes that check for every net that
-declares `ERC721InvalidOwner` (ERC721, 4907, 5192, 5725).
+address throw. The emitter writes that check where `balanceOf(address)`
+reads the ERC-721 part's balances: the unprefixed `balances` beside the
+unprefixed `owners` (ERC721, 4907, 5192, 5725). A declared error does not
+place the rule: Combined declares `ERC721InvalidOwner` for its `vest*`
+ERC-721, but its `balanceOf(address)` is the ERC-20 part's, and OZ's
+`ERC20.balanceOf(address(0))` is 0 (found by pflow-cosmwasm's OZ-query
+oracle; `test_combined_balance_of_zero_is_the_erc20s` in
+`Views.differential.t.sol`, `balance_of_zero_follows_the_part` in
+`tests/standards.rs`). The other views that raise a declared error do so
+only beside a place that one standard alone has (`owners` for
+`ERC721NonexistentToken`, ERC-1155's `balances` for
+`ERC1155InvalidArrayLength`).
+
+The same oracle found that `getRoleMember(role, index)` with `index` at or
+past `getRoleMemberCount(role)` returned address(0), where OZ's
+AccessControlEnumerable reads `EnumerableSet.at`, `_values[index]`, and so
+reverts `Panic(0x32)` (array out of bounds). The generated contract now
+reverts with the same data, and the AccessControlEnumerable differential's
+state check queries at the count, one past it and at `type(uint256).max`.
 
 ### Mutants
 

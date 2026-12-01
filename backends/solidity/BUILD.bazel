@@ -117,7 +117,7 @@ genrule(
 ]
 
 # The standards each cross-standard test imports (from ../src/<Name>.sol).
-_VIEWS = ["AccessControl", "AccessControlEnumerable", "ERC20", "ERC721", "ERC1155", "ERC1363", "ERC4907", "ERC5192"]
+_VIEWS = ["AccessControl", "AccessControlEnumerable", "ERC20", "ERC721", "ERC1155", "ERC1363", "ERC4907", "ERC5192", "Combined"]
 
 _WRAPPERS = ["ERC721", "ERC2612", "ERC1363", "ERC4626", "ERC5725"]
 

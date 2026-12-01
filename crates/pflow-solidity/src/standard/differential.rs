@@ -533,7 +533,7 @@ fn file(s: &Std) -> String {
         );
         f.push_str("        for (uint256 r = 0; r < rs.length; ++r) {\n            require(a.getRoleAdmin(rs[r]) == b.getRoleAdmin(rs[r]), \"getRoleAdmin\");\n            for (uint256 i = 0; i < who.length; ++i) require(a.hasRole(rs[r], who[i]) == b.hasRole(rs[r], who[i]), \"hasRole\");\n");
         if enumerable {
-            f.push_str("            uint256 count = a.getRoleMemberCount(rs[r]);\n            require(count == b.getRoleMemberCount(rs[r]), \"getRoleMemberCount\");\n            for (uint256 i = 0; i < count; ++i) require(a.getRoleMember(rs[r], i) == b.getRoleMember(rs[r], i), \"getRoleMember\");\n");
+            f.push_str("            uint256 count = a.getRoleMemberCount(rs[r]);\n            require(count == b.getRoleMemberCount(rs[r]), \"getRoleMemberCount\");\n            for (uint256 i = 0; i < count; ++i) require(a.getRoleMember(rs[r], i) == b.getRoleMember(rs[r], i), \"getRoleMember\");\n            // Past the count: OZ's EnumerableSet.at is Panic(0x32), the same revert data.\n            sameView(abi.encodeWithSignature(\"getRoleMember(bytes32,uint256)\", rs[r], count), \"getRoleMember at the count\");\n            sameView(abi.encodeWithSignature(\"getRoleMember(bytes32,uint256)\", rs[r], count + 1), \"getRoleMember past the count\");\n            sameView(abi.encodeWithSignature(\"getRoleMember(bytes32,uint256)\", rs[r], type(uint256).max), \"getRoleMember at the largest index\");\n");
         }
         f.push_str("        }\n");
     }
@@ -798,6 +798,7 @@ import {ERC4907 as NetERC4907} from "../src/ERC4907.sol";
 import {ERC5192 as NetERC5192} from "../src/ERC5192.sol";
 import {AccessControl as NetAccessControl} from "../src/AccessControl.sol";
 import {AccessControlEnumerable as NetAccessControlEnumerable} from "../src/AccessControlEnumerable.sol";
+import {Combined as NetCombined} from "../src/Combined.sol";
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import {ERC721Burnable} from "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol";
@@ -939,6 +940,21 @@ contract ViewsDifferentialTest {
         require(eq(oz.name(), net.name()) && eq(oz.symbol(), net.symbol()), "name, symbol");
         require(oz.decimals() == net.decimals(), "decimals");
         same165(address(oz), address(net));
+    }
+
+    /// Combined's balanceOf(address) is its ERC-20 part's, which OZ answers
+    /// with 0 for address(0), though the net also declares ERC721InvalidOwner
+    /// (its vest* ERC-721); the ERC-721's rule stays with the ERC-721.
+    function test_combined_balance_of_zero_is_the_erc20s() public {
+        OzERC20Views oz = new OzERC20Views(NAME, SYMBOL);
+        NetCombined net = new NetCombined(ADMIN, MINTER, NAME, SYMBOL, 18);
+        bytes memory q = abi.encodeWithSignature("balanceOf(address)", address(0));
+        (bool okA, bytes memory a) = call(address(oz), q);
+        (bool okB, bytes memory b) = call(address(net), q);
+        require(okA && okB && keccak256(a) == keccak256(b) && abi.decode(b, (uint256)) == 0, "ERC-20 balanceOf(address(0)) is 0");
+        NetERC721 t721 = new NetERC721(ADMIN, MINTER, NAME, SYMBOL, BASE);
+        (okB, b) = call(address(t721), q);
+        require(!okB && keccak256(b) == keccak256(abi.encodeWithSignature("ERC721InvalidOwner(address)", address(0))), "ERC-721 balanceOf(address(0)) reverts");
     }
 
     function test_erc721_views() public {
