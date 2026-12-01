@@ -50,7 +50,10 @@ impl Var {
 }
 
 pub fn needs_location(ty: &str) -> bool {
-    ty.ends_with("[]") || ty == "bytes" || ty == "string" || ty.chars().next().is_some_and(|c| c.is_ascii_uppercase())
+    ty.ends_with("[]")
+        || ty == "bytes"
+        || ty == "string"
+        || ty.chars().next().is_some_and(|c| c.is_ascii_uppercase())
 }
 
 /// How a pinned argument is derived from the input marking.
@@ -66,7 +69,11 @@ pub enum Derivation {
     /// `M[k..][x] == E` with `M` a map to addresses keyed last by an
     /// integer: `x` is where `E` sits, from the inverse index the contract
     /// keeps for `M`.
-    Inverse { place: String, keys: Vec<Node>, value: Node },
+    Inverse {
+        place: String,
+        keys: Vec<Node>,
+        value: Node,
+    },
 }
 
 /// A declared `view` binding the contract computes.
@@ -196,10 +203,20 @@ pub const SIGS: &[Sig] = &[
         "owner spender value deadline v:uint8 r:bytes32 s:bytes32",
     ),
     sig_r("transferAndCall", "to value data:bytes", "bool", "true"),
-    sig_r("transferFromAndCall", "from to value data:bytes", "bool", "true"),
+    sig_r(
+        "transferFromAndCall",
+        "from to value data:bytes",
+        "bool",
+        "true",
+    ),
     sig_r("approveAndCall", "spender value data:bytes", "bool", "true"),
     sig_r("deposit", "assets receiver", "uint256", "shares"),
-    sig_r("withdraw", "assets receiver shareOwner", "uint256", "shares"),
+    sig_r(
+        "withdraw",
+        "assets receiver shareOwner",
+        "uint256",
+        "shares",
+    ),
     sig_r("redeem", "shares receiver shareOwner", "uint256", "assets"),
     sig("harvest", "assets"),
     sig("fundAssets", "to assets"),
@@ -216,18 +233,115 @@ pub const SIGS: &[Sig] = &[
 
 /// Names Solidity reserves or that read as something else in 0.8.
 const RESERVED: &[&str] = &[
-    "now", "after", "alias", "apply", "auto", "byte", "case", "copyof", "default", "define",
-    "final", "implements", "in", "inline", "let", "macro", "match", "mutable", "null", "of",
-    "partial", "promise", "reference", "relocatable", "sealed", "sizeof", "static", "supports",
-    "switch", "typedef", "typeof", "var", "days", "weeks", "hours", "minutes", "seconds", "wei",
-    "gwei", "ether", "years", "this", "super", "msg", "block", "tx", "emit", "event", "error",
-    "revert", "assert", "require", "function", "contract", "struct", "mapping", "address",
-    "bool", "string", "bytes", "return", "returns", "delete", "new", "type", "constant",
-    "immutable", "memory", "storage", "calldata", "public", "private", "internal", "external",
-    "pure", "view", "payable", "virtual", "override", "abstract", "interface", "library",
-    "modifier", "enum", "using", "import", "pragma", "is", "if", "else", "for", "while", "do",
-    "break", "continue", "try", "catch", "unchecked", "assembly", "anonymous", "indexed",
-    "selfdestruct", "gasleft", "keccak256", "sha256", "ecrecover", "abi", "true", "false",
+    "now",
+    "after",
+    "alias",
+    "apply",
+    "auto",
+    "byte",
+    "case",
+    "copyof",
+    "default",
+    "define",
+    "final",
+    "implements",
+    "in",
+    "inline",
+    "let",
+    "macro",
+    "match",
+    "mutable",
+    "null",
+    "of",
+    "partial",
+    "promise",
+    "reference",
+    "relocatable",
+    "sealed",
+    "sizeof",
+    "static",
+    "supports",
+    "switch",
+    "typedef",
+    "typeof",
+    "var",
+    "days",
+    "weeks",
+    "hours",
+    "minutes",
+    "seconds",
+    "wei",
+    "gwei",
+    "ether",
+    "years",
+    "this",
+    "super",
+    "msg",
+    "block",
+    "tx",
+    "emit",
+    "event",
+    "error",
+    "revert",
+    "assert",
+    "require",
+    "function",
+    "contract",
+    "struct",
+    "mapping",
+    "address",
+    "bool",
+    "string",
+    "bytes",
+    "return",
+    "returns",
+    "delete",
+    "new",
+    "type",
+    "constant",
+    "immutable",
+    "memory",
+    "storage",
+    "calldata",
+    "public",
+    "private",
+    "internal",
+    "external",
+    "pure",
+    "view",
+    "payable",
+    "virtual",
+    "override",
+    "abstract",
+    "interface",
+    "library",
+    "modifier",
+    "enum",
+    "using",
+    "import",
+    "pragma",
+    "is",
+    "if",
+    "else",
+    "for",
+    "while",
+    "do",
+    "break",
+    "continue",
+    "try",
+    "catch",
+    "unchecked",
+    "assembly",
+    "anonymous",
+    "indexed",
+    "selfdestruct",
+    "gasleft",
+    "keccak256",
+    "sha256",
+    "ecrecover",
+    "abi",
+    "true",
+    "false",
 ];
 
 /// The standard transition an action id names: Combined's
@@ -239,10 +353,11 @@ pub fn split_prefix(schema: &Schema, id: &str) -> (String, String) {
     let (p, rest) = id.split_at(i);
     let base = lower_first(rest);
     let known = SIGS.iter().any(|s| s.base == base);
-    let prefixed = schema
-        .states
-        .iter()
-        .any(|s| s.id.len() > p.len() && s.id.starts_with(p) && s.id[p.len()..].starts_with(|c: char| c.is_ascii_uppercase()));
+    let prefixed = schema.states.iter().any(|s| {
+        s.id.len() > p.len()
+            && s.id.starts_with(p)
+            && s.id[p.len()..].starts_with(|c: char| c.is_ascii_uppercase())
+    });
     if known && prefixed && p.chars().all(|c| c.is_ascii_lowercase()) {
         (p.to_string(), base)
     } else {
@@ -378,7 +493,11 @@ impl Ctx<'_> {
     /// Whether an arc of `action` moves a value: an output arc, or an input
     /// arc from a numeric place (an input arc clears any other place).
     pub fn carries_value(&self, arc: &pflow_tokenmodel::Arc, action: &str) -> bool {
-        let place = if arc.source == action { &arc.target } else { &arc.source };
+        let place = if arc.source == action {
+            &arc.target
+        } else {
+            &arc.source
+        };
         let Some(st) = self.schema.state_by_id(place) else {
             return false;
         };
@@ -386,7 +505,8 @@ impl Ctx<'_> {
             return false;
         }
         arc.source == action
-            || pflow_tokenmodel::firing::value::class_of(self.schema, state_type(st).leaf()).is_numeric()
+            || pflow_tokenmodel::firing::value::class_of(self.schema, state_type(st).leaf())
+                .is_numeric()
     }
 
     /// The value an arc carries, as a net name or literal: firing's
@@ -399,7 +519,9 @@ impl Ctx<'_> {
             .schema
             .state_by_id(&arc.target)
             .or_else(|| self.schema.state_by_id(&arc.source));
-        let leaf = place.map(|st| state_type(st).leaf().to_string()).unwrap_or_default();
+        let leaf = place
+            .map(|st| state_type(st).leaf().to_string())
+            .unwrap_or_default();
         match leaf.as_str() {
             "address" => "to".into(),
             "bool" if free.contains("isApproved") => "isApproved".into(),
@@ -421,11 +543,14 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
         message: m,
     };
     let (prefix, base) = split_prefix(schema, &action.id);
-    let guard_ast = guard::compile(&action.guard)
-        .map_err(|e| err(format!("guard: {}", e.message)))?;
+    let guard_ast =
+        guard::compile(&action.guard).map_err(|e| err(format!("guard: {}", e.message)))?;
     let access = acl::parse_access(&action.access).map_err(|e| err(e.to_string()))?;
-    let declared: BTreeMap<&str, &Binding> =
-        action.bindings.iter().map(|b| (b.name.as_str(), b)).collect();
+    let declared: BTreeMap<&str, &Binding> = action
+        .bindings
+        .iter()
+        .map(|b| (b.name.as_str(), b))
+        .collect();
 
     // Every free name, in first-appearance order: arcs, guard, event.
     let mut order: Vec<String> = Vec::new();
@@ -446,7 +571,8 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
         let mut keys: Vec<&String> = eb.keys().collect();
         keys.sort();
         for k in keys {
-            let n = guard::parse(&eb[k]).map_err(|e| err(format!("event binding {k}: {}", e.message)))?;
+            let n = guard::parse(&eb[k])
+                .map_err(|e| err(format!("event binding {k}: {}", e.message)))?;
             ev_names.extend(idents(&n));
             ev_nodes.insert(k.clone(), n);
         }
@@ -468,7 +594,12 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
     }
     let free: Vec<String> = order
         .into_iter()
-        .filter(|n| !ctx.is_state(n) && !ctx.is_role(n) && n != "caller" && !declared.contains_key(n.as_str()))
+        .filter(|n| {
+            !ctx.is_state(n)
+                && !ctx.is_role(n)
+                && n != "caller"
+                && !declared.contains_key(n.as_str())
+        })
         .collect();
     let free_set: BTreeSet<String> = free.iter().cloned().collect();
 
@@ -490,21 +621,35 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
     };
     let mut types: BTreeMap<String, String> = BTreeMap::new();
     for a in &arcs {
-        let place = if ctx.is_state(&a.source) { &a.source } else { &a.target };
-        let Some(st) = schema.state_by_id(place) else { continue };
+        let place = if ctx.is_state(&a.source) {
+            &a.source
+        } else {
+            &a.target
+        };
+        let Some(st) = schema.state_by_id(place) else {
+            continue;
+        };
         if st.is_token() {
             continue;
         }
         let (keys, leaf) = keys_and_leaf(&state_type(st));
         for (i, k) in a.keys.iter().enumerate() {
             if let Some(kt) = keys.get(i) {
-                let t = if arrays.contains(k) { format!("{kt}[]") } else { kt.clone() };
+                let t = if arrays.contains(k) {
+                    format!("{kt}[]")
+                } else {
+                    kt.clone()
+                };
                 types.entry(k.clone()).or_insert(t);
             }
         }
         let v = ctx.arc_value(a, &free_set);
         if ctx.carries_value(a, &action.id) && !is_literal(&v) {
-            let t = if arrays.contains(&v) { format!("{leaf}[]") } else { leaf.clone() };
+            let t = if arrays.contains(&v) {
+                format!("{leaf}[]")
+            } else {
+                leaf.clone()
+            };
             types.entry(v).or_insert(t);
         }
     }
@@ -612,21 +757,33 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
         match b.source {
             BindingSource::Clock => {
                 if !b.call.trim().starts_with("block.timestamp") {
-                    return Err(err(format!("clock binding {} is {:?}, not block.timestamp", b.name, b.call)));
+                    return Err(err(format!(
+                        "clock binding {} is {:?}, not block.timestamp",
+                        b.name, b.call
+                    )));
                 }
                 clock = Some(v)
             }
             BindingSource::View => views.push(parse_view(&b.call, v).map_err(err)?),
             BindingSource::Callback => callbacks.push(parse_callback(&b.call, v).map_err(err)?),
             BindingSource::Signature => {
-                if !b.call.contains("Permit(owner, spender, value, nonces[owner], deadline)") {
-                    return Err(err(format!("signature binding {}: only the ERC-2612 Permit digest is known, not {:?}", b.name, b.call)));
+                if !b
+                    .call
+                    .contains("Permit(owner, spender, value, nonces[owner], deadline)")
+                {
+                    return Err(err(format!(
+                        "signature binding {}: only the ERC-2612 Permit digest is known, not {:?}",
+                        b.name, b.call
+                    )));
                 }
                 signature = Some(v)
             }
             BindingSource::Verifier => {
                 if !b.call.contains("Groth16") {
-                    return Err(err(format!("verifier binding {}: only a Groth16 verifier is known, not {:?}", b.name, b.call)));
+                    return Err(err(format!(
+                        "verifier binding {}: only a Groth16 verifier is known, not {:?}",
+                        b.name, b.call
+                    )));
                 }
                 verifier = Some(v)
             }
@@ -671,7 +828,11 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
     }
 
     // The ABI: the first standard signature that fits, else the fallback.
-    let conjuncts: Vec<Node> = clauses.iter().filter(|c| !c.deferred).map(|c| c.node.clone()).collect();
+    let conjuncts: Vec<Node> = clauses
+        .iter()
+        .filter(|c| !c.deferred)
+        .map(|c| c.node.clone())
+        .collect();
     let computed: BTreeSet<String> = action
         .bindings
         .iter()
@@ -679,7 +840,11 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
         .map(|b| b.name.clone())
         .collect();
     let needs_data = callbacks.iter().any(|c| c.args.iter().any(|a| a == "data"));
-    let mut chosen: Option<(Vec<(String, Option<String>)>, Option<(String, String)>, Vec<(String, Derivation)>)> = None;
+    let mut chosen: Option<(
+        Vec<(String, Option<String>)>,
+        Option<(String, String)>,
+        Vec<(String, Derivation)>,
+    )> = None;
     for s in SIGS.iter().filter(|s| s.base == base) {
         let params: Vec<(String, Option<String>)> = s
             .params
@@ -706,10 +871,18 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
         if !ok_specials || !net_params.iter().all(|n| free_set.contains(*n)) {
             continue;
         }
-        let avail: BTreeSet<String> = net_params.iter().map(|s| s.to_string()).chain(computed.iter().cloned()).collect();
+        let avail: BTreeSet<String> = net_params
+            .iter()
+            .map(|s| s.to_string())
+            .chain(computed.iter().cloned())
+            .collect();
         let (derived, left) = derive(ctx, &free, &avail, &conjuncts, &types, &net_params);
         if left.is_empty() {
-            chosen = Some((params, s.returns.map(|(a, b)| (a.to_string(), b.to_string())), derived));
+            chosen = Some((
+                params,
+                s.returns.map(|(a, b)| (a.to_string(), b.to_string())),
+                derived,
+            ));
             break;
         }
     }
@@ -718,12 +891,17 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
         None => {
             let mut params: Vec<String> = Vec::new();
             loop {
-                let avail: BTreeSet<String> = params.iter().cloned().chain(computed.iter().cloned()).collect();
+                let avail: BTreeSet<String> = params
+                    .iter()
+                    .cloned()
+                    .chain(computed.iter().cloned())
+                    .collect();
                 let pr: Vec<&str> = params.iter().map(String::as_str).collect();
                 let (derived, left) = derive(ctx, &free, &avail, &conjuncts, &types, &pr);
                 match left.first() {
                     None => {
-                        let mut p: Vec<(String, Option<String>)> = params.into_iter().map(|n| (n, None)).collect();
+                        let mut p: Vec<(String, Option<String>)> =
+                            params.into_iter().map(|n| (n, None)).collect();
                         if needs_data {
                             p.push(("data".into(), Some("bytes".into())));
                         }
@@ -753,8 +931,15 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
         }
         abi.push(var(n, &types));
     }
-    let derived: Vec<(Var, Derivation)> = derived.into_iter().map(|(n, d)| (var(&n, &types), d)).collect();
-    let mut net_params: Vec<Var> = abi.iter().filter(|v| !extras.contains(&v.net)).cloned().collect();
+    let derived: Vec<(Var, Derivation)> = derived
+        .into_iter()
+        .map(|(n, d)| (var(&n, &types), d))
+        .collect();
+    let mut net_params: Vec<Var> = abi
+        .iter()
+        .filter(|v| !extras.contains(&v.net))
+        .cloned()
+        .collect();
     net_params.extend(derived.iter().map(|(v, _)| v.clone()));
     net_params.extend(signature.iter().cloned());
     net_params.extend(verifier.iter().cloned());
@@ -791,7 +976,11 @@ fn derive(
 ) -> (Vec<(String, Derivation)>, Vec<String>) {
     let mut avail = avail.clone();
     let mut done: Vec<(String, Derivation)> = Vec::new();
-    let mut left: Vec<String> = free.iter().filter(|n| !params.contains(&n.as_str())).cloned().collect();
+    let mut left: Vec<String> = free
+        .iter()
+        .filter(|n| !params.contains(&n.as_str()))
+        .cloned()
+        .collect();
     loop {
         let mut progress = false;
         let mut i = 0;
@@ -825,9 +1014,15 @@ fn derive_one(
             .all(|i| i == "caller" || ctx.is_state(i) || ctx.is_role(i) || avail.contains(i))
     };
     let reads_state = |n: &Node| {
-        idents(n)
-            .iter()
-            .any(|i| ctx.is_state(i) || (avail.contains(i) && ctx.schema.actions.iter().any(|a| a.bindings.iter().any(|b| &b.name == i))))
+        idents(n).iter().any(|i| {
+            ctx.is_state(i)
+                || (avail.contains(i)
+                    && ctx
+                        .schema
+                        .actions
+                        .iter()
+                        .any(|a| a.bindings.iter().any(|b| &b.name == i)))
+        })
     };
     let is_x = |n: &Node| matches!(n, Node::Identifier(i) if i == x);
     let eq_sides = |c: &Node| -> Option<(Node, Node)> {
@@ -861,7 +1056,11 @@ fn derive_one(
                         if let Node::Identifier(m) = o {
                             if let Some(st) = ctx.schema.state_by_id(m) {
                                 let (kt, leaf) = keys_and_leaf(&state_type(st));
-                                if leaf == "address" && !keys.is_empty() && kt.len() == keys.len() + 1 && kt.last().is_some_and(|k| k.starts_with("uint")) {
+                                if leaf == "address"
+                                    && !keys.is_empty()
+                                    && kt.len() == keys.len() + 1
+                                    && kt.last().is_some_and(|k| k.starts_with("uint"))
+                                {
                                     return Some(Derivation::Inverse {
                                         place: m.clone(),
                                         keys,
@@ -889,7 +1088,9 @@ fn derive_one(
                 match eq_sides(part) {
                     Some((l, r)) if is_x(&l) && known(&r) && value.is_none() => value = Some(r),
                     Some((l, r)) if is_x(&r) && known(&l) && value.is_none() => value = Some(l),
-                    _ if known(part) && !idents(part).iter().any(|i| i == x) => conds.push(part.clone()),
+                    _ if known(part) && !idents(part).iter().any(|i| i == x) => {
+                        conds.push(part.clone())
+                    }
                     _ => break 'case,
                 }
             }
@@ -946,7 +1147,11 @@ fn parse_view(call: &str, var: Var) -> Result<View, String> {
             var.net
         ));
     }
-    let args = args_s.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+    let args = args_s
+        .split(',')
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
     Ok(View { var, func, args })
 }
 

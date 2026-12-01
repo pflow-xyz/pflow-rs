@@ -43,6 +43,16 @@ pub struct State {
     pub capacity: i64,
 }
 
+fn sorted_bindings<S: serde::Serializer>(
+    m: &Option<HashMap<String, String>>,
+    s: S,
+) -> Result<S::Ok, S::Error> {
+    match m {
+        Some(m) => s.serialize_some(&m.iter().collect::<std::collections::BTreeMap<_, _>>()),
+        None => s.serialize_none(),
+    }
+}
+
 fn is_default_kind(k: &Kind) -> bool {
     *k == Kind::Data
 }
@@ -83,7 +93,13 @@ pub struct Action {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub event_id: String,
 
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Serialized in key order, so a schema's JSON (and [`Schema::cid`])
+    /// does not depend on the map's iteration order.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "sorted_bindings"
+    )]
     pub event_bindings: Option<HashMap<String, String>>,
 
     /// Who may fire the action, as an OpenZeppelin modifier: `onlyOwner`

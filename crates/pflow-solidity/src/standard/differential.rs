@@ -108,7 +108,10 @@ const STDS: &[Std] = &[
 
 /// The divergence ids a standard may show.
 pub fn divergences_of(name: &str) -> &'static [&'static str] {
-    STDS.iter().find(|s| s.name == name).map(|s| s.divergences).unwrap_or(&[])
+    STDS.iter()
+        .find(|s| s.name == name)
+        .map(|s| s.divergences)
+        .unwrap_or(&[])
 }
 
 /// The standards the differential covers.
@@ -118,7 +121,8 @@ pub fn covered() -> Vec<&'static str> {
 
 /// Copies the vendored OpenZeppelin subset to `<dir>/lib/openzeppelin-contracts`.
 pub fn write_vendor(dir: &std::path::Path) -> std::io::Result<()> {
-    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/openzeppelin-contracts");
+    let src =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/openzeppelin-contracts");
     fn copy(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
         std::fs::create_dir_all(to)?;
         for e in std::fs::read_dir(from)? {
@@ -168,15 +172,27 @@ fn sequence(s: &Std, seed: u64) -> Vec<Step> {
     };
     while out.len() < STEPS {
         // The caller: an actor, now and then address(0) (ERC20) or the owner.
-        let from = if s.name == "ERC20" && r.below(25) == 0 { "ZERO" } else { r.pick(ACTORS) };
+        let from = if s.name == "ERC20" && r.below(25) == 0 {
+            "ZERO"
+        } else {
+            r.pick(ACTORS)
+        };
         let amt = format!("uint256({})", r.below(40));
         if s.name == "Ownable" {
             let to = r.pick(&["ADMIN", "MINTER", "B", "C", "ZERO"]);
             let from = if r.below(2) == 0 { "ADMIN" } else { from };
             if r.below(12) == 0 {
-                out.push(step(from, "abi.encodeWithSignature(\"renounceOwnership()\")".into(), K_OTHER));
+                out.push(step(
+                    from,
+                    "abi.encodeWithSignature(\"renounceOwnership()\")".into(),
+                    K_OTHER,
+                ));
             } else {
-                out.push(step(from, format!("abi.encodeWithSignature(\"transferOwnership(address)\", {to})"), K_OTHER));
+                out.push(step(
+                    from,
+                    format!("abi.encodeWithSignature(\"transferOwnership(address)\", {to})"),
+                    K_OTHER,
+                ));
             }
             continue;
         }
@@ -190,9 +206,17 @@ fn sequence(s: &Std, seed: u64) -> Vec<Step> {
             let (sig, kind, who) = match r.below(3) {
                 0 => ("grantRole", K_GRANT, account),
                 1 => ("revokeRole", K_REVOKE, account),
-                _ => ("renounceRole", K_RENOUNCE, if r.below(4) == 0 { account } else { from }),
+                _ => (
+                    "renounceRole",
+                    K_RENOUNCE,
+                    if r.below(4) == 0 { account } else { from },
+                ),
             };
-            let mut st = step(from, format!("abi.encodeWithSignature(\"{sig}(bytes32,address)\", {role}, {who})"), kind);
+            let mut st = step(
+                from,
+                format!("abi.encodeWithSignature(\"{sig}(bytes32,address)\", {role}, {who})"),
+                kind,
+            );
             st.role = role;
             st.account = who.into();
             out.push(st);
@@ -202,18 +226,40 @@ fn sequence(s: &Std, seed: u64) -> Vec<Step> {
         match r.below(6) {
             0 => {
                 let from = if r.below(2) == 0 { "MINTER" } else { from };
-                out.push(step(from, format!("abi.encodeWithSignature(\"mint(address,uint256)\", {to}, {amt})"), K_ERC20));
+                out.push(step(
+                    from,
+                    format!("abi.encodeWithSignature(\"mint(address,uint256)\", {to}, {amt})"),
+                    K_ERC20,
+                ));
             }
-            1 => out.push(step(from, format!("abi.encodeWithSignature(\"transfer(address,uint256)\", {to}, {amt})"), K_ERC20)),
+            1 => out.push(step(
+                from,
+                format!("abi.encodeWithSignature(\"transfer(address,uint256)\", {to}, {amt})"),
+                K_ERC20,
+            )),
             2 => {
                 let infinite = from != "ZERO" && r.below(6) == 0;
-                let v = if infinite { "type(uint256).max".to_string() } else { amt.clone() };
-                let mut st = step(from, format!("abi.encodeWithSignature(\"approve(address,uint256)\", {to}, {v})"), K_APPROVE);
+                let v = if infinite {
+                    "type(uint256).max".to_string()
+                } else {
+                    amt.clone()
+                };
+                let mut st = step(
+                    from,
+                    format!("abi.encodeWithSignature(\"approve(address,uint256)\", {to}, {v})"),
+                    K_APPROVE,
+                );
                 st.value = v;
                 out.push(st);
                 if infinite {
                     // Back in step: the next call sets the same allowance on both.
-                    let mut st = step(from, format!("abi.encodeWithSignature(\"approve(address,uint256)\", {to}, {amt})"), K_APPROVE);
+                    let mut st = step(
+                        from,
+                        format!(
+                            "abi.encodeWithSignature(\"approve(address,uint256)\", {to}, {amt})"
+                        ),
+                        K_APPROVE,
+                    );
                     st.value = amt.clone();
                     out.push(st);
                 }
@@ -222,10 +268,21 @@ fn sequence(s: &Std, seed: u64) -> Vec<Step> {
                 let owner = r.pick(ACTORS);
                 out.push(step(from, format!("abi.encodeWithSignature(\"transferFrom(address,address,uint256)\", {owner}, {to}, {amt})"), K_ERC20));
             }
-            4 => out.push(step(from, format!("abi.encodeWithSignature(\"burn(uint256)\", {amt})"), K_ERC20)),
+            4 => out.push(step(
+                from,
+                format!("abi.encodeWithSignature(\"burn(uint256)\", {amt})"),
+                K_ERC20,
+            )),
             _ => {
                 let from = if r.below(2) == 0 { "MINTER" } else { from };
-                out.push(step(from, format!("abi.encodeWithSignature(\"mint(address,uint256)\", {to}, uint256({}))", 10 + r.below(90)), K_ERC20));
+                out.push(step(
+                    from,
+                    format!(
+                        "abi.encodeWithSignature(\"mint(address,uint256)\", {to}, uint256({}))",
+                        10 + r.below(90)
+                    ),
+                    K_ERC20,
+                ));
             }
         }
     }
@@ -234,7 +291,10 @@ fn sequence(s: &Std, seed: u64) -> Vec<Step> {
 
 /// The differential test files, `(file name, source)`.
 pub fn test_files() -> Result<Vec<(String, String)>, EmitError> {
-    Ok(STDS.iter().map(|s| (format!("{}.differential.t.sol", s.name), file(s))).collect())
+    Ok(STDS
+        .iter()
+        .map(|s| (format!("{}.differential.t.sol", s.name), file(s)))
+        .collect())
 }
 
 fn file(s: &Std) -> String {
@@ -244,7 +304,10 @@ fn file(s: &Std) -> String {
     let enumerable = n == "AccessControlEnumerable";
     let mut f = String::new();
     let _ = writeln!(f, "// SPDX-License-Identifier: MIT");
-    let _ = writeln!(f, "// Generated by pflow-solidity: the generated {n} against OpenZeppelin 5.1.0's, over");
+    let _ = writeln!(
+        f,
+        "// Generated by pflow-solidity: the generated {n} against OpenZeppelin 5.1.0's, over"
+    );
     let _ = writeln!(f, "// seeded call sequences. Do not edit; regenerate.");
     let _ = writeln!(f, "pragma solidity ^0.8.20;\n");
     let _ = writeln!(f, "import {{{n} as Net{n}}} from \"../src/{n}.sol\";");
@@ -253,14 +316,19 @@ fn file(s: &Std) -> String {
     f.push_str(super::vectors::VM_INTERFACE);
     f.push_str("interface IViews {\n    function owner() external view returns (address);\n    function hasRole(bytes32, address) external view returns (bool);\n    function getRoleAdmin(bytes32) external view returns (bytes32);\n    function getRoleMemberCount(bytes32) external view returns (uint256);\n    function getRoleMember(bytes32, uint256) external view returns (address);\n    function totalSupply() external view returns (uint256);\n    function balanceOf(address) external view returns (uint256);\n    function allowance(address, address) external view returns (uint256);\n}\n\n");
     let _ = writeln!(f, "contract {n}DifferentialTest {{");
-    f.push_str("    Vm constant vm = Vm(address(uint160(uint256(keccak256(\"hevm cheat code\")))));\n");
+    f.push_str(
+        "    Vm constant vm = Vm(address(uint160(uint256(keccak256(\"hevm cheat code\")))));\n",
+    );
     f.push_str("    address constant ADMIN = address(uint160(0xa1));\n    address constant MINTER = address(uint160(0xa2));\n    address constant B = address(uint160(0xb0));\n    address constant C = address(uint160(0xc3));\n    address constant ZERO = address(0);\n");
     f.push_str("    bytes32 constant R1 = keccak256(\"R1\");\n\n");
     f.push_str("    address oz;\n    address net;\n    mapping(bytes32 => uint256) public seen;\n    uint256 public divergent;\n\n");
     let (ozc, netc) = match n {
         "Ownable" => ("new OzOwnable(ADMIN)", "new NetOwnable(ADMIN)"),
         "AccessControl" => ("new OzAccessControl(ADMIN)", "new NetAccessControl(ADMIN)"),
-        "AccessControlEnumerable" => ("new OzAccessControlEnumerable(ADMIN)", "new NetAccessControlEnumerable(ADMIN)"),
+        "AccessControlEnumerable" => (
+            "new OzAccessControlEnumerable(ADMIN)",
+            "new NetAccessControlEnumerable(ADMIN)",
+        ),
         _ => ("new OzERC20(ADMIN, MINTER)", "new NetERC20(ADMIN, MINTER)"),
     };
     let _ = writeln!(f, "    function deploy() internal {{");
@@ -296,7 +364,16 @@ fn file(s: &Std) -> String {
     }
     if acl {
         let roles: Vec<&str> = s.roles.to_vec();
-        let _ = writeln!(f, "        bytes32[{}] memory rs = [{}];", roles.len(), roles.iter().map(|r| format!("bytes32({r})")).collect::<Vec<_>>().join(", "));
+        let _ = writeln!(
+            f,
+            "        bytes32[{}] memory rs = [{}];",
+            roles.len(),
+            roles
+                .iter()
+                .map(|r| format!("bytes32({r})"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
         f.push_str("        for (uint256 r = 0; r < rs.length; ++r) {\n            require(a.getRoleAdmin(rs[r]) == b.getRoleAdmin(rs[r]), \"getRoleAdmin\");\n            for (uint256 i = 0; i < who.length; ++i) require(a.hasRole(rs[r], who[i]) == b.hasRole(rs[r], who[i]), \"hasRole\");\n");
         if enumerable {
             f.push_str("            uint256 count = a.getRoleMemberCount(rs[r]);\n            require(count == b.getRoleMemberCount(rs[r]), \"getRoleMemberCount\");\n            for (uint256 i = 0; i < count; ++i) require(a.getRoleMember(rs[r], i) == b.getRoleMember(rs[r], i), \"getRoleMember\");\n");
@@ -321,7 +398,11 @@ fn file(s: &Std) -> String {
             "erc20-error-data" => format!("(kind == {K_ERC20} || kind == {K_APPROVE}) && !okA && !okB && sb == NetX.PflowGuardFalse.selector && (sa == bytes4(keccak256(\"ERC20InvalidSender(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidReceiver(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidSpender(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidApprover(address)\")) || sa == bytes4(keccak256(\"ERC20InsufficientBalance(address,uint256,uint256)\")) || sa == bytes4(keccak256(\"ERC20InsufficientAllowance(address,uint256,uint256)\")))"),
             _ => unreachable!(),
         };
-        let _ = writeln!(f, "        if ({}) return \"{d}\";", cond.replace("NetX", &format!("Net{n}")));
+        let _ = writeln!(
+            f,
+            "        if ({}) return \"{d}\";",
+            cond.replace("NetX", &format!("Net{n}"))
+        );
     }
     f.push_str("        return \"\";\n    }\n\n");
     // One step.
@@ -380,7 +461,11 @@ fn file(s: &Std) -> String {
                 st.from,
                 st.data,
                 st.kind,
-                if st.role == "bytes32(0)" { "bytes32(0)".to_string() } else { format!("bytes32({})", st.role) },
+                if st.role == "bytes32(0)" {
+                    "bytes32(0)".to_string()
+                } else {
+                    format!("bytes32({})", st.role)
+                },
                 st.account,
                 st.value
             );
@@ -393,7 +478,10 @@ fn file(s: &Std) -> String {
         let _ = writeln!(f, "        run{seed}();");
     }
     for d in s.divergences {
-        let _ = writeln!(f, "        require(seen[keccak256(\"{d}\")] > 0, \"divergence {d} not seen\");");
+        let _ = writeln!(
+            f,
+            "        require(seen[keccak256(\"{d}\")] > 0, \"divergence {d} not seen\");"
+        );
     }
     if s.divergences.is_empty() {
         f.push_str("        require(divergent == 0, \"no divergence is allowed\");\n");
@@ -415,33 +503,63 @@ fn pinned(s: &Std) -> String {
     };
     for d in s.divergences {
         let id = d.replace('-', "_");
-        let kind = DIVERGENCES.iter().find(|x| x.id == *d).map(|x| x.status).unwrap();
-        let _ = writeln!(f, "\n    function test_{kind}_{id}() public {{\n        deploy();");
+        let kind = DIVERGENCES
+            .iter()
+            .find(|x| x.id == *d)
+            .map(|x| x.status)
+            .unwrap();
+        let _ = writeln!(
+            f,
+            "\n    function test_{kind}_{id}() public {{\n        deploy();"
+        );
         match *d {
             "noop-grant" => {
-                f.push_str(&both("ADMIN", "abi.encodeWithSignature(\"grantRole(bytes32,address)\", bytes32(0), ADMIN)"));
+                f.push_str(&both(
+                    "ADMIN",
+                    "abi.encodeWithSignature(\"grantRole(bytes32,address)\", bytes32(0), ADMIN)",
+                ));
                 let _ = writeln!(f, "        require(okA && retA.length == 0, \"OZ grants a held role silently\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256(1))), \"the net refuses it\");");
             }
             "noop-revoke" => {
-                f.push_str(&both("ADMIN", "abi.encodeWithSignature(\"revokeRole(bytes32,address)\", bytes32(0), C)"));
+                f.push_str(&both(
+                    "ADMIN",
+                    "abi.encodeWithSignature(\"revokeRole(bytes32,address)\", bytes32(0), C)",
+                ));
                 let _ = writeln!(f, "        require(okA, \"OZ revokes a missing role silently\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256(1))), \"the net refuses it\");");
             }
             "noop-renounce" => {
-                let clause = if n == "AccessControlEnumerable" || n == "AccessControl" || n == "ERC20" { 2 } else { 2 };
-                f.push_str(&both("C", "abi.encodeWithSignature(\"renounceRole(bytes32,address)\", bytes32(0), C)"));
+                let clause =
+                    if n == "AccessControlEnumerable" || n == "AccessControl" || n == "ERC20" {
+                        2
+                    } else {
+                        2
+                    };
+                f.push_str(&both(
+                    "C",
+                    "abi.encodeWithSignature(\"renounceRole(bytes32,address)\", bytes32(0), C)",
+                ));
                 let _ = writeln!(f, "        require(okA, \"OZ renounces a missing role silently\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256({clause}))), \"the net refuses it\");");
             }
             "infinite-allowance" => {
-                f.push_str(&both("B", "abi.encodeWithSignature(\"approve(address,uint256)\", C, type(uint256).max)"));
+                f.push_str(&both(
+                    "B",
+                    "abi.encodeWithSignature(\"approve(address,uint256)\", C, type(uint256).max)",
+                ));
                 let _ = writeln!(f, "        require(okA && IViews(oz).allowance(B, C) == type(uint256).max, \"OZ stores the infinite allowance\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowOverflow.selector)), \"the net stops at int64\");\n        retA;");
             }
             "zero-address-caller" => {
-                f.push_str(&both("ZERO", "abi.encodeWithSignature(\"transfer(address,uint256)\", B, uint256(0))"));
+                f.push_str(&both(
+                    "ZERO",
+                    "abi.encodeWithSignature(\"transfer(address,uint256)\", B, uint256(0))",
+                ));
                 f.push_str("        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC20InvalidSender(address)\", address(0))), \"OZ refuses the zero sender\");\n        require(okB, \"the net moves nothing from address(0)\");\n        retB;\n");
             }
             "zero-address-member" => {}
             "erc20-error-data" => {
-                f.push_str(&both("B", "abi.encodeWithSignature(\"transfer(address,uint256)\", ZERO, uint256(1))"));
+                f.push_str(&both(
+                    "B",
+                    "abi.encodeWithSignature(\"transfer(address,uint256)\", ZERO, uint256(1))",
+                ));
                 let _ = writeln!(f, "        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC20InvalidReceiver(address)\", address(0))), \"OZ: ERC20InvalidReceiver\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256(1))), \"net: clause 1\");");
                 f.push_str("        (okA, retA, ) = call(oz, B, abi.encodeWithSignature(\"transfer(address,uint256)\", C, uint256(1)));\n        (okB, retB, ) = call(net, B, abi.encodeWithSignature(\"transfer(address,uint256)\", C, uint256(1)));\n");
                 let _ = writeln!(f, "        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC20InsufficientBalance(address,uint256,uint256)\", B, uint256(0), uint256(1))), \"OZ: ERC20InsufficientBalance\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256(2))), \"net: clause 2\");");
@@ -462,7 +580,9 @@ fn pinned(s: &Std) -> String {
         f.push_str("        (bool okA, , ) = call(oz, ADMIN, abi.encodeWithSignature(\"revokeRole(bytes32,address)\", R1, ZERO));\n        (bool okB, , ) = call(net, ADMIN, abi.encodeWithSignature(\"revokeRole(bytes32,address)\", R1, ZERO));\n");
         f.push_str("        require(okA && okB, \"both revoke\");\n");
         f.push_str("        require(IViews(oz).getRoleMemberCount(R1) == 1 && IViews(net).getRoleMemberCount(R1) == 1, \"one member left\");\n");
-        f.push_str("        require(IViews(oz).getRoleMember(R1, 0) == B, \"OZ: B is the member\");\n");
+        f.push_str(
+            "        require(IViews(oz).getRoleMember(R1, 0) == B, \"OZ: B is the member\");\n",
+        );
         f.push_str("        require(IViews(net).getRoleMember(R1, 0) == address(0), \"net: the enumeration lost B\");\n    }\n");
     }
     f

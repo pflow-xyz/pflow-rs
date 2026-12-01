@@ -22,20 +22,43 @@ fn every_standard_emits() {
         assert!(c.source.contains(&format!("contract {} {{", s.name())));
         // No ownership surface the net does not state.
         if s.schema.state_by_id("owner").is_none() {
-            assert!(!c.source.contains("onlyOwner") && !c.source.contains("transferOwnership"), "{}", s.id);
+            assert!(
+                !c.source.contains("onlyOwner") && !c.source.contains("transferOwnership"),
+                "{}",
+                s.id
+            );
         }
         // Every declared event is declared under its own name and signature.
         for e in &s.schema.events {
             let types: Vec<&str> = e.parameters.iter().map(|p| p.typ.as_str()).collect();
-            assert_eq!(e.signature, format!("{}({})", e.id, types.join(",")), "{}", s.id);
-            assert!(c.source.contains(&format!("event {}(", e.id)), "{}: {}", s.id, e.id);
+            assert_eq!(
+                e.signature,
+                format!("{}({})", e.id, types.join(",")),
+                "{}",
+                s.id
+            );
+            assert!(
+                c.source.contains(&format!("event {}(", e.id)),
+                "{}: {}",
+                s.id,
+                e.id
+            );
         }
         // Every action with an event emits it.
         for a in &s.schema.actions {
             if !a.event_id.is_empty() {
-                let f = c.source.split(&format!("function _pflow_{}(", a.id)).nth(1).unwrap();
+                let f = c
+                    .source
+                    .split(&format!("function _pflow_{}(", a.id))
+                    .nth(1)
+                    .unwrap();
                 let body = f.split("\n    }\n").next().unwrap();
-                assert!(body.contains(&format!("emit {}(", a.event_id)), "{}: {}", s.id, a.id);
+                assert!(
+                    body.contains(&format!("emit {}(", a.event_id)),
+                    "{}: {}",
+                    s.id,
+                    a.id
+                );
             }
         }
     }
@@ -70,8 +93,14 @@ fn disagreements_are_exactly_the_known_ones() {
             }
         }
     }
-    let known: BTreeSet<String> = vectors::KNOWN_DISAGREEMENTS.iter().map(|(n, _)| n.to_string()).collect();
-    assert_eq!(disagree, known, "disagreements changed: update KNOWN_DISAGREEMENTS and say why");
+    let known: BTreeSet<String> = vectors::KNOWN_DISAGREEMENTS
+        .iter()
+        .map(|(n, _)| n.to_string())
+        .collect();
+    assert_eq!(
+        disagree, known,
+        "disagreements changed: update KNOWN_DISAGREEMENTS and say why"
+    );
     assert_eq!(total, 341, "every pflow/* vector is planned");
     assert_eq!(inapplicable, 32);
 }
@@ -111,7 +140,8 @@ fn foundry_project_passes() {
         .arg(&dir)
         .output()
         .expect("run forge");
-    let text = String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
+    let text =
+        String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
     let _ = std::fs::remove_dir_all(dir.join("out"));
     let _ = std::fs::remove_dir_all(dir.join("cache"));
     assert!(out.status.success(), "forge test failed:\n{text}");

@@ -38,7 +38,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use pflow_tokenmodel::acl;
-use pflow_tokenmodel::firing::{self, eval, value::state_type, Bindings, Kind, Marking, Native, Net};
+use pflow_tokenmodel::firing::{
+    self, eval, value::state_type, Bindings, Kind, Marking, Native, Net,
+};
 use pflow_tokenmodel::guard::{self, Node};
 use pflow_tokenmodel::schema::BindingSource;
 use serde_json::Value;
@@ -50,7 +52,8 @@ use super::{addr_lit, bytes32_lit, Contract};
 pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/conformance.json");
 
 /// The sha256 conformance v2 pins.
-pub const CONFORMANCE_SHA256: &str = "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b";
+pub const CONFORMANCE_SHA256: &str =
+    "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b";
 
 /// Vectors whose outcome differs on the contract, with the reason. Each
 /// is a vector with a `view` binding the generated walk picked at random
@@ -88,7 +91,10 @@ pub enum Class {
 pub enum Outcome {
     Valid(Marking),
     /// The violation kind and, for `guard_false`, the failing clause.
-    Invalid { kind: Kind, clause: Option<usize> },
+    Invalid {
+        kind: Kind,
+        clause: Option<usize>,
+    },
 }
 
 impl Outcome {
@@ -208,12 +214,20 @@ fn plan_one(contract: &Contract, net: &Net, x: &Value) -> VectorPlan {
         },
         class: Class::Agree,
     };
-    if expect == "missing_binding" && action.bindings.iter().any(|d| e["at"].as_str() == Some(d.name.as_str())) {
+    if expect == "missing_binding"
+        && action
+            .bindings
+            .iter()
+            .any(|d| e["at"].as_str() == Some(d.name.as_str()))
+    {
         out.class = Class::Inapplicable(MISSING_DECLARED_BINDING.into());
         return out;
     }
     if expect == "marking_mismatch" {
-        out.mismatch = Some((obj(&x["marking_out"]), e["at"].as_str().unwrap_or("").to_string()));
+        out.mismatch = Some((
+            obj(&x["marking_out"]),
+            e["at"].as_str().unwrap_or("").to_string(),
+        ));
     }
 
     // The bindings the contract sees.
@@ -304,7 +318,14 @@ pub fn contract_model(net: &Net, p: &ActionPlan, m: &Marking, t: &str, b: &Bindi
     }
     let r = firing::propose_firing(net, m, t, &forced, &Native);
     if let Err(v) = &r {
-        if !matches!(v.kind, Kind::GuardFalse | Kind::GuardError | Kind::Underflow | Kind::Overflow | Kind::MarkingMismatch) {
+        if !matches!(
+            v.kind,
+            Kind::GuardFalse
+                | Kind::GuardError
+                | Kind::Underflow
+                | Kind::Overflow
+                | Kind::MarkingMismatch
+        ) {
             return outcome_of(r);
         }
     }
@@ -363,14 +384,24 @@ pub fn lit(v: &Value, ty: &str, contract: &str, schema: &pflow_tokenmodel::Schem
                 .iter()
                 .map(|f| {
                     let fv = v.get(&f.name).cloned().unwrap_or(Value::Null);
-                    format!("{}: {}", f.name, lit(&fv, &super::plan::sol_scalar(&f.typ), contract, schema))
+                    format!(
+                        "{}: {}",
+                        f.name,
+                        lit(&fv, &super::plan::sol_scalar(&f.typ), contract, schema)
+                    )
                 })
                 .collect();
             format!("{contract}.{t}({{{}}})", fs.join(", "))
         }
         (_, Value::Number(n)) => n.to_string(),
         (_, Value::String(s)) => s.clone(),
-        (_, Value::Bool(b)) => if *b { "1".into() } else { "0".into() },
+        (_, Value::Bool(b)) => {
+            if *b {
+                "1".into()
+            } else {
+                "0".into()
+            }
+        }
         _ => "0".into(),
     }
 }
@@ -405,7 +436,9 @@ fn slots(s: &pflow_tokenmodel::Schema, m: &Marking) -> BTreeMap<(String, Vec<Str
 }
 
 fn ident(s: &str) -> String {
-    s.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect()
+    s.chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect()
 }
 
 /// The genesis marking of the instantiated net.
@@ -426,14 +459,28 @@ struct Arr {
 
 impl Arr {
     /// A literal for `v` of type `ty`, declaring an array first if needed.
-    fn arg(&mut self, v: &Value, ty: &str, contract: &str, schema: &pflow_tokenmodel::Schema) -> String {
+    fn arg(
+        &mut self,
+        v: &Value,
+        ty: &str,
+        contract: &str,
+        schema: &pflow_tokenmodel::Schema,
+    ) -> String {
         if let Some(elem) = ty.strip_suffix("[]") {
             let items = v.as_array().cloned().unwrap_or_default();
             let name = format!("arr{}", self.n);
             self.n += 1;
-            let _ = writeln!(self.pre, "        {elem}[] memory {name} = new {elem}[]({});", items.len());
+            let _ = writeln!(
+                self.pre,
+                "        {elem}[] memory {name} = new {elem}[]({});",
+                items.len()
+            );
             for (i, e) in items.iter().enumerate() {
-                let _ = writeln!(self.pre, "        {name}[{i}] = {};", lit(e, elem, contract, schema));
+                let _ = writeln!(
+                    self.pre,
+                    "        {name}[{i}] = {};",
+                    lit(e, elem, contract, schema)
+                );
             }
             name
         } else {
@@ -444,13 +491,27 @@ impl Arr {
 
 /// The revert a contract outcome expects, as the argument of
 /// `vm.expectRevert`: the exact revert data.
-fn expected_revert(c: &Contract, p: &ActionPlan, v: &VectorPlan, schema: &pflow_tokenmodel::Schema) -> String {
+fn expected_revert(
+    c: &Contract,
+    p: &ActionPlan,
+    v: &VectorPlan,
+    schema: &pflow_tokenmodel::Schema,
+) -> String {
     let h = c.name.clone();
-    let Outcome::Invalid { kind, clause } = &v.contract else { unreachable!() };
-    let caller = lit(v.bindings.get("caller").unwrap_or(&Value::Null), "address", &h, schema);
+    let Outcome::Invalid { kind, clause } = &v.contract else {
+        unreachable!()
+    };
+    let caller = lit(
+        v.bindings.get("caller").unwrap_or(&Value::Null),
+        "address",
+        &h,
+        schema,
+    );
     match kind {
         Kind::Unauthorized => match &p.access {
-            acl::Access::OnlyOwner => format!("abi.encodeWithSelector({h}.OwnableUnauthorizedAccount.selector, {caller})"),
+            acl::Access::OnlyOwner => {
+                format!("abi.encodeWithSelector({h}.OwnableUnauthorizedAccount.selector, {caller})")
+            }
             acl::Access::OnlyRole(r) => {
                 let role = eval_expr(r, schema, &v.marking_in, &v.bindings);
                 format!(
@@ -461,20 +522,33 @@ fn expected_revert(c: &Contract, p: &ActionPlan, v: &VectorPlan, schema: &pflow_
             acl::Access::Anyone => unreachable!("unauthorized without a modifier"),
         },
         Kind::GuardFalse => {
-            let cl = p.clauses.iter().find(|x| Some(x.index) == *clause).expect("clause");
+            let cl = p
+                .clauses
+                .iter()
+                .find(|x| Some(x.index) == *clause)
+                .expect("clause");
             let name = cl.error.split('(').next().unwrap();
             match name {
-                "PflowGuardFalse" => format!("abi.encodeWithSelector({h}.PflowGuardFalse.selector, uint256({}))", cl.index),
-                "OwnableInvalidOwner" => format!("abi.encodeWithSelector({h}.OwnableInvalidOwner.selector, address(0))"),
+                "PflowGuardFalse" => format!(
+                    "abi.encodeWithSelector({h}.PflowGuardFalse.selector, uint256({}))",
+                    cl.index
+                ),
+                "OwnableInvalidOwner" => {
+                    format!("abi.encodeWithSelector({h}.OwnableInvalidOwner.selector, address(0))")
+                }
                 _ => format!("abi.encodeWithSelector({h}.{name}.selector)"),
             }
         }
         Kind::GuardError => format!("abi.encodeWithSelector({h}.PflowGuardError.selector)"),
         Kind::Underflow => format!("abi.encodeWithSelector({h}.PflowUnderflow.selector)"),
         Kind::Overflow => format!("abi.encodeWithSelector({h}.PflowOverflow.selector)"),
-        Kind::InsufficientTokens => format!("abi.encodeWithSelector({h}.PflowInsufficientTokens.selector)"),
+        Kind::InsufficientTokens => {
+            format!("abi.encodeWithSelector({h}.PflowInsufficientTokens.selector)")
+        }
         Kind::Inhibited => format!("abi.encodeWithSelector({h}.PflowInhibited.selector)"),
-        Kind::CapacityExceeded => format!("abi.encodeWithSelector({h}.PflowCapacityExceeded.selector)"),
+        Kind::CapacityExceeded => {
+            format!("abi.encodeWithSelector({h}.PflowCapacityExceeded.selector)")
+        }
         k => panic!("{}: no revert for {k}", p.action),
     }
 }
@@ -492,17 +566,30 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
     let mut f = String::new();
     let _ = writeln!(f, "// SPDX-License-Identifier: MIT");
     let _ = writeln!(f, "// Generated by pflow-solidity: pflow-cel's conformance vectors (v2, sha256 {CONFORMANCE_SHA256})");
-    let _ = writeln!(f, "// for {}, one test each. Do not edit; regenerate.", contract.net);
+    let _ = writeln!(
+        f,
+        "// for {}, one test each. Do not edit; regenerate.",
+        contract.net
+    );
     let _ = writeln!(f, "pragma solidity ^0.8.20;\n");
     let _ = writeln!(f, "import \"./{h}.sol\";\n");
     f.push_str(VM_INTERFACE);
     let _ = writeln!(f, "contract {n}ConformanceTest {{");
-    f.push_str("    Vm constant vm = Vm(address(uint160(uint256(keccak256(\"hevm cheat code\")))));\n\n");
+    f.push_str(
+        "    Vm constant vm = Vm(address(uint160(uint256(keccak256(\"hevm cheat code\")))));\n\n",
+    );
     for e in &s.events {
         let ps: Vec<String> = e
             .parameters
             .iter()
-            .map(|p| format!("{}{} {}", p.typ, if p.indexed { " indexed" } else { "" }, p.name))
+            .map(|p| {
+                format!(
+                    "{}{} {}",
+                    p.typ,
+                    if p.indexed { " indexed" } else { "" },
+                    p.name
+                )
+            })
             .collect();
         let _ = writeln!(f, "    event {}({});", e.id, ps.join(", "));
     }
@@ -515,11 +602,19 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
             None => "address(0)".into(),
         })
         .collect();
-    let _ = writeln!(f, "\n    function deploy() internal returns ({h} h) {{\n        h = new {h}({});\n    }}", cargs.join(", "));
+    let _ = writeln!(
+        f,
+        "\n    function deploy() internal returns ({h} h) {{\n        h = new {h}({});\n    }}",
+        cargs.join(", ")
+    );
     let gen = genesis(&net);
     let gen_slots = slots(s, &gen);
     for (i, v) in plans.iter().enumerate() {
-        let _ = writeln!(f, "\n    // {} ({}): expects {}", v.name, v.transition, v.expect);
+        let _ = writeln!(
+            f,
+            "\n    // {} ({}): expects {}",
+            v.name, v.transition, v.expect
+        );
         match &v.class {
             Class::Inapplicable(why) => {
                 let _ = writeln!(f, "    // not a contract call: {why}");
@@ -537,12 +632,19 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
         let in_slots = slots(s, &v.marking_in);
         let mut keys: BTreeSet<(String, Vec<String>)> = gen_slots.keys().cloned().collect();
         keys.extend(in_slots.keys().cloned());
-        let mut arr = Arr { pre: String::new(), n: 0 };
+        let mut arr = Arr {
+            pre: String::new(),
+            n: 0,
+        };
         for k in &keys {
             let st = s.state_by_id(&k.0).unwrap();
             let (kt, leaf) = keys_and_leaf(&state_type(st));
             let val = in_slots.get(k).cloned().unwrap_or(Value::Null);
-            let mut args: Vec<String> = k.1.iter().zip(&kt).map(|(key, ty)| key_lit(key, ty)).collect();
+            let mut args: Vec<String> =
+                k.1.iter()
+                    .zip(&kt)
+                    .map(|(key, ty)| key_lit(key, ty))
+                    .collect();
             args.push(lit(&val, &leaf, n, s));
             let _ = writeln!(f, "        h.pflowSet_{}({});", k.0, args.join(", "));
         }
@@ -551,15 +653,27 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
         }
         let caller = v.bindings.get("caller").cloned().unwrap_or(Value::Null);
         let mut args = vec![lit(&caller, "address", n, s)];
-        for pv in p.net_params.iter().chain(p.callbacks.iter().map(|c| &c.var)) {
+        for pv in p
+            .net_params
+            .iter()
+            .chain(p.callbacks.iter().map(|c| &c.var))
+        {
             let val = v.bindings.get(&pv.net).cloned().unwrap_or(Value::Null);
             args.push(arr.arg(&val, &pv.ty, n, s));
         }
         f.push_str(&arr.pre);
-        let call = format!("        h.pflowFire_{}({});\n", v.transition, args.join(", "));
+        let call = format!(
+            "        h.pflowFire_{}({});\n",
+            v.transition,
+            args.join(", ")
+        );
         match &v.contract {
             Outcome::Invalid { .. } => {
-                let _ = writeln!(f, "        vm.expectRevert({});", expected_revert(contract, p, v, s));
+                let _ = writeln!(
+                    f,
+                    "        vm.expectRevert({});",
+                    expected_revert(contract, p, v, s)
+                );
                 f.push_str(&call);
             }
             Outcome::Valid(out_m) => {
@@ -568,7 +682,10 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
                     let eb = action.event_bindings.clone().unwrap_or_default();
                     let mut bb = v.bindings.clone();
                     bb.entry("caller".into()).or_insert(caller.clone());
-                    let mut earr = Arr { pre: String::new(), n: 100 };
+                    let mut earr = Arr {
+                        pre: String::new(),
+                        n: 100,
+                    };
                     let mut eargs = Vec::new();
                     for prm in &ev.parameters {
                         let node = guard::parse(&eb[&prm.name]).unwrap();
@@ -576,7 +693,10 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
                         eargs.push(earr.arg(&val, &prm.typ, n, s));
                     }
                     f.push_str(&earr.pre);
-                    let _ = writeln!(f, "        vm.expectEmit(true, true, true, true, address(h));");
+                    let _ = writeln!(
+                        f,
+                        "        vm.expectEmit(true, true, true, true, address(h));"
+                    );
                     let _ = writeln!(f, "        emit {}({});", ev.id, eargs.join(", "));
                 }
                 f.push_str(&call);
@@ -587,11 +707,29 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
                     let st = s.state_by_id(&k.0).unwrap();
                     let (kt, leaf) = keys_and_leaf(&state_type(st));
                     let want = out_slots.get(k).cloned().unwrap_or(Value::Null);
-                    let kargs: Vec<String> = k.1.iter().zip(&kt).map(|(key, ty)| key_lit(key, ty)).collect();
-                    let label = format!("{}{}", k.0, k.1.iter().map(|x| format!("[{x}]")).collect::<String>());
+                    let kargs: Vec<String> =
+                        k.1.iter()
+                            .zip(&kt)
+                            .map(|(key, ty)| key_lit(key, ty))
+                            .collect();
+                    let label = format!(
+                        "{}{}",
+                        k.0,
+                        k.1.iter().map(|x| format!("[{x}]")).collect::<String>()
+                    );
                     if let Some(sty) = s.struct_type(&leaf) {
-                        let names: Vec<String> = sty.fields.iter().map(|fl| format!("{} {}", super::plan::sol_scalar(&fl.typ), fl.name)).collect();
-                        let _ = writeln!(f, "        {{\n            ({}) = h.{}({});", names.join(", "), k.0, kargs.join(", "));
+                        let names: Vec<String> = sty
+                            .fields
+                            .iter()
+                            .map(|fl| format!("{} {}", super::plan::sol_scalar(&fl.typ), fl.name))
+                            .collect();
+                        let _ = writeln!(
+                            f,
+                            "        {{\n            ({}) = h.{}({});",
+                            names.join(", "),
+                            k.0,
+                            kargs.join(", ")
+                        );
                         for fl in &sty.fields {
                             let fv = want.get(&fl.name).cloned().unwrap_or(Value::Null);
                             let _ = writeln!(
@@ -615,7 +753,12 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
                 }
                 if let Some((claimed, at)) = &v.mismatch {
                     let claimed = firing::canonical(s, claimed);
-                    assert_ne!(claimed.get(at), out_m.get(at), "{}: the tampered place matches", v.name);
+                    assert_ne!(
+                        claimed.get(at),
+                        out_m.get(at),
+                        "{}: the tampered place matches",
+                        v.name
+                    );
                     let _ = writeln!(f, "        // the vector's claimed output differs at {at}; the storage above is the net's");
                 }
             }

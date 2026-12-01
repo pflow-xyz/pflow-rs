@@ -127,7 +127,9 @@ impl Printer<'_> {
             })
         };
         Ok(match (func, args.len()) {
-            ("address", 1) => format!("address(uint160({}))", a(0)?).replace("address(uint160(0))", "address(0)"),
+            ("address", 1) => {
+                format!("address(uint160({}))", a(0)?).replace("address(uint160(0))", "address(0)")
+            }
             ("hasRole", 2) => format!("{}[{}][{}]", self.names.name("roles"), a(0)?, a(1)?),
             ("getRoleAdmin", 1) => format!("{}[{}]", self.names.name("roleAdmin"), a(0)?),
             ("len", 1) => format!("{}.length", a(0)?),
@@ -164,21 +166,35 @@ mod tests {
     use pflow_tokenmodel::guard::parse;
 
     fn p(src: &str) -> String {
-        let names = |s: &str| if s == "caller" { "msg.sender".to_string() } else { s.to_string() };
-        Printer { names: &names }.cond(&parse(src).unwrap()).unwrap()
+        let names = |s: &str| {
+            if s == "caller" {
+                "msg.sender".to_string()
+            } else {
+                s.to_string()
+            }
+        };
+        Printer { names: &names }
+            .cond(&parse(src).unwrap())
+            .unwrap()
     }
 
     #[test]
     fn plain_and_arithmetic_comparisons() {
         assert_eq!(p("to != address(0)"), "(to != address(0))");
-        assert_eq!(p("balances[caller] >= value"), "(balances[msg.sender] >= value)");
+        assert_eq!(
+            p("balances[caller] >= value"),
+            "(balances[msg.sender] >= value)"
+        );
         assert_eq!(
             p("shares == assets * (totalSupply + 1) / (totalAssets + 1)"),
             "(int256(uint256(shares)) == _pflowDiv(_pflowMul(int256(uint256(assets)), _pflowAdd(int256(uint256(totalSupply)), int256(1))), _pflowAdd(int256(uint256(totalAssets)), int256(1))))"
         );
         assert_eq!(p("hasRole(role, account)"), "roles[role][account]");
         assert_eq!(p("!hasRole(role, account)"), "!roles[role][account]");
-        assert_eq!(p("len(ids) == len(values)"), "(ids.length == values.length)");
+        assert_eq!(
+            p("len(ids) == len(values)"),
+            "(ids.length == values.length)"
+        );
         assert_eq!(
             p("(caller == from && x == 0) || y"),
             "(((msg.sender == from) && (x == 0)) || y)"

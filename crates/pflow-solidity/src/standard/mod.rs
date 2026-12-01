@@ -38,7 +38,6 @@ pub mod differential;
 mod emit;
 pub mod expr;
 pub mod manifest;
-pub mod parity;
 pub mod plan;
 pub mod vectors;
 
@@ -103,7 +102,12 @@ pub fn emit(s: &Standard) -> Result<Contract, EmitError> {
 }
 
 /// The contract for a net `schema` with id `net`, named `name`.
-pub fn emit_schema(net: &str, schema: &Schema, name: &str, title: &str) -> Result<Contract, EmitError> {
+pub fn emit_schema(
+    net: &str,
+    schema: &Schema,
+    name: &str,
+    title: &str,
+) -> Result<Contract, EmitError> {
     emit::Gen::new(net, schema, name)?.generate(title)
 }
 
@@ -136,9 +140,16 @@ pub fn write_project(dir: &std::path::Path) -> Result<String, Box<dyn std::error
     for (s, c) in emit_all() {
         let c = c.map_err(|e| format!("{}: {e}", s.id))?;
         std::fs::write(dir.join("src").join(format!("{}.sol", c.name)), &c.source)?;
-        std::fs::write(dir.join("test").join(format!("{}Harness.sol", c.name)), &c.harness)?;
+        std::fs::write(
+            dir.join("test").join(format!("{}Harness.sol", c.name)),
+            &c.harness,
+        )?;
         let (t, plans) = vectors::test_file(&c);
-        std::fs::write(dir.join("test").join(format!("{}.conformance.t.sol", c.name)), t)?;
+        std::fs::write(
+            dir.join("test")
+                .join(format!("{}.conformance.t.sol", c.name)),
+            t,
+        )?;
         let (a, k, i) = vectors::tally(&plans);
         let _ = writeln!(
             report,
