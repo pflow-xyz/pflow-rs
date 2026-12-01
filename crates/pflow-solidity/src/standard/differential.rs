@@ -11,11 +11,18 @@
 //! `allowance`).
 //!
 //! Where they differ, the difference must be one of the standard's
-//! [`DIVERGENCES`]: a ruled divergence (the net means it) or a pinned
-//! finding (a fault to fix in standards v2.1). An unclassified difference
-//! fails the test; so does a listed one the sequences never produce, and
-//! each has its own deterministic test (`test_ruled_*`, `test_finding_*`)
-//! that fails when the difference changes.
+//! [`DIVERGENCES`], each a ruled divergence (the net means it). An
+//! unclassified difference fails the test; so does a listed one the
+//! sequences never produce, and each has its own deterministic test
+//! (`test_ruled_*`) that fails when the difference changes. The two
+//! findings v2 pinned (`zero-address-member`, `erc20-error-data`) were
+//! fixed in standards v2.1: `test_agree_*` holds the agreement.
+//!
+//! `Views.differential.t.sol` compares the declared views with OZ's
+//! presets: `supportsInterface` over every interface id involved
+//! (`type(I).interfaceId`, computed by solc from OZ's interfaces), ERC-20
+//! `name`/`symbol`/`decimals`, ERC-721 `name`/`symbol`/`tokenURI`
+//! (before and after a mint) and ERC-1155 `uri`/`balanceOfBatch`.
 
 use std::fmt::Write as _;
 
@@ -24,7 +31,7 @@ use super::EmitError;
 /// A divergence from OpenZeppelin, by id.
 pub struct Divergence {
     pub id: &'static str,
-    /// `ruled` (the net means it) or `finding` (to fix in standards v2.1).
+    /// `ruled` (the net means it); `finding` for a fault still to fix.
     pub status: &'static str,
     pub what: &'static str,
 }
@@ -35,8 +42,6 @@ pub const DIVERGENCES: &[Divergence] = &[
     Divergence { id: "noop-renounce", status: "ruled", what: "renounceRole of a role the caller lacks: OZ succeeds silently; the net refuses it (PflowGuardFalse)" },
     Divergence { id: "infinite-allowance", status: "ruled", what: "approve(spender, type(uint256).max): OZ stores it and never spends it down; the net's values stop at int64 (PflowOverflow) (judgment call 7)" },
     Divergence { id: "zero-address-caller", status: "ruled", what: "msg.sender == address(0): OZ's ERC20 refuses it as a sender, approver or spender (ERC20InvalidSender/Approver/Spender); the net does not check it; no transaction has that sender" },
-    Divergence { id: "zero-address-member", status: "finding", what: "AccessControlEnumerable granting address(0): roleMembers maps a slot to an address, and address(0) is an empty slot, so the net cannot hold that member; after a revoke the enumeration differs from OZ's" },
-    Divergence { id: "erc20-error-data", status: "finding", what: "ERC20's refusals revert PflowGuardFalse(n) where OZ reverts ERC20InvalidSender/Receiver/Spender, ERC20InsufficientBalance/Allowance, and OZ checks the allowance before the addresses and the balance (transferFrom)" },
 ];
 
 struct Rng(u64);
@@ -100,8 +105,8 @@ const STDS: &[Std] = &[
     },
     Std {
         name: "ERC20",
-        divergences: &["noop-grant", "noop-revoke", "noop-renounce", "infinite-allowance", "zero-address-caller", "erc20-error-data"],
-        oz: "import {ERC20 as OzERC20Base} from \"@openzeppelin/contracts/token/ERC20/ERC20.sol\";\nimport {ERC20Burnable} from \"@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol\";\nimport {AccessControl} from \"@openzeppelin/contracts/access/AccessControl.sol\";\n\n/// OpenZeppelin's wizard preset: mintable (MINTER_ROLE), burnable, AccessControl.\ncontract OzERC20 is OzERC20Base, ERC20Burnable, AccessControl {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n\n    constructor(address defaultAdmin, address minter) OzERC20Base(\"ERC20\", \"ERC20\") {\n        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);\n        _grantRole(MINTER_ROLE, minter);\n    }\n\n    function mint(address to, uint256 amount) public onlyRole(MINTER_ROLE) {\n        _mint(to, amount);\n    }\n}\n",
+        divergences: &["noop-grant", "noop-revoke", "noop-renounce", "infinite-allowance", "zero-address-caller"],
+        oz: "import {ERC20 as OzERC20Base} from \"@openzeppelin/contracts/token/ERC20/ERC20.sol\";\nimport {ERC20Burnable} from \"@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol\";\nimport {AccessControl} from \"@openzeppelin/contracts/access/AccessControl.sol\";\n\n/// OpenZeppelin's wizard preset: mintable (MINTER_ROLE), burnable, AccessControl;\n/// the constructor declares MINTER_ROLE's admin, as the net's genesis does.\ncontract OzERC20 is OzERC20Base, ERC20Burnable, AccessControl {\n    bytes32 public constant MINTER_ROLE = keccak256(\"MINTER_ROLE\");\n\n    constructor(address defaultAdmin, address minter, string memory name_, string memory symbol_) OzERC20Base(name_, symbol_) {\n        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);\n        _grantRole(MINTER_ROLE, minter);\n        _setRoleAdmin(MINTER_ROLE, DEFAULT_ADMIN_ROLE);\n    }\n\n    function mint(address to, uint256 amount) public onlyRole(MINTER_ROLE) {\n        _mint(to, amount);\n    }\n}\n",
         roles: &["bytes32(0)", "keccak256(\"MINTER_ROLE\")"],
     },
 ];
@@ -164,12 +169,19 @@ fn step(from: &str, data: String, kind: u8) -> Step {
 fn sequence(s: &Std, seed: u64) -> Vec<Step> {
     let mut r = Rng(seed.wrapping_mul(0x2545_f491_4f6c_dd1d) ^ s.name.len() as u64);
     let mut out = Vec::new();
-    let enumerable = s.name == "AccessControlEnumerable";
-    let accounts: Vec<&str> = if enumerable {
-        ACTORS.to_vec()
-    } else {
-        ACTORS.iter().copied().chain(["ZERO"]).collect()
-    };
+    // address(0) is an account like any other, an Enumerable member too.
+    let accounts: Vec<&str> = ACTORS.iter().copied().chain(["ZERO"]).collect();
+    if !s.roles.is_empty() {
+        // Every sequence opens with a grant of a held role (the admin's
+        // own), so each one shows noop-grant whatever the draws.
+        let mut st = step(
+            "ADMIN",
+            "abi.encodeWithSignature(\"grantRole(bytes32,address)\", bytes32(0), ADMIN)".into(),
+            K_GRANT,
+        );
+        st.account = "ADMIN".into();
+        out.push(st);
+    }
     while out.len() < STEPS {
         // The caller: an actor, now and then address(0) (ERC20) or the owner.
         let from = if s.name == "ERC20" && r.below(25) == 0 {
@@ -329,7 +341,10 @@ fn file(s: &Std) -> String {
             "new OzAccessControlEnumerable(ADMIN)",
             "new NetAccessControlEnumerable(ADMIN)",
         ),
-        _ => ("new OzERC20(ADMIN, MINTER)", "new NetERC20(ADMIN, MINTER)"),
+        _ => (
+            "new OzERC20(ADMIN, MINTER, \"Pflow Token\", \"PFLOW\")",
+            "new NetERC20(ADMIN, MINTER, \"Pflow Token\", \"PFLOW\", 18)",
+        ),
     };
     let _ = writeln!(f, "    function deploy() internal {{");
     let _ = writeln!(f, "        vm.recordLogs();\n        oz = address({ozc});\n        Vm.Log[] memory a = vm.getRecordedLogs();");
@@ -395,7 +410,6 @@ fn file(s: &Std) -> String {
             "noop-renounce" => format!("kind == {K_RENOUNCE} && okA && !okB && sb == NetX.PflowGuardFalse.selector && !preHas"),
             "infinite-allowance" => format!("kind == {K_APPROVE} && value > uint256(uint64(type(int64).max)) && okA && !okB && sb == NetX.PflowOverflow.selector"),
             "zero-address-caller" => "from == address(0) && !okA && (sa == bytes4(keccak256(\"ERC20InvalidSender(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidApprover(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidSpender(address)\")))".to_string(),
-            "erc20-error-data" => format!("(kind == {K_ERC20} || kind == {K_APPROVE}) && !okA && !okB && sb == NetX.PflowGuardFalse.selector && (sa == bytes4(keccak256(\"ERC20InvalidSender(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidReceiver(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidSpender(address)\")) || sa == bytes4(keccak256(\"ERC20InvalidApprover(address)\")) || sa == bytes4(keccak256(\"ERC20InsufficientBalance(address,uint256,uint256)\")) || sa == bytes4(keccak256(\"ERC20InsufficientAllowance(address,uint256,uint256)\")))"),
             _ => unreachable!(),
         };
         let _ = writeln!(
@@ -554,39 +568,266 @@ fn pinned(s: &Std) -> String {
                 ));
                 f.push_str("        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC20InvalidSender(address)\", address(0))), \"OZ refuses the zero sender\");\n        require(okB, \"the net moves nothing from address(0)\");\n        retB;\n");
             }
-            "zero-address-member" => {}
-            "erc20-error-data" => {
-                f.push_str(&both(
-                    "B",
-                    "abi.encodeWithSignature(\"transfer(address,uint256)\", ZERO, uint256(1))",
-                ));
-                let _ = writeln!(f, "        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC20InvalidReceiver(address)\", address(0))), \"OZ: ERC20InvalidReceiver\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256(1))), \"net: clause 1\");");
-                f.push_str("        (okA, retA, ) = call(oz, B, abi.encodeWithSignature(\"transfer(address,uint256)\", C, uint256(1)));\n        (okB, retB, ) = call(net, B, abi.encodeWithSignature(\"transfer(address,uint256)\", C, uint256(1)));\n");
-                let _ = writeln!(f, "        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC20InsufficientBalance(address,uint256,uint256)\", B, uint256(0), uint256(1))), \"OZ: ERC20InsufficientBalance\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256(2))), \"net: clause 2\");");
-                f.push_str("        // OZ spends the allowance before it checks the receiver; the net checks the addresses first.\n");
-                f.push_str("        (okA, retA, ) = call(oz, C, abi.encodeWithSignature(\"transferFrom(address,address,uint256)\", B, ZERO, uint256(1)));\n        (okB, retB, ) = call(net, C, abi.encodeWithSignature(\"transferFrom(address,address,uint256)\", B, ZERO, uint256(1)));\n");
-                let _ = writeln!(f, "        require(!okA && keccak256(retA) == keccak256(abi.encodeWithSignature(\"ERC20InsufficientAllowance(address,uint256,uint256)\", C, uint256(0), uint256(1))), \"OZ: allowance first\");\n        require(!okB && keccak256(retB) == keccak256(abi.encodeWithSelector(Net{n}.PflowGuardFalse.selector, uint256(2))), \"net: the receiver first\");");
-            }
             _ => unreachable!(),
         }
         f.push_str("    }\n");
     }
     if n == "AccessControlEnumerable" {
-        let _ = writeln!(f, "\n    /// FINDING zero-address-member: fix in standards v2.1; this fails when it changes.");
-        f.push_str("    function test_finding_zero_address_member() public {\n        deploy();\n");
-        f.push_str("        call(oz, ADMIN, abi.encodeWithSignature(\"grantRole(bytes32,address)\", R1, ZERO));\n        call(net, ADMIN, abi.encodeWithSignature(\"grantRole(bytes32,address)\", R1, ZERO));\n");
-        f.push_str("        call(oz, ADMIN, abi.encodeWithSignature(\"grantRole(bytes32,address)\", R1, B));\n        call(net, ADMIN, abi.encodeWithSignature(\"grantRole(bytes32,address)\", R1, B));\n");
-        f.push_str("        checkState();\n");
-        f.push_str("        (bool okA, , ) = call(oz, ADMIN, abi.encodeWithSignature(\"revokeRole(bytes32,address)\", R1, ZERO));\n        (bool okB, , ) = call(net, ADMIN, abi.encodeWithSignature(\"revokeRole(bytes32,address)\", R1, ZERO));\n");
-        f.push_str("        require(okA && okB, \"both revoke\");\n");
-        f.push_str("        require(IViews(oz).getRoleMemberCount(R1) == 1 && IViews(net).getRoleMemberCount(R1) == 1, \"one member left\");\n");
-        f.push_str(
-            "        require(IViews(oz).getRoleMember(R1, 0) == B, \"OZ: B is the member\");\n",
-        );
-        f.push_str("        require(IViews(net).getRoleMember(R1, 0) == address(0), \"net: the enumeration lost B\");\n    }\n");
+        let _ = writeln!(f, "\n    /// v2.1 (was the finding zero-address-member): address(0) is a member, and the");
+        let _ = writeln!(f, "    /// enumeration after a revoke is OZ's.");
+        f.push_str("    function test_agree_zero_address_member() public {\n        deploy();\n");
+        f.push_str("        address[3] memory grants = [ZERO, B, C];\n        for (uint256 i = 0; i < grants.length; ++i) {\n            Res memory g = both(ADMIN, abi.encodeWithSignature(\"grantRole(bytes32,address)\", R1, grants[i]));\n            require(g.same && g.okA, \"grant agrees\");\n        }\n        checkState();\n");
+        f.push_str("        Res memory r = both(ADMIN, abi.encodeWithSignature(\"revokeRole(bytes32,address)\", R1, ZERO));\n        require(r.same && r.okA, \"revoke address(0) agrees\");\n        checkState();\n");
+        f.push_str("        require(IViews(net).getRoleMemberCount(R1) == 2 && IViews(net).getRoleMember(R1, 0) == C && IViews(net).getRoleMember(R1, 1) == B, \"C moved into address(0)'s slot\");\n");
+        f.push_str("        r = both(ADMIN, abi.encodeWithSignature(\"grantRole(bytes32,address)\", R1, ZERO));\n        require(r.same && r.okA, \"grant address(0) again\");\n        r = both(ADMIN, abi.encodeWithSignature(\"revokeRole(bytes32,address)\", R1, C));\n        require(r.same && r.okA, \"revoke C: address(0), the last, moves\");\n        checkState();\n");
+        f.push_str("        require(IViews(net).getRoleMember(R1, 0) == ZERO, \"address(0) enumerates\");\n    }\n");
+    }
+    if n == "ERC20" {
+        let _ = writeln!(f, "\n    /// v2.1 (was the finding erc20-error-data): OZ's errors, with OZ's data, in OZ's order.");
+        f.push_str("    function test_agree_erc20_error_data() public {\n        deploy();\n");
+        f.push_str("        bytes[6] memory calls = [\n            abi.encodeWithSignature(\"transfer(address,uint256)\", ZERO, uint256(1)),\n            abi.encodeWithSignature(\"transfer(address,uint256)\", C, uint256(1)),\n            abi.encodeWithSignature(\"transferFrom(address,address,uint256)\", B, ZERO, uint256(1)),\n            abi.encodeWithSignature(\"approve(address,uint256)\", ZERO, uint256(1)),\n            abi.encodeWithSignature(\"burn(uint256)\", uint256(1)),\n            abi.encodeWithSignature(\"mint(address,uint256)\", ZERO, uint256(1))\n        ];\n");
+        f.push_str("        address[6] memory from = [B, B, C, B, B, MINTER];\n");
+        f.push_str("        for (uint256 i = 0; i < calls.length; ++i) {\n            Res memory r = both(from[i], calls[i]);\n            require(!r.okA && r.same, string(abi.encodePacked(\"the same refusal, call \", toString(i))));\n        }\n");
+        f.push_str("        // OZ spends the allowance before it checks the receiver: ERC20InsufficientAllowance.\n");
+        f.push_str("        (, bytes memory ret, ) = call(net, C, calls[2]);\n        require(keccak256(ret) == keccak256(abi.encodeWithSignature(\"ERC20InsufficientAllowance(address,uint256,uint256)\", C, uint256(0), uint256(1))), \"allowance first\");\n");
+        f.push_str("        // With the allowance, the receiver: ERC20InvalidReceiver(address(0)).\n");
+        f.push_str("        require(both(MINTER, abi.encodeWithSignature(\"mint(address,uint256)\", B, uint256(5))).same, \"mint\");\n        require(both(B, abi.encodeWithSignature(\"approve(address,uint256)\", C, uint256(3))).same, \"approve\");\n");
+        f.push_str("        Res memory q = both(C, calls[2]);\n        require(!q.okA && q.same && keccak256(q.retB) == keccak256(abi.encodeWithSignature(\"ERC20InvalidReceiver(address)\", ZERO)), \"then the receiver\");\n");
+        f.push_str("        q = both(C, abi.encodeWithSignature(\"transferFrom(address,address,uint256)\", B, C, uint256(4)));\n        require(!q.okA && q.same, \"allowance short of 4\");\n");
+        f.push_str("        q = both(B, abi.encodeWithSignature(\"burn(uint256)\", uint256(6)));\n        require(!q.okA && q.same && keccak256(q.retB) == keccak256(abi.encodeWithSignature(\"ERC20InsufficientBalance(address,uint256,uint256)\", B, uint256(5), uint256(6))), \"burn beyond the balance\");\n");
+        f.push_str("        checkState();\n    }\n");
     }
     f
 }
+
+/// The declared views (standards v2.1) against OpenZeppelin's presets:
+/// `supportsInterface` over every interface id involved, ERC-20 metadata,
+/// ERC-721 `tokenURI`, ERC-1155 `uri` and `balanceOfBatch`.
+pub fn views_tests() -> (String, String) {
+    ("Views.differential.t.sol".into(), VIEWS.into())
+}
+
+const VIEWS: &str = r#"// SPDX-License-Identifier: MIT
+// Generated by pflow-solidity: the declared views (standards v2.1) against
+// OpenZeppelin 5.1.0's presets. Do not edit; regenerate.
+pragma solidity ^0.8.20;
+
+import {ERC20 as NetERC20} from "../src/ERC20.sol";
+import {ERC721 as NetERC721} from "../src/ERC721.sol";
+import {ERC1155 as NetERC1155} from "../src/ERC1155.sol";
+import {ERC1363 as NetERC1363} from "../src/ERC1363.sol";
+import {ERC4907 as NetERC4907} from "../src/ERC4907.sol";
+import {ERC5192 as NetERC5192} from "../src/ERC5192.sol";
+import {AccessControl as NetAccessControl} from "../src/AccessControl.sol";
+import {AccessControlEnumerable as NetAccessControlEnumerable} from "../src/AccessControlEnumerable.sol";
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import {ERC721Burnable} from "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol";
+import {ERC1155} from "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
+import {ERC1155Burnable} from "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Burnable.sol";
+import {ERC1155Supply} from "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
+import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
+import {AccessControlEnumerable} from "@openzeppelin/contracts/access/extensions/AccessControlEnumerable.sol";
+import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
+import {IAccessControlEnumerable} from "@openzeppelin/contracts/access/extensions/IAccessControlEnumerable.sol";
+import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
+import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
+import {IERC721Metadata} from "@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol";
+import {IERC1155} from "@openzeppelin/contracts/token/ERC1155/IERC1155.sol";
+import {IERC1155MetadataURI} from "@openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol";
+import {IERC1363} from "@openzeppelin/contracts/interfaces/IERC1363.sol";
+
+/// EIP-4907 and EIP-5192 as the EIPs write them (OZ has neither).
+interface IERC4907 {
+    function setUser(uint256 tokenId, address user, uint64 expires) external;
+    function userOf(uint256 tokenId) external view returns (address);
+    function userExpires(uint256 tokenId) external view returns (uint256);
+}
+
+interface IERC5192 {
+    function locked(uint256 tokenId) external view returns (bool);
+}
+
+/// OpenZeppelin's wizard preset: ERC721 + Burnable + AccessControl, safeMint by MINTER_ROLE, a base URI.
+contract OzERC721 is ERC721, ERC721Burnable, AccessControl {
+    bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
+    string private base;
+
+    constructor(address defaultAdmin, address minter, string memory name_, string memory symbol_, string memory base_) ERC721(name_, symbol_) {
+        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);
+        _grantRole(MINTER_ROLE, minter);
+        base = base_;
+    }
+
+    function _baseURI() internal view override returns (string memory) {
+        return base;
+    }
+
+    function safeMint(address to, uint256 tokenId) public onlyRole(MINTER_ROLE) {
+        _safeMint(to, tokenId);
+    }
+
+    function supportsInterface(bytes4 interfaceId) public view override(ERC721, AccessControl) returns (bool) {
+        return super.supportsInterface(interfaceId);
+    }
+}
+
+/// OpenZeppelin's wizard preset: ERC1155 + Burnable + Supply + AccessControl, minting by MINTER_ROLE.
+contract OzERC1155 is ERC1155, AccessControl, ERC1155Burnable, ERC1155Supply {
+    bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
+
+    constructor(address defaultAdmin, address minter, string memory uri_) ERC1155(uri_) {
+        _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);
+        _grantRole(MINTER_ROLE, minter);
+    }
+
+    function mint(address account, uint256 id, uint256 amount, bytes memory data) public onlyRole(MINTER_ROLE) {
+        _mint(account, id, amount, data);
+    }
+
+    function _update(address from, address to, uint256[] memory ids, uint256[] memory values) internal override(ERC1155, ERC1155Supply) {
+        super._update(from, to, ids, values);
+    }
+
+    function supportsInterface(bytes4 interfaceId) public view override(ERC1155, AccessControl) returns (bool) {
+        return super.supportsInterface(interfaceId);
+    }
+}
+
+/// OpenZeppelin's wizard preset for ERC20 with AccessControl (ERC-165 from AccessControl).
+contract OzERC20Views is ERC20, AccessControl {
+    constructor(string memory name_, string memory symbol_) ERC20(name_, symbol_) {}
+}
+
+contract OzAccessControlViews is AccessControl {}
+
+contract OzAccessControlEnumerableViews is AccessControlEnumerable {}
+
+interface IVm {
+    function prank(address) external;
+}
+
+contract ViewsDifferentialTest {
+    IVm constant vm = IVm(address(uint160(uint256(keccak256("hevm cheat code")))));
+    address constant ADMIN = address(uint160(0xa1));
+    address constant MINTER = address(uint160(0xa2));
+    address constant B = address(uint160(0xb0));
+    string constant NAME = "Pflow Token";
+    string constant SYMBOL = "PFLOW";
+    string constant BASE = "https://pflow.xyz/token/";
+    string constant URI = "https://pflow.xyz/token/{id}.json";
+
+    function ids() internal pure returns (bytes4[12] memory) {
+        return [
+            type(IERC165).interfaceId,
+            type(IAccessControl).interfaceId,
+            type(IAccessControlEnumerable).interfaceId,
+            type(IERC721).interfaceId,
+            type(IERC721Metadata).interfaceId,
+            type(IERC1155).interfaceId,
+            type(IERC1155MetadataURI).interfaceId,
+            type(IERC1363).interfaceId,
+            type(IERC4907).interfaceId,
+            type(IERC5192).interfaceId,
+            bytes4(0xffffffff),
+            bytes4(0x12345678)
+        ];
+    }
+
+    /// supportsInterface answers alike for every id.
+    function same165(address oz, address net) internal view {
+        bytes4[12] memory xs = ids();
+        for (uint256 i = 0; i < xs.length; ++i) {
+            require(IERC165(oz).supportsInterface(xs[i]) == IERC165(net).supportsInterface(xs[i]), "supportsInterface differs");
+        }
+    }
+
+    function eq(string memory a, string memory b) internal pure returns (bool) {
+        return keccak256(bytes(a)) == keccak256(bytes(b));
+    }
+
+    function call(address target, bytes memory data) internal view returns (bool ok, bytes memory ret) {
+        (ok, ret) = target.staticcall(data);
+    }
+
+    function test_access_control_views() public {
+        same165(address(new OzAccessControlViews()), address(new NetAccessControl(ADMIN)));
+        same165(address(new OzAccessControlEnumerableViews()), address(new NetAccessControlEnumerable(ADMIN)));
+    }
+
+    function test_erc20_views() public {
+        OzERC20Views oz = new OzERC20Views(NAME, SYMBOL);
+        NetERC20 net = new NetERC20(ADMIN, MINTER, NAME, SYMBOL, 18);
+        require(eq(oz.name(), net.name()) && eq(oz.symbol(), net.symbol()), "name, symbol");
+        require(oz.decimals() == net.decimals(), "decimals");
+        same165(address(oz), address(net));
+    }
+
+    function test_erc721_views() public {
+        OzERC721 oz = new OzERC721(ADMIN, MINTER, NAME, SYMBOL, BASE);
+        NetERC721 net = new NetERC721(ADMIN, MINTER, NAME, SYMBOL, BASE);
+        require(eq(oz.name(), net.name()) && eq(oz.symbol(), net.symbol()), "name, symbol");
+        same165(address(oz), address(net));
+        // A token that does not exist: the same revert data.
+        (bool okA, bytes memory a) = call(address(oz), abi.encodeWithSignature("tokenURI(uint256)", uint256(1234)));
+        (bool okB, bytes memory b) = call(address(net), abi.encodeWithSignature("tokenURI(uint256)", uint256(1234)));
+        require(!okA && !okB && keccak256(a) == keccak256(b), "tokenURI of a nonexistent token");
+        vm.prank(MINTER);
+        oz.safeMint(B, 1234);
+        vm.prank(MINTER);
+        net.safeMint(B, 1234);
+        require(eq(oz.tokenURI(1234), net.tokenURI(1234)), "tokenURI");
+        require(eq(net.tokenURI(1234), "https://pflow.xyz/token/1234"), "base and decimal id");
+        vm.prank(MINTER);
+        oz.safeMint(B, 0);
+        vm.prank(MINTER);
+        net.safeMint(B, 0);
+        require(eq(oz.tokenURI(0), net.tokenURI(0)), "tokenURI(0)");
+        // Without a base URI, OZ's tokenURI is "".
+        OzERC721 oz2 = new OzERC721(ADMIN, MINTER, NAME, SYMBOL, "");
+        NetERC721 net2 = new NetERC721(ADMIN, MINTER, NAME, SYMBOL, "");
+        vm.prank(MINTER);
+        oz2.safeMint(B, 7);
+        vm.prank(MINTER);
+        net2.safeMint(B, 7);
+        require(eq(oz2.tokenURI(7), net2.tokenURI(7)) && bytes(net2.tokenURI(7)).length == 0, "empty base");
+    }
+
+    function test_erc1155_views() public {
+        OzERC1155 oz = new OzERC1155(ADMIN, MINTER, URI);
+        NetERC1155 net = new NetERC1155(ADMIN, MINTER, URI);
+        require(eq(oz.uri(0), net.uri(0)) && eq(oz.uri(7), net.uri(7)), "uri");
+        same165(address(oz), address(net));
+        vm.prank(MINTER);
+        oz.mint(B, 3, 5, "");
+        vm.prank(MINTER);
+        net.mint(B, 3, 5, "");
+        address[] memory accts = new address[](2);
+        accts[0] = B;
+        accts[1] = ADMIN;
+        uint256[] memory xs = new uint256[](2);
+        xs[0] = 3;
+        xs[1] = 3;
+        uint256[] memory ra = oz.balanceOfBatch(accts, xs);
+        uint256[] memory rb = net.balanceOfBatch(accts, xs);
+        require(ra.length == 2 && rb.length == 2 && ra[0] == rb[0] && ra[1] == rb[1] && rb[0] == 5, "balanceOfBatch");
+        uint256[] memory one = new uint256[](1);
+        (bool okA, bytes memory a) = call(address(oz), abi.encodeWithSignature("balanceOfBatch(address[],uint256[])", accts, one));
+        (bool okB, bytes memory b) = call(address(net), abi.encodeWithSignature("balanceOfBatch(address[],uint256[])", accts, one));
+        require(!okA && !okB && keccak256(a) == keccak256(b), "balanceOfBatch of unequal lengths");
+    }
+
+    /// The extensions report the EIPs' interface ids, computed by solc.
+    function test_extension_interface_ids() public {
+        NetERC1363 t1363 = new NetERC1363(ADMIN, MINTER, NAME, SYMBOL, 18);
+        require(t1363.supportsInterface(type(IERC1363).interfaceId) && t1363.supportsInterface(type(IERC165).interfaceId), "IERC1363");
+        NetERC4907 t4907 = new NetERC4907(ADMIN, MINTER, NAME, SYMBOL, BASE);
+        require(t4907.supportsInterface(type(IERC4907).interfaceId) && t4907.supportsInterface(type(IERC721).interfaceId), "IERC4907");
+        NetERC5192 t5192 = new NetERC5192(ADMIN, MINTER, NAME, SYMBOL, BASE);
+        require(t5192.supportsInterface(type(IERC5192).interfaceId) && !t5192.supportsInterface(type(IERC4907).interfaceId), "IERC5192");
+    }
+}
+"#;
 
 /// End-to-end tests of the public functions, which the conformance harness
 /// bypasses: a real EIP-712 permit signed with `vm.sign` (replayed,
@@ -613,6 +854,7 @@ interface VmW {
     function prank(address) external;
     function warp(uint256) external;
     function expectRevert(bytes calldata) external;
+    function expectPartialRevert(bytes4) external;
 }
 
 contract Receiver is IERC721Receiver {
@@ -637,7 +879,7 @@ contract WrappersTest {
     address constant B = address(uint160(0xb0));
 
     function test_permit_signed_replayed_expired_malleable() public {
-        ERC2612 t = new ERC2612(ADMIN, MINTER);
+        ERC2612 t = new ERC2612(ADMIN, MINTER, "Pflow Token", "PFLOW", 18);
         uint256 pk = 0xA11CE;
         address owner = vm.addr(pk);
         bytes32 typehash = keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
@@ -646,26 +888,28 @@ contract WrappersTest {
         vm.warp(50);
         t.permit(owner, B, 7, 100, v, r, s);
         require(t.allowance(owner, B) == 7 && t.nonces(owner) == 1, "permit sets the allowance and uses the nonce");
-        // Replayed: the nonce moved, so the signature no longer recovers the owner (clause 2).
-        vm.expectRevert(abi.encodeWithSelector(ERC2612.PflowGuardFalse.selector, uint256(2)));
+        // Replayed: the nonce moved, so the signature recovers someone else
+        // (clause 2: ERC2612InvalidSigner(signer, owner), as OZ).
+        vm.expectPartialRevert(ERC2612.ERC2612InvalidSigner.selector);
         t.permit(owner, B, 7, 100, v, r, s);
-        // Expired (clause 1).
+        // Expired (clause 1: ERC2612ExpiredSignature(deadline)).
         digest = keccak256(abi.encodePacked(hex"1901", t.DOMAIN_SEPARATOR(), keccak256(abi.encode(typehash, owner, B, uint256(9), uint256(1), uint256(100)))));
         (v, r, s) = vm.sign(pk, digest);
         vm.warp(101);
-        vm.expectRevert(abi.encodeWithSelector(ERC2612.PflowGuardFalse.selector, uint256(1)));
+        vm.expectRevert(abi.encodeWithSelector(ERC2612.ERC2612ExpiredSignature.selector, uint256(100)));
         t.permit(owner, B, 9, 100, v, r, s);
-        // The same signature with s mirrored into the upper half recovers the owner, and is refused as OZ refuses it.
+        // The same signature with s mirrored into the upper half recovers the owner; it is refused
+        // as OZ's ECDSA refuses it, with no signer (address(0)).
         vm.warp(50);
         bytes32 hs = bytes32(uint256(0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141) - uint256(s));
-        vm.expectRevert(abi.encodeWithSelector(ERC2612.PflowGuardFalse.selector, uint256(2)));
+        vm.expectRevert(abi.encodeWithSelector(ERC2612.ERC2612InvalidSigner.selector, address(0), owner));
         t.permit(owner, B, 9, 100, v == 27 ? 28 : 27, r, hs);
         t.permit(owner, B, 9, 100, v, r, s);
         require(t.allowance(owner, B) == 9, "set over the current allowance");
     }
 
     function test_erc721_receiver_hooks() public {
-        ERC721 t = new ERC721(ADMIN, MINTER);
+        ERC721 t = new ERC721(ADMIN, MINTER, "Pflow Token", "PFLOW", "https://pflow.xyz/token/");
         Receiver good = new Receiver(IERC721Receiver.onERC721Received.selector, false);
         Receiver wrong = new Receiver(bytes4(0xdeadbeef), false);
         Receiver reverts = new Receiver(IERC721Receiver.onERC721Received.selector, true);
@@ -677,30 +921,31 @@ contract WrappersTest {
         vm.prank(MINTER);
         t.safeMint(B, 2);
         vm.prank(B);
-        vm.expectRevert(abi.encodeWithSelector(ERC721.PflowGuardFalse.selector, uint256(5)));
+        vm.expectRevert(abi.encodeWithSelector(ERC721.ERC721InvalidReceiver.selector, address(wrong)));
         t.safeTransferFrom(B, address(wrong), 2, "");
+        // OZ bubbles a reverting receiver's reason; the net's hook answer is false.
         vm.prank(B);
-        vm.expectRevert(abi.encodeWithSelector(ERC721.PflowGuardFalse.selector, uint256(5)));
+        vm.expectRevert(abi.encodeWithSelector(ERC721.ERC721InvalidReceiver.selector, address(reverts)));
         t.safeTransferFrom(B, address(reverts), 2);
         require(t.ownerOf(2) == B && t.balanceOf(B) == 1, "a refused transfer changes nothing");
         vm.prank(MINTER);
-        vm.expectRevert(abi.encodeWithSelector(ERC721.PflowGuardFalse.selector, uint256(3)));
+        vm.expectRevert(abi.encodeWithSelector(ERC721.ERC721InvalidReceiver.selector, address(wrong)));
         t.safeMint(address(wrong), 3);
     }
 
     function test_erc1363_needs_a_contract() public {
-        ERC1363 t = new ERC1363(ADMIN, MINTER);
+        ERC1363 t = new ERC1363(ADMIN, MINTER, "Pflow Token", "PFLOW", 18);
         vm.prank(MINTER);
         t.mint(ADMIN, 10);
         vm.prank(ADMIN);
-        vm.expectRevert(abi.encodeWithSelector(ERC1363.PflowGuardFalse.selector, uint256(3)));
+        vm.expectRevert(abi.encodeWithSelector(ERC1363.ERC1363InvalidReceiver.selector, B));
         t.transferAndCall(B, 1);
         vm.prank(ADMIN);
         require(t.transfer(B, 1), "plain transfer");
     }
 
     function test_erc4626_deposit_withdraw() public {
-        ERC4626 v = new ERC4626(ADMIN);
+        ERC4626 v = new ERC4626(ADMIN, "Pflow Vault", "PVLT", 18);
         vm.prank(ADMIN);
         v.fundAssets(B, 100);
         vm.prank(B);
@@ -715,13 +960,18 @@ contract WrappersTest {
         // OZ previewWithdraw: ceil(20 * 41 / 81) = 11.
         require(burned == 11, "withdraw rounds the shares up");
         require(v.assetBalances(B) == 80, "assets back to the receiver");
+        // Not B's and no allowance: OZ's ERC20InsufficientAllowance(spender, 0, shares).
         vm.prank(ADMIN);
-        vm.expectRevert(abi.encodeWithSelector(ERC4626.PflowUnderflow.selector));
+        vm.expectRevert(abi.encodeWithSelector(ERC4626.ERC20InsufficientAllowance.selector, ADMIN, uint256(0), uint256(1)));
         v.redeem(1, ADMIN, B);
+        vm.prank(B);
+        // 29 shares * (60 + 1) / (29 + 1), down.
+        vm.expectRevert(abi.encodeWithSelector(ERC4626.ERC4626ExceededMaxWithdraw.selector, B, uint256(1000), uint256(58)));
+        v.withdraw(1000, B, B);
     }
 
     function test_erc5725_create_claim_at_block_time() public {
-        ERC5725 t = new ERC5725(ADMIN);
+        ERC5725 t = new ERC5725(ADMIN, "Pflow Vesting", "PVEST", "https://pflow.xyz/vest/");
         vm.prank(ADMIN);
         t.fundPayout(B, 1000);
         vm.prank(B);

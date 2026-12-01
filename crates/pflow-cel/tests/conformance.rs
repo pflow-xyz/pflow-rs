@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 /// The sha256 of `testdata/conformance.json`. go-pflow's
 /// `cel/conformance_test.go` pins the same value: change the file in one
 /// repo and both tests fail until the copies, and both pins, agree again.
-const CONFORMANCE_SHA256: &str = "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b";
+const CONFORMANCE_SHA256: &str = "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
 
 fn load() -> (Vec<u8>, Value) {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/conformance.json");
@@ -105,7 +105,9 @@ fn firings() {
         let ok = match (&got, e["valid"].as_bool().unwrap()) {
             (Ok(()), true) => true,
             (Err(v), false) => {
-                v.kind.as_str() == e["violation"] && v.at == e["at"].as_str().unwrap_or("")
+                v.kind.as_str() == e["violation"]
+                    && v.at == e["at"].as_str().unwrap_or("")
+                    && v.error == e["error"].as_str().unwrap_or("")
             }
             _ => false,
         };
@@ -129,7 +131,7 @@ fn firings() {
 #[test]
 fn erc_nets_are_the_shared_schemas() {
     let (_, doc) = load();
-    assert_eq!(doc["version"], 2);
+    assert_eq!(doc["version"], 3);
     for (origin, name, schema) in pflow_tokenmodel::erc::all() {
         let key = format!("{origin}/{name}");
         assert_eq!(

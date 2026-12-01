@@ -1,8 +1,9 @@
 //! `pflow_tokenmodel::Runtime` as an implementation of pflow-cel's
 //! conformance vectors (`crates/pflow-cel/testdata/conformance.json`, the
 //! file go-pflow's `cel` package is held to as well): every firing gets the
-//! same verdict, at the same place, from the Runtime's native guard
-//! evaluator, and a valid firing's output marking is the vector's.
+//! same verdict, at the same place, naming the same custom error, from the
+//! Runtime's native guard evaluator, and a valid firing's output marking is
+//! the vector's.
 
 use pflow_tokenmodel::firing::{self, Bindings, Marking, Net};
 use pflow_tokenmodel::Runtime;
@@ -14,6 +15,23 @@ fn load() -> Value {
         "/../pflow-cel/testdata/conformance.json"
     );
     serde_json::from_slice(&std::fs::read(path).expect("read conformance.json")).unwrap()
+}
+
+/// The sha256 of the conformance vectors (v3) this Runtime is held to,
+/// pinned as pflow-cel's `tests/conformance.rs`, pflow-solidity's
+/// `vectors::CONFORMANCE_SHA256` and go-pflow's `cel/conformance_test.go`
+/// pin it.
+const CONFORMANCE_SHA256: &str = "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
+
+#[test]
+fn checksum_is_pinned() {
+    use sha2::{Digest, Sha256};
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../pflow-cel/testdata/conformance.json"
+    );
+    let bytes = std::fs::read(path).expect("read conformance.json");
+    assert_eq!(hex::encode(Sha256::digest(&bytes)), CONFORMANCE_SHA256);
 }
 
 fn object<T: serde::de::DeserializeOwned>(v: &Value) -> T {
@@ -40,7 +58,9 @@ fn runtime_passes_every_conformance_vector() {
         let ok = match (&got, e["valid"].as_bool().unwrap()) {
             (Ok(()), true) => true,
             (Err(v), false) => {
-                v.kind.as_str() == e["violation"] && v.at == e["at"].as_str().unwrap_or("")
+                v.kind.as_str() == e["violation"]
+                    && v.at == e["at"].as_str().unwrap_or("")
+                    && v.error == e["error"].as_str().unwrap_or("")
             }
             _ => false,
         };

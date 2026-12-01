@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Value};
 
-use super::Standard;
+use super::{reference, Standard};
 use crate::acl;
 use crate::firing::{self, eval, value, Bindings, Marking};
 use crate::guard::Node;
@@ -32,16 +32,23 @@ pub const C: &str = "0x00000000000000000000000000000000000000c3";
 pub const STRANGER: &str = "0x000000000000000000000000000000000000dead";
 pub const ZERO: &str = value::ZERO_ADDRESS;
 
-/// The deployment arguments walks use.
+/// The deployment arguments walks use: the accounts, and the metadata the
+/// declared views return.
 pub fn genesis_args() -> BTreeMap<String, Value> {
-    [
+    let mut m: BTreeMap<String, Value> = [
         ("initialOwner", ADMIN),
         ("defaultAdmin", ADMIN),
         ("minter", MINTER),
+        ("name", "Pflow Token"),
+        ("symbol", "PFLOW"),
+        ("baseURI", "https://pflow.xyz/token/"),
+        ("uri", "https://pflow.xyz/token/{id}.json"),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), json!(v)))
-    .collect()
+    .collect();
+    m.insert("decimals".into(), json!(18));
+    m
 }
 
 /// A Runtime at the standard's genesis, deployed with [`genesis_args`].
@@ -369,11 +376,24 @@ pub fn propose_bindings(rng: &mut Rng, rt: &Runtime, action: &str) -> Bindings {
     for d in &a.bindings {
         let v = match (d.source, d.typ.as_str()) {
             (_, "bool") => json!(rng.chance(85)),
+            (_, "address") => random_value(rng, sch, &Ty::Address, &ints),
             (BindingSource::Clock, _) => json!(rng.pick(&[1, 5, 50, 1000])),
             _ => json!(rng.pick(&ints)),
         };
         b.insert(d.name.clone(), v);
     }
+    // A view binding is what the contract computes from the marking
+    // (`reference`), at a block time drawn here when the action has no
+    // clock binding of its own.
+    let at = *rng.pick(&ints);
+    let views = |b: &mut Bindings| {
+        for d in a.bindings.iter().filter(|d| d.source == BindingSource::View) {
+            if let Some(v) = reference::view_binding(sch, action, &d.name, &m, b, at) {
+                b.insert(d.name.clone(), json!(v));
+            }
+        }
+    };
+    views(&mut b);
     if let Ok(Some(g)) = acl::effective_guard(sch, a) {
         // A free integer that indexes a place (`schedules[tokenId]`) is
         // mostly one of the keys the place holds.
@@ -404,21 +424,30 @@ pub fn propose_bindings(rng: &mut Rng, rt: &Runtime, action: &str) -> Bindings {
         if rng.chance(50) {
             pinnable.insert("caller".into(), Ty::Address);
         }
-        // Declared bindings (a view's value) are the client's to supply too.
+        // Declared bindings are the client's to supply too, except a
+        // view's value, which the contract computes.
         for d in &a.bindings {
-            if d.typ != "bool" {
+            if d.typ != "bool" && d.source != BindingSource::View {
                 pinnable.insert(d.name.clone(), Ty::Int);
             }
         }
         let boundary = rng.chance(50);
         let mut pinned = BTreeSet::new();
-        if rng.chance(50) {
-            pin(sch, &g, &m, &mut b, &pinnable, false, false, boundary, &mut pinned);
-            pin(sch, &g, &m, &mut b, &pinnable, false, false, boundary, &mut pinned);
-        } else {
-            pin(sch, &g, &m, &mut b, &pinnable, true, true, boundary, &mut pinned);
-            pin(sch, &g, &m, &mut b, &pinnable, false, true, boundary, &mut pinned);
+        let fwd = rng.chance(50);
+        for _ in 0..2 {
+            let mut pinned = pinned.clone();
+            if fwd {
+                pin(sch, &g, &m, &mut b, &pinnable, false, false, boundary, &mut pinned);
+                pin(sch, &g, &m, &mut b, &pinnable, false, false, boundary, &mut pinned);
+            } else {
+                pin(sch, &g, &m, &mut b, &pinnable, true, true, boundary, &mut pinned);
+                pin(sch, &g, &m, &mut b, &pinnable, false, true, boundary, &mut pinned);
+            }
+            // The views read what the pins chose (the owner, the token,
+            // the clock): computed again, and the pins redone over them.
+            views(&mut b);
         }
+        let _ = &mut pinned;
     }
     b
 }

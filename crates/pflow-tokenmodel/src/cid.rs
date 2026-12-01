@@ -76,6 +76,9 @@ impl Schema {
             types: self.types.clone(),
             roles: self.roles.clone(),
             genesis: self.genesis.clone(),
+            genesis_events: Vec::new(),
+            views: Vec::new(),
+            interfaces: Vec::new(),
         }
     }
 
@@ -88,6 +91,12 @@ impl Schema {
     fn normalize_actions(&self) -> Vec<super::schema::Action> {
         let mut actions = self.actions.clone();
         actions.sort_by(|a, b| a.id.cmp(&b.id));
+        // Like the schema's errors and events, an action's error mapping
+        // and extra emissions are interface, not identity.
+        for a in &mut actions {
+            a.errors.clear();
+            a.emits.clear();
+        }
         actions
     }
 

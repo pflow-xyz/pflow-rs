@@ -6,7 +6,8 @@
 //! cargo run --release -p pflow-cel --example gen_conformance > crates/pflow-cel/testdata/conformance.json
 //! ```
 //!
-//! Version 2. Two kinds of vectors:
+//! Version 3 (version 2 plus each refusal's `error`, the custom error the
+//! standard mandates for it, and the v2.1 standards). Two kinds of vectors:
 //!
 //! - the hand-written ones (`firings()`, kept from version 1): every verdict
 //!   and every output marking is written by hand, from the arcs and guards
@@ -397,20 +398,24 @@ struct Gen {
     bindings: Bindings,
     marking_in: Marking,
     marking_out: Marking,
-    expect: Option<(String, String)>,
+    /// `(violation, at, error)`.
+    expect: Option<(String, String, String)>,
 }
 
-fn expected(net: &Net, m: &Marking, t: &str, b: &Bindings) -> (Marking, Option<(String, String)>) {
+fn expected(net: &Net, m: &Marking, t: &str, b: &Bindings) -> (Marking, Option<(String, String, String)>) {
     let native = firing::propose_firing(net, m, t, b, &firing::Native);
     let cel = pflow_cel::propose_firing(net, m, t, b);
     match (&native, &cel) {
         (Ok(x), Ok(y)) if x == y => {}
-        (Err(x), Err(y)) if x.kind == y.kind && x.at == y.at => {}
+        (Err(x), Err(y)) if x.kind == y.kind && x.at == y.at && x.error == y.error => {}
         _ => panic!("{t}: native {native:?} but CEL {cel:?}\nmarking {m:?}\nbindings {b:?}"),
     }
     match native {
         Ok(out) => (out, None),
-        Err(v) => (firing::canonical(&net.schema, m), Some((v.kind.as_str().to_string(), v.at))),
+        Err(v) => (
+            firing::canonical(&net.schema, m),
+            Some((v.kind.as_str().to_string(), v.at, v.error)),
+        ),
     }
 }
 
@@ -473,7 +478,12 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
                     }
                 }
                 Err(v) => {
-                    let k = v.kind.as_str().to_string();
+                    // One per kind, and one per custom error a kind names.
+                    let k = if v.error.is_empty() {
+                        v.kind.as_str().to_string()
+                    } else {
+                        format!("{}-{}", v.kind.as_str(), v.error)
+                    };
                     let c = (st.action.to_string(), cand.0, cand.1);
                     let e = refused.entry(k).or_insert_with(|| c.clone());
                     if size(&(&c.1, &c.2)) < size(&(&e.1, &e.2)) {
@@ -510,7 +520,7 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
                         bindings: b.clone(),
                         marking_in: m.clone(),
                         marking_out: bad,
-                        expect: Some((exp.kind.as_str().into(), exp.at)),
+                        expect: Some((exp.kind.as_str().into(), exp.at, exp.error)),
                     });
                 }
             }
@@ -537,6 +547,7 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
             out.push(gen(format!("{n}/{t}/without-{}", d.name), &format!("the declared {:?} binding {} missing", d.source, d.name), key, net, t, &m, &b2));
             let flipped = match (d.typ.as_str(), d.source) {
                 ("bool", _) => Some(json!(false)),
+                ("address", _) => Some(json!(walk::STRANGER)),
                 (_, pflow_tokenmodel::schema::BindingSource::Clock) => Some(json!(1_000_000_000_000i64)),
                 _ => None,
             };
@@ -549,7 +560,14 @@ fn standards_vectors(s: &Standard, key: &str, net: &Net) -> Vec<Gen> {
     }
     for (kind, (t, m, b)) in &refused {
         let g = gen(format!("{n}/{t}/{kind}"), "a refusal a seeded walk met", key, net, t, m, b);
-        assert_eq!(g.expect.as_ref().map(|e| &e.0), Some(kind), "{key} {t}");
+        let got = g.expect.as_ref().map(|e| {
+            if e.2.is_empty() {
+                e.0.clone()
+            } else {
+                format!("{}-{}", e.0, e.2)
+            }
+        });
+        assert_eq!(got.as_ref(), Some(kind), "{key} {t}");
         out.push(g);
     }
     out
@@ -662,7 +680,12 @@ fn main() {
     for x in generated {
         let expect = match x.expect {
             None => json!({"valid": true}),
-            Some((kind, at)) => json!({"valid": false, "violation": kind, "at": at}),
+            Some((kind, at, error)) if error.is_empty() => {
+                json!({"valid": false, "violation": kind, "at": at})
+            }
+            Some((kind, at, error)) => {
+                json!({"valid": false, "violation": kind, "at": at, "error": error})
+            }
         };
         firings.push(json!({
             "name": x.name, "note": x.note, "net": x.net, "transition": x.transition,
@@ -673,7 +696,7 @@ fn main() {
     }
 
     let doc = json!({
-        "about": "pflow CEL validation conformance vectors, version 2. Committed byte for byte in pflow-rs \
+        "about": "pflow CEL validation conformance vectors, version 3. Committed byte for byte in pflow-rs \
                   (crates/pflow-cel/testdata) and go-pflow (cel/testdata); both test suites pin its \
                   sha256. Generated by pflow-rs: cargo run -p pflow-cel --example gen_conformance. \
                   A firing is valid iff (a) marking_in enables the transition, the caller passes its \
@@ -683,8 +706,14 @@ fn main() {
                   implementation must write, byte for byte (`access_cel` for the access conjunct). The \
                   pflow/* nets are pflow_tokenmodel::standards::all(), instantiated with the genesis \
                   arguments of standards::walk; their vectors come from seeded walks and are checked \
-                  against both the native evaluator and CEL when generated. See docs/standards.md.",
-        "version": 2,
+                  against both the native evaluator and CEL when generated. A refusal's `error`, when \
+                  present, is the custom error the standard mandates for it (OpenZeppelin's): for \
+                  `unauthorized` the access modifier's, for `guard_false` the `errors` entry of the \
+                  first guard clause (top-level `&&` conjunct, in order) that does not hold. A view \
+                  binding (`maxWithdraw`, `vestedAmount`) is the value \
+                  pflow_tokenmodel::standards::reference computes from marking_in. Version 3 adds \
+                  `error` and the v2.1 standards. See docs/standards.md.",
+        "version": 3,
         "nets": net_map,
         "guards": guards,
         "initial_markings": initial,

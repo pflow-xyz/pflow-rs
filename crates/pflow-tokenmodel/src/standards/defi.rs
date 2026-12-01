@@ -66,6 +66,7 @@ pub fn vault_core(b: &mut B, p: P, o: &VaultOpts) {
         ),
     ] {
         b.action(&t, "", &g, &dep_ev);
+        b.err(&t, 1, "ERC20InvalidReceiver", &["receiver"]);
         b.eb(
             &t,
             &[
@@ -85,21 +86,36 @@ pub fn vault_core(b: &mut B, p: P, o: &VaultOpts) {
     for (t, g, bind, call, ozt) in [
         (
             p.n("withdraw"),
-            format!("receiver != address(0) && assets <= maxWithdraw && shares == {ceil_shares} && {spend}"),
+            format!("assets <= maxWithdraw && shares == {ceil_shares} && (caller == shareOwner || {alw}[shareOwner][caller] >= shares) && {spend} && receiver != address(0)"),
             "maxWithdraw",
             "maxWithdraw(shareOwner)",
             "withdraw-uint256-address-address-",
         ),
         (
             p.n("redeem"),
-            format!("receiver != address(0) && shares <= maxRedeem && assets == {floor_assets} && {spend}"),
+            format!("shares <= maxRedeem && assets == {floor_assets} && (caller == shareOwner || {alw}[shareOwner][caller] >= shares) && {spend} && receiver != address(0)"),
             "maxRedeem",
             "maxRedeem(shareOwner)",
             "redeem-uint256-address-address-",
         ),
     ] {
+        // OZ order: the max check, the preview, _withdraw's allowance spend
+        // (when the caller is not the owner), the burn, and last the asset
+        // transfer to the receiver.
         b.action(&t, "", &g, &wd_ev);
         b.bind(&t, bind, "uint256", BindingSource::View, call);
+        if bind == "maxWithdraw" {
+            b.err(&t, 1, "ERC4626ExceededMaxWithdraw", &["shareOwner", "assets", "maxWithdraw"]);
+        } else {
+            b.err(&t, 1, "ERC4626ExceededMaxRedeem", &["shareOwner", "shares", "maxRedeem"]);
+        }
+        b.err(
+            &t,
+            3,
+            "ERC20InsufficientAllowance",
+            &["caller", &format!("{alw}[shareOwner][caller]"), "shares"],
+        );
+        b.err(&t, 5, "ERC20InvalidReceiver", &["receiver"]);
         b.eb(&t, &[("sender", "caller"), ("receiver", "receiver"), ("owner", "shareOwner"), ("assets", "assets"), ("shares", "shares")]);
         b.arc(&alw, &t, &["shareOwner", "caller"], "allowanceSpent");
         b.arc(&bal, &t, &["shareOwner"], "shares");
@@ -107,16 +123,7 @@ pub fn vault_core(b: &mut B, p: P, o: &VaultOpts) {
         b.arc(&ta, &t, &[], "assets");
         b.arc(&t, ab, &["receiver"], "assets");
         b.r("transition", &t, eip(4626, ozt.split('-').next().unwrap()))
-            .r("transition", &t, oz4626(ozt))
-            .r(
-                "clause",
-                &format!("{t}/2"),
-                oz4626(if bind == "maxWithdraw" {
-                    "ERC4626ExceededMaxWithdraw-address-uint256-uint256-"
-                } else {
-                    "ERC4626ExceededMaxRedeem-address-uint256-uint256-"
-                }),
-            );
+            .r("transition", &t, oz4626(ozt));
     }
 
     let t = p.n("harvest");
@@ -305,7 +312,7 @@ pub fn vesting_core(b: &mut B, p: P, o: &VestOpts) {
     b.action(
         &t,
         "",
-        &format!("{cre}[tokenId] == caller && {sch}[tokenId].revocable && {sch}[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= {sch}[tokenId].total && unvestedAmount == {sch}[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == {sch}[tokenId].start && revoked.end == {sch}[tokenId].end && !revoked.revocable && revoked.revokedAt == now"),
+        &format!("{cre}[tokenId] == caller && {sch}[tokenId].revocable && {sch}[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= {sch}[tokenId].total && vestedAmount >= {clm}[tokenId] && unvestedAmount == {sch}[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == {sch}[tokenId].start && revoked.end == {sch}[tokenId].end && !revoked.revocable && revoked.revokedAt == now"),
         "",
     );
     b.bind(

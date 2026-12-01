@@ -1,4 +1,4 @@
-//! pflow-cel's conformance vectors (v2) as Foundry tests of the generated
+//! pflow-cel's conformance vectors (v3) as Foundry tests of the generated
 //! contracts.
 //!
 //! Each vector of a `pflow/*` net becomes one test: deploy the harness with
@@ -8,7 +8,8 @@
 //! net requires: on a valid firing the output marking in storage and the
 //! declared event; on an invalid one the revert the violation maps to
 //! (`unauthorized` to OZ's access error, `guard_false` to the failing
-//! clause's error, `underflow` / `overflow` / `guard_error` /
+//! clause's custom error with its arguments, or `PflowGuardFalse(n)` when
+//! the net maps none, `underflow` / `overflow` / `guard_error` /
 //! `insufficient_tokens` to the `Pflow*` errors). A `marking_mismatch`
 //! vector fires validly and the storage must differ from the tampered
 //! output where the vector says.
@@ -48,28 +49,21 @@ use serde_json::Value;
 use super::plan::{keys_and_leaf, prefixed, ActionPlan};
 use super::{addr_lit, bytes32_lit, Contract};
 
-/// pflow-cel's conformance vectors (v2).
+/// pflow-cel's conformance vectors (v3).
 pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/conformance.json");
 
-/// The sha256 conformance v2 pins.
+/// The sha256 conformance v3 pins.
 pub const CONFORMANCE_SHA256: &str =
-    "1679ab4f3287e9bc334b82c60265991f6947e81b27220f92de795bc018369e1b";
+    "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
 
-/// Vectors whose outcome differs on the contract, with the reason. Each
-/// is a vector with a `view` binding the generated walk picked at random
-/// (it is any value the validator is handed), where the contract computes
-/// the binding from the marking instead. A test fails if a vector here
-/// agrees, or one not here disagrees.
-pub const KNOWN_DISAGREEMENTS: &[(&str, &str)] = &[
-    (
-        "Combined/vaultWithdraw/underflow",
-        "maxWithdraw(shareOwner) computed from the marking is below the vector's assets: clause 2 refuses before the effect would underflow",
-    ),
-    (
-        "ERC5725/revoke/valid",
-        "vestedPayout(tokenId) at the vector's now differs from the vector's vestedAmount: a clause pinning it refuses",
-    ),
-];
+/// Vectors whose outcome differs on the contract, with the reason: a
+/// vector whose `view` binding is not what the contract computes from its
+/// marking. Since v3 the generator computes every view binding with
+/// `pflow_tokenmodel::standards::reference`, so the list is empty (v2 had
+/// `Combined/vaultWithdraw/underflow` and `ERC5725/revoke/valid`, whose
+/// bindings were drawn at random). A test fails if a vector here agrees,
+/// or one not here disagrees.
+pub const KNOWN_DISAGREEMENTS: &[(&str, &str)] = &[];
 
 /// Why a vector has no contract test.
 pub const MISSING_DECLARED_BINDING: &str =
@@ -376,6 +370,8 @@ pub fn lit(v: &Value, ty: &str, contract: &str, schema: &pflow_tokenmodel::Schem
         ("bytes32", Value::String(s)) => bytes32_lit(s),
         ("bytes32", _) => "bytes32(0)".into(),
         ("bool", Value::Bool(b)) => b.to_string(),
+        ("string", Value::String(s)) => format!("{s:?}"),
+        ("string", _) => "\"\"".into(),
         ("bool", _) => "false".into(),
         (t, v) if schema.struct_type(t).is_some() => {
             let st = schema.struct_type(t).unwrap();
@@ -527,16 +523,31 @@ fn expected_revert(
                 .iter()
                 .find(|x| Some(x.index) == *clause)
                 .expect("clause");
-            let name = cl.error.split('(').next().unwrap();
-            match name {
-                "PflowGuardFalse" => format!(
+            match &cl.oz {
+                None => format!(
                     "abi.encodeWithSelector({h}.PflowGuardFalse.selector, uint256({}))",
                     cl.index
                 ),
-                "OwnableInvalidOwner" => {
-                    format!("abi.encodeWithSelector({h}.OwnableInvalidOwner.selector, address(0))")
+                Some(e) => {
+                    // OZ's error, its arguments over the input marking and
+                    // the bindings the contract sees.
+                    let decl = schema
+                        .errors
+                        .iter()
+                        .find(|d| d.id == e.error)
+                        .expect("a declared error");
+                    let mut args = vec![format!("{h}.{}.selector", e.error)];
+                    for (a, prm) in e.args.iter().zip(&decl.parameters) {
+                        let node = guard::parse(a).expect("an error argument");
+                        let val = eval_expr(&node, schema, &v.marking_in, &v.bindings);
+                        let val = match (&val, prm.typ.as_str()) {
+                            (Value::Null, t) if t.starts_with("uint") => Value::from(0),
+                            _ => val,
+                        };
+                        args.push(format!("{}({})", prm.typ, lit(&val, &prm.typ, &h, schema)));
+                    }
+                    format!("abi.encodeWithSelector({})", args.join(", "))
                 }
-                _ => format!("abi.encodeWithSelector({h}.{name}.selector)"),
             }
         }
         Kind::GuardError => format!("abi.encodeWithSelector({h}.PflowGuardError.selector)"),
@@ -565,7 +576,7 @@ pub fn test_file(contract: &Contract) -> (String, Vec<VectorPlan>) {
     let h = format!("{n}Harness");
     let mut f = String::new();
     let _ = writeln!(f, "// SPDX-License-Identifier: MIT");
-    let _ = writeln!(f, "// Generated by pflow-solidity: pflow-cel's conformance vectors (v2, sha256 {CONFORMANCE_SHA256})");
+    let _ = writeln!(f, "// Generated by pflow-solidity: pflow-cel's conformance vectors (v3, sha256 {CONFORMANCE_SHA256})");
     let _ = writeln!(
         f,
         "// for {}, one test each. Do not edit; regenerate.",

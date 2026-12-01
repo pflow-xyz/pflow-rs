@@ -57,6 +57,9 @@ impl<'a> Gen<'a> {
         for r in &schema.roles {
             members.insert(r.name.clone());
         }
+        for v in &schema.views {
+            members.insert(v.name.clone());
+        }
         for m in [
             "maxWithdraw",
             "maxRedeem",
@@ -75,6 +78,8 @@ impl<'a> Gen<'a> {
             "DOMAIN_SEPARATOR",
             "pflowVerifier",
             "totalSupply",
+            "supportsInterface",
+            "balanceOfBatch",
         ] {
             members.insert(m.into());
         }
@@ -362,6 +367,13 @@ impl<'a> Gen<'a> {
             );
             let _ = writeln!(b, "    {t} internal _pflowPos_{m};");
         }
+        for (prm, ty) in self.view_params() {
+            if needs_location(&ty) {
+                let _ = writeln!(b, "    {ty} private _pflowGenesis_{prm};");
+            } else {
+                let _ = writeln!(b, "    {ty} private immutable _pflowGenesis_{prm};");
+            }
+        }
         if self.plans.iter().any(|p| p.verifier.is_some()) {
             b.push_str("    IPflowVerifier public immutable pflowVerifier;\n");
         }
@@ -459,6 +471,11 @@ impl<'a> Gen<'a> {
             .constructor_params()
             .iter()
             .map(|(n, t)| {
+                let t = if needs_location(t) {
+                    format!("{t} memory")
+                } else {
+                    t.clone()
+                };
                 format!(
                     "{t} {}",
                     if n == "verifier" {
@@ -491,6 +508,9 @@ impl<'a> Gen<'a> {
         }
         if self.plans.iter().any(|p| p.verifier.is_some()) {
             b.push_str("        pflowVerifier = IPflowVerifier(verifier);\n");
+        }
+        for (prm, _) in self.view_params() {
+            let _ = writeln!(b, "        _pflowGenesis_{prm} = {};", self.ctx().sol_name(&prm));
         }
         for st in &s.states {
             if let Some(v) = &st.initial {
@@ -529,8 +549,56 @@ impl<'a> Gen<'a> {
                 }
             }
         }
+        for e in &s.genesis_events {
+            let ev = s.event_by_id(&e.event).ok_or_else(|| {
+                EmitError::Unsupported(format!("genesis event {} is not declared", e.event))
+            })?;
+            let names = |n: &str| -> String {
+                if s.role_by_name(n).is_some() {
+                    n.to_string()
+                } else {
+                    self.ctx().sol_name(n)
+                }
+            };
+            let pr = Printer { names: &names };
+            let mut args = Vec::new();
+            for prm in &ev.parameters {
+                let src = e.bindings.get(&prm.name).ok_or_else(|| {
+                    EmitError::Unsupported(format!(
+                        "genesis event {} parameter {} is not bound",
+                        e.event, prm.name
+                    ))
+                })?;
+                let node = guard::parse(src).map_err(|x| EmitError::Unsupported(x.message))?;
+                args.push(pr.raw(&node)?);
+            }
+            let _ = writeln!(b, "        emit {}({});", ev.id, args.join(", "));
+        }
         b.push_str("    }\n\n");
         Ok(b)
+    }
+
+    /// The genesis parameters the declared views read, with their Solidity
+    /// types: kept in storage by the constructor.
+    fn view_params(&self) -> Vec<(String, String)> {
+        let mut out: Vec<(String, String)> = Vec::new();
+        for v in &self.schema.views {
+            let mut rest = v.value.as_str();
+            while let Some(i) = rest.find('$') {
+                let tail = &rest[i + 1..];
+                let end = tail
+                    .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                    .unwrap_or(tail.len());
+                let name = &tail[..end];
+                if let Some(g) = self.schema.genesis.iter().find(|g| g.name == name) {
+                    if !out.iter().any(|(n, _)| n == name) {
+                        out.push((name.to_string(), plan::sol_scalar(&g.typ)));
+                    }
+                }
+                rest = &tail[end..];
+            }
+        }
+        out
     }
 
     // ---------------------------------------------------------------- wrapper
@@ -575,7 +643,7 @@ impl<'a> Gen<'a> {
         }
         if let Some(sv) = &p.signature {
             let n = |x: &str| names.name(x);
-            let _ = writeln!(b, "        bool {};", sv.sol);
+            let _ = writeln!(b, "        address {};", sv.sol);
             b.push_str("        {\n");
             let _ = writeln!(
                 b,
@@ -585,19 +653,18 @@ impl<'a> Gen<'a> {
             b.push_str("            bytes32 digest = keccak256(abi.encodePacked(hex\"1901\", DOMAIN_SEPARATOR(), structHash));\n");
             let _ = writeln!(
                 b,
-                "            address signer = ecrecover(digest, {}, {}, {});",
+                "            address recovered = ecrecover(digest, {}, {}, {});",
                 n("v"),
                 n("r"),
                 n("s")
             );
-            // OZ's ECDSA.recover also refuses an s in the upper half (a
-            // malleable signature).
+            // OZ's ECDSA.recover refuses an s in the upper half (a
+            // malleable signature): the signer is then nobody.
             let _ = writeln!(
                 b,
-                "            {} = uint256({}) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0 && signer != address(0) && signer == {};",
+                "            {} = uint256({}) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0 ? recovered : address(0);",
                 sv.sol,
                 n("s"),
-                n("owner")
             );
             b.push_str("        }\n");
         }
@@ -630,7 +697,8 @@ impl<'a> Gen<'a> {
             for c in &p.callbacks {
                 b.push_str(&self.callback(p, c, &names)?);
             }
-            let cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
+            let mut cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
+            cbs.extend(after_args(self.schema, p).0.iter().map(|v| names.name(&v.net)));
             let _ = writeln!(b, "        _pflow_{}_after({});", p.action, cbs.join(", "));
         }
         if let Some((_, v)) = &p.returns {
@@ -914,7 +982,11 @@ impl<'a> Gen<'a> {
         // (b) The guard, clause by clause.
         let mut guard_lines = Vec::new();
         for c in p.clauses.iter().filter(|c| !c.deferred) {
-            let line = format!("if (!{}) revert {};", wrap(&pr.cond(&c.node)?), c.error);
+            let line = format!(
+                "if (!{}) revert {};",
+                wrap(&pr.cond(&c.node)?),
+                revert_of(&pr, c)?
+            );
             let _ = writeln!(b, "        {line}");
             rs_push(
                 &mut rs,
@@ -1111,6 +1183,35 @@ impl<'a> Gen<'a> {
             let line = format!("emit {}({});", ev.id, ev_args.join(", "));
             let _ = writeln!(b, "        {line}");
         }
+        for (k, e) in action.emits.iter().enumerate() {
+            let ev = s.event_by_id(&e.event).ok_or_else(|| EmitError::Action {
+                action: p.action.clone(),
+                message: format!("event {} is not declared", e.event),
+            })?;
+            let mut args = Vec::new();
+            for prm in &ev.parameters {
+                let src = e.bindings.get(&prm.name).ok_or_else(|| EmitError::Action {
+                    action: p.action.clone(),
+                    message: format!("event {} parameter {} is not bound", ev.id, prm.name),
+                })?;
+                let node = guard::parse(src).map_err(|x| EmitError::Unsupported(x.message))?;
+                if idents(&node).iter().any(|n| s.state_by_id(n).is_some()) {
+                    return Err(EmitError::Action {
+                        action: p.action.clone(),
+                        message: format!("emit {} reads a place after the effect", ev.id),
+                    });
+                }
+                args.push(pr.raw(&node)?);
+            }
+            let line = format!("emit {}({});", ev.id, args.join(", "));
+            if e.when.trim().is_empty() {
+                let _ = writeln!(b, "        {line}");
+            } else {
+                let w = guard::parse(&e.when).map_err(|x| EmitError::Unsupported(x.message))?;
+                let _ = writeln!(b, "        if {} {line}", wrap(&pr.cond(&w)?));
+            }
+            let _ = k;
+        }
         b.push_str("    }\n\n");
         let cut = b.find(") internal {").expect("signature");
         if !contains_word(&b[cut..], "caller") {
@@ -1120,7 +1221,15 @@ impl<'a> Gen<'a> {
         if !p.clauses.is_empty() {
             let deferred: Vec<&plan::Clause> = p.clauses.iter().filter(|c| c.deferred).collect();
             if !deferred.is_empty() {
-                let params: Vec<String> = p.callbacks.iter().map(|c| c.var.decl()).collect();
+                let mut params: Vec<String> = p.callbacks.iter().map(|c| c.var.decl()).collect();
+                let (extra, reads) = after_args(s, p);
+                params.extend(extra.iter().map(|v| {
+                    if v.net == "caller" {
+                        "address caller".to_string()
+                    } else {
+                        v.decl()
+                    }
+                }));
                 let _ = writeln!(
                     b,
                     "    /// @dev The clauses of {} that read the receiver's answer.",
@@ -1128,12 +1237,17 @@ impl<'a> Gen<'a> {
                 );
                 let _ = writeln!(
                     b,
-                    "    function _pflow_{}_after({}) internal pure {{",
+                    "    function _pflow_{}_after({}) internal {} {{",
                     p.action,
-                    params.join(", ")
+                    params.join(", "),
+                    if reads { "view" } else { "pure" }
                 );
                 for c in deferred {
-                    let line = format!("if (!{}) revert {};", wrap(&pr.cond(&c.node)?), c.error);
+                    let line = format!(
+                        "if (!{}) revert {};",
+                        wrap(&pr.cond(&c.node)?),
+                        revert_of(&pr, c)?
+                    );
                     let _ = writeln!(b, "        {line}");
                     rs_push(
                         &mut rs,
@@ -1226,6 +1340,11 @@ impl<'a> Gen<'a> {
         }
         if ty("balances") == "map[uint256]map[address]uint256" {
             b.push_str("    function balanceOf(address account, uint256 id) public view returns (uint256) {\n        return balances[id][account];\n    }\n\n");
+            b.push_str("    /// @notice EIP-1155 balanceOfBatch, as OZ's ERC1155.\n    function balanceOfBatch(address[] memory accounts, uint256[] memory ids) public view returns (uint256[] memory out) {\n");
+            if err("ERC1155InvalidArrayLength") {
+                b.push_str("        if (accounts.length != ids.length) revert ERC1155InvalidArrayLength(ids.length, accounts.length);\n");
+            }
+            b.push_str("        out = new uint256[](accounts.length);\n        for (uint256 i = 0; i < accounts.length; ++i) out[i] = balances[ids[i]][accounts[i]];\n    }\n\n");
         }
         if ty("allowances") == "map[address]map[address]uint256" {
             b.push_str("    function allowance(address account, address spender) public view returns (uint256) {\n        return allowances[account][spender];\n    }\n\n");
@@ -1271,19 +1390,101 @@ impl<'a> Gen<'a> {
         if ty("users") == "map[uint256]address" && ty("userExpires") == "map[uint256]uint256" {
             b.push_str("    /// @notice EIP-4907: the user, while unexpired.\n    function userOf(uint256 tokenId) public view returns (address) {\n        return userExpires[tokenId] >= block.timestamp ? users[tokenId] : address(0);\n    }\n\n");
         }
+        b.push_str(&self.declared_views());
         if self.plans.iter().any(|p| p.signature.is_some()) {
+            // OZ ERC20Permit: EIP712(name, "1") over the token's name.
+            let name_src = match self.schema.views.iter().find(|v| v.name == "name") {
+                Some(v) if v.value.starts_with('$') => format!("_pflowGenesis_{}", &v.value[1..]),
+                _ => format!("{:?}", s.name),
+            };
             let _ = writeln!(
                 b,
-                "    /// @notice EIP-712 domain (name {:?}, version \"1\"), as OZ ERC20Permit.",
-                s.name
+                "    /// @notice EIP-712 domain (the token's name, version \"1\"), as OZ ERC20Permit."
             );
             b.push_str("    function DOMAIN_SEPARATOR() public view returns (bytes32) {\n");
             let _ = writeln!(
                 b,
-                "        return keccak256(abi.encode(keccak256(\"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)\"), keccak256(bytes({:?})), keccak256(bytes(\"1\")), block.chainid, address(this)));",
-                s.name
+                "        return keccak256(abi.encode(keccak256(\"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)\"), keccak256(bytes({name_src})), keccak256(bytes(\"1\")), block.chainid, address(this)));"
             );
             b.push_str("    }\n\n");
+        }
+        b
+    }
+
+    /// The schema's declared views and `supportsInterface`.
+    fn declared_views(&self) -> String {
+        let s = self.schema;
+        let mut b = String::new();
+        let mut to_string = false;
+        for v in &s.views {
+            let ret = if needs_location(&v.returns) {
+                format!("{} memory", v.returns)
+            } else {
+                v.returns.clone()
+            };
+            let params: Vec<String> = v
+                .params
+                .iter()
+                .map(|p| format!("{} {}", plan::sol_scalar(&p.typ), p.name))
+                .collect();
+            let _ = writeln!(
+                b,
+                "    function {}({}) public view returns ({ret}) {{",
+                v.name,
+                params.join(", ")
+            );
+            if !v.require.trim().is_empty() {
+                let names = |n: &str| n.to_string();
+                let pr = Printer { names: &names };
+                let cond = guard::parse(&v.require)
+                    .ok()
+                    .and_then(|n| pr.cond(&n).ok())
+                    .unwrap_or_else(|| "true".into());
+                let rv = match &v.error {
+                    Some(e) => format!("{}({})", e.error, e.args.join(", ")),
+                    None => "PflowGuardFalse(1)".into(),
+                };
+                let _ = writeln!(b, "        if (!{}) revert {rv};", wrap(&cond));
+            }
+            for p in &v.params {
+                if !v.value.contains(&p.name) && !v.require.contains(&p.name) {
+                    let _ = writeln!(b, "        {};", p.name);
+                }
+            }
+            let value = v.value.trim();
+            if let Some(inner) = value
+                .strip_prefix("concat(")
+                .and_then(|x| x.strip_suffix(')'))
+            {
+                // OZ ERC721.tokenURI: the base and the decimal id, or "".
+                let (base, id) = inner.split_once(',').unwrap_or((inner, ""));
+                let base = format!("_pflowGenesis_{}", base.trim().trim_start_matches('$'));
+                let _ = writeln!(
+                    b,
+                    "        return bytes({base}).length > 0 ? string.concat({base}, _pflowToString({})) : \"\";",
+                    id.trim()
+                );
+                to_string = true;
+            } else if let Some(p) = value.strip_prefix('$') {
+                let _ = writeln!(b, "        return _pflowGenesis_{p};");
+            } else {
+                let _ = writeln!(b, "        return {value};");
+            }
+            b.push_str("    }\n\n");
+        }
+        if !s.interfaces.is_empty() {
+            b.push_str("    /// @notice ERC-165: the interfaces the net declares.\n");
+            b.push_str("    function supportsInterface(bytes4 interfaceId) public pure returns (bool) {\n        return ");
+            let ids: Vec<String> = s
+                .interfaces
+                .iter()
+                .map(|i| format!("interfaceId == {} /* {} */", i.id, i.name))
+                .collect();
+            b.push_str(&ids.join("\n            || "));
+            b.push_str(";\n    }\n\n");
+        }
+        if to_string {
+            b.push_str("    function _pflowToString(uint256 v) private pure returns (string memory) {\n        if (v == 0) return \"0\";\n        uint256 n;\n        for (uint256 t = v; t != 0; t /= 10) ++n;\n        bytes memory out = new bytes(n);\n        for (; v != 0; v /= 10) out[--n] = bytes1(uint8(48 + v % 10));\n        return string(out);\n    }\n\n");
         }
         b
     }
@@ -1344,7 +1545,16 @@ impl<'a> Gen<'a> {
         let _ = writeln!(b, "import \"../src/{n}.sol\";\n");
         let _ = writeln!(b, "contract {n}Harness is {n} {{");
         let cp = self.constructor_params();
-        let decl: Vec<String> = cp.iter().map(|(n, t)| format!("{t} {n}")).collect();
+        let decl: Vec<String> = cp
+            .iter()
+            .map(|(n, t)| {
+                if needs_location(t) {
+                    format!("{t} memory {n}")
+                } else {
+                    format!("{t} {n}")
+                }
+            })
+            .collect();
         let args: Vec<String> = cp.iter().map(|(n, _)| n.clone()).collect();
         let _ = writeln!(
             b,
@@ -1367,7 +1577,14 @@ impl<'a> Gen<'a> {
                 .collect();
             let _ = writeln!(b, "        _pflow_{}({});", p.action, args.join(", "));
             if p.clauses.iter().any(|c| c.deferred) {
-                let cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
+                let mut cbs: Vec<String> = p.callbacks.iter().map(|c| c.var.sol.clone()).collect();
+                cbs.extend(after_args(s, p).0.iter().map(|v| {
+                    if v.net == "caller" {
+                        "caller".to_string()
+                    } else {
+                        v.sol.clone()
+                    }
+                }));
                 let _ = writeln!(b, "        _pflow_{}_after({});", p.action, cbs.join(", "));
             }
             b.push_str("    }\n\n");
@@ -1466,6 +1683,60 @@ fn wrap(s: &str) -> String {
     } else {
         format!("({s})")
     }
+}
+
+/// The revert a clause makes: its mapped custom error with the arguments
+/// printed, else `PflowGuardFalse(n)`.
+fn revert_of(pr: &Printer, c: &plan::Clause) -> Result<String, EmitError> {
+    let Some(e) = &c.oz else {
+        return Ok(c.error.clone());
+    };
+    let args: Vec<String> = e
+        .args
+        .iter()
+        .map(|a| {
+            let n = guard::parse(a).map_err(|x| EmitError::Unsupported(x.message))?;
+            pr.raw(&n)
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(format!("{}({})", e.error, args.join(", ")))
+}
+
+/// The names the deferred clauses' errors read besides the callbacks (the
+/// receiver, `caller`): `_pflow_<t>_after`'s extra parameters, and whether
+/// they read a place (the function is `view`, else `pure`).
+fn after_args(s: &Schema, p: &ActionPlan) -> (Vec<Var>, bool) {
+    let mut out: Vec<Var> = Vec::new();
+    let mut reads = false;
+    let cbs: BTreeSet<&str> = p.callbacks.iter().map(|c| c.var.net.as_str()).collect();
+    for c in p.clauses.iter().filter(|c| c.deferred) {
+        let Some(e) = &c.oz else { continue };
+        for a in &e.args {
+            let Ok(n) = guard::parse(a) else { continue };
+            for i in idents(&n) {
+                if s.state_by_id(&i).is_some() {
+                    reads = true;
+                    continue;
+                }
+                if cbs.contains(i.as_str())
+                    || s.role_by_name(&i).is_some()
+                    || out.iter().any(|v| v.net == i)
+                {
+                    continue;
+                }
+                if i == "caller" {
+                    out.push(Var {
+                        net: i,
+                        sol: "caller".into(),
+                        ty: "address".into(),
+                    });
+                } else if let Some(v) = p.net_params.iter().find(|v| v.net == i) {
+                    out.push(v.clone());
+                }
+            }
+        }
+    }
+    (out, reads)
 }
 
 fn derivation_idents(d: &Derivation) -> Vec<String> {

@@ -394,17 +394,37 @@ fn enumerable_vectors() {
             ("index", json!(index)),
             ("count", json!(count)),
             ("moved", json!(moved)),
+            ("shift", json!(count - index)),
         ])
     };
+    let positions = |rt: &Runtime| rt.marking_json()["roleMemberPositions"][ADMIN_ROLE].clone();
+    assert_eq!(positions(&rt), json!({ADMIN: 1, B: 2, C: 3}));
     assert_eq!(
         kind_of(rt.fire("revokeRole", &revoke(B, 2, 3, B))),
         Some("guard_false")
     );
     assert_eq!(kind_of(rt.fire("revokeRole", &revoke(B, 2, 3, C))), None);
     assert_eq!(members(&rt), json!({"1": ADMIN, "2": C}));
+    assert_eq!(positions(&rt), json!({ADMIN: 1, C: 2}));
     assert_eq!(rt.marking_json()["roleMemberCount"][ADMIN_ROLE], json!(2));
     // Revoke the last member: nothing moves.
     assert_eq!(kind_of(rt.fire("revokeRole", &revoke(C, 2, 2, ZERO))), None);
+    assert_eq!(members(&rt), json!({"1": ADMIN}));
+    assert_eq!(positions(&rt), json!({ADMIN: 1}));
+    // address(0) is a member like any other (OZ's EnumerableSet holds it):
+    // its slot and position are the net's, so a revoke that moves it, and
+    // a revoke of it, keep the enumeration OZ's.
+    assert_eq!(kind_of(rt.fire("grantRole", &grant(B, 2))), None);
+    assert_eq!(kind_of(rt.fire("grantRole", &grant(ZERO, 3))), None);
+    assert_eq!(positions(&rt), json!({ADMIN: 1, B: 2, ZERO: 3}));
+    // Revoke B: address(0), the last, moves into slot 2 (its slot value is
+    // the zero address, which the marking writes as absent).
+    assert_eq!(kind_of(rt.fire("revokeRole", &revoke(B, 2, 3, ZERO))), None);
+    assert_eq!(rt.marking_json()["roleMemberCount"][ADMIN_ROLE], json!(2));
+    assert_eq!(positions(&rt), json!({ADMIN: 1, ZERO: 2}));
+    assert_eq!(rt.marking_json()["roles"][ADMIN_ROLE][ZERO], json!(true));
+    assert_eq!(kind_of(rt.fire("revokeRole", &revoke(ZERO, 2, 2, ZERO))), None);
+    assert_eq!(positions(&rt), json!({ADMIN: 1}));
     assert_eq!(members(&rt), json!({"1": ADMIN}));
     for (_, v) in constraint::violations(&rt.schema, &rt.marking_json()) {
         panic!("{v:?}");

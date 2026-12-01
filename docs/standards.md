@@ -22,7 +22,7 @@ bytes, and a test fails if it is stale. The pflow ontology's contract graph
 | 4 | `pflow/ERC20` | EIP-20, OZ ERC20 + ERC20Burnable | AccessControl | mint: onlyRole(MINTER_ROLE) | | |
 | 5 | `pflow/ERC721` | EIP-721, OZ ERC721 + ERC721Burnable | AccessControl | safeMint: onlyRole(MINTER_ROLE) | receiverAccepted | |
 | 6 | `pflow/ERC1155` | EIP-1155, OZ ERC1155 + Burnable + Supply | AccessControl | mint, mintBatch: onlyRole(MINTER_ROLE) | receiverAccepted | |
-| 7 | `pflow/ERC2612` | EIP-2612, OZ ERC20Permit | ERC20 | as ERC20 | now, signatureValid | |
+| 7 | `pflow/ERC2612` | EIP-2612, OZ ERC20Permit | ERC20 | as ERC20 | now, signer | |
 | 8 | `pflow/ERC1363` | EIP-1363 | ERC20 | as ERC20 | receiverAccepted, spenderAccepted | |
 | 9 | `pflow/ERC4626` | EIP-4626, OZ ERC4626 | Ownable, ERC20 (shares) | fundAssets, harvest: onlyOwner | maxWithdraw, maxRedeem | |
 | 10 | `pflow/ERC4907` | EIP-4907 | ERC721 | as ERC721 | receiverAccepted | |
@@ -50,6 +50,11 @@ before.
 | `Schema.types` | `[{name, fields: [{name, type}]}]`: a struct value type. Its zero value has every field at zero, so a missing key reads as that zero. |
 | `Schema.genesis` | `[{name, type}]`: deployment parameters. A state's `initial` names one as `"$name"`, as a value or as an object key. `Schema::instantiate(args)` substitutes them. For a contract they are constructor arguments. |
 | `Schema.errors` | OpenZeppelin's custom errors, for backends that revert with them. |
+| `Action.errors` | `[{clause, error, args}]`: the custom error clause `n` (1-based top-level `&&` conjunct, as written) reverts with, its arguments guard expressions. A refusal names the error of the first clause that does not hold (`Violation::error`, conformance `expect.error`). v2.1. |
+| `Action.emits` | `[{event, bindings, when}]`: events emitted after the declared one, each when `when` holds (EIP-5192 `Locked`). v2.1. |
+| `Schema.genesis_events` | Events the deployment emits after writing the initial marking (`RoleAdminChanged`). v2.1. |
+| `Schema.views` | `[{name, params, returns, value, require, error}]`: declared read-only functions. `value` is `$param` (a genesis parameter) or `concat($baseURI, tokenId)` (OZ's `tokenURI` rule); `require` must hold, else `error`. `instantiate` substitutes the parameters. v2.1. |
+| `Schema.interfaces` | `[{name, id}]`: the ERC-165 interfaces `supportsInterface` reports, IERC165 included. v2.1. |
 | `Arc.batch` | The arc applies once per element of its array bindings (`ids`, `values`), with scalar bindings repeated. Arrays of different lengths are `malformed_bindings`. |
 | arc value literals | An integer, `true` or `false`. |
 
@@ -63,7 +68,10 @@ and of the model:
 - `roleAdmin: map[bytes32]bytes32` (`getRoleAdmin`). A missing entry is the
   zero bytes32, which is `DEFAULT_ADMIN_ROLE`, as in OZ;
 - with enumeration, also `roleMembers: map[bytes32]map[uint256]address`
-  (1-based) and `roleMemberCount: map[bytes32]uint256`.
+  (1-based slots), `roleMemberCount: map[bytes32]uint256` and
+  `roleMemberPositions: map[bytes32]map[address]uint256` (each member's
+  slot, 0 when absent), as OZ's `EnumerableSet` keeps `_values` and
+  `_positions`.
 
 The modifiers and the built-ins desugar to guard expressions over those
 places:
@@ -131,8 +139,10 @@ checks it.
 `(caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner &&
 allowanceSpent == shares)`, and the arc always subtracts `allowanceSpent`. A
 subtraction of 0 changes nothing. `AccessControlEnumerable` revoke does the
-same with `moved`: the last member moves into the freed slot, or nothing moves
-when the revoked member was the last.
+same with `moved` and `shift`: `index` is the member's position, the last
+member moves into the freed slot and its position drops by `shift = count -
+index`, or nothing moves (`moved == address(0)`, `shift == 0`) when the
+revoked member was the last.
 
 ### Integers
 
@@ -172,9 +182,9 @@ type is `malformed_bindings`.
 | binding | source | Solidity | Solana (Anchor) | CosmWasm |
 |---|---|---|---|---|
 | `now` | clock | `block.timestamp` | `Clock::get()?.unix_timestamp` (sysvar) | `env.block.time.seconds()` |
-| `maxWithdraw`, `maxRedeem` (ERC-4626) | view | `maxWithdraw(owner)` / `maxRedeem(owner)`, an internal view (OZ: `_convertToAssets(balanceOf(owner), Floor)` / `balanceOf(owner)`) | the same computation in the instruction, over the vault's accounts | the same computation in `execute`, or a `query` |
-| `vestedAmount` (ERC-5725) | view | `vestedPayout(tokenId)` | computed in the instruction, using the Clock sysvar | computed in `execute`, using `env.block.time` |
-| `signatureValid` (ERC-2612) | signature | `ecrecover` over the EIP-712 digest of `Permit(owner, spender, value, nonces[owner], deadline)` == owner | secp256k1 recovery (`secp256k1_recover` syscall) over the same digest | `deps.api.secp256k1_recover_pubkey` over the same digest |
+| `maxWithdraw`, `maxRedeem` (ERC-4626) | view | `maxWithdraw(owner)` / `maxRedeem(owner)`, an internal view (OZ: `_convertToAssets(balanceOf(owner), Floor)` / `balanceOf(owner)`); the reference is `standards::reference::max_withdraw` / `max_redeem` | the same computation in the instruction, over the vault's accounts | the same computation in `execute`, or a `query` |
+| `vestedAmount` (ERC-5725) | view | `vestedPayout(tokenId)`; the reference is `standards::reference::vested_payout` | computed in the instruction, using the Clock sysvar | computed in `execute`, using `env.block.time` |
+| `signer` (ERC-2612) | signature | the address `ecrecover` returns over the EIP-712 digest of `Permit(owner, spender, value, nonces[owner], deadline)` (the token's name as the domain name), `address(0)` for an `s` in the upper half; the guard requires `signer == owner` | secp256k1 recovery (`secp256k1_recover` syscall) over the same digest | `deps.api.secp256k1_recover_pubkey` over the same digest |
 | `receiverAccepted` (ERC-1363 transfers; ERC-721 safeTransferFrom / safeMint; ERC-1155 transfers and mints) | callback | the receiver hook's return selector (`onTransferReceived`, `onERC721Received`, `onERC1155Received`/`BatchReceived`); an EOA accepts for 721/1155, and must be a contract for 1363 | a CPI to the receiver program, which accepts or fails | a `SubMsg` to the receiver with `reply_on_error`; acceptance is the reply |
 | `spenderAccepted` (ERC-1363 `approveAndCall`) | callback | `onApprovalReceived` selector | CPI | `SubMsg` |
 | `proofValid` (ZKPoll) | verifier | a call to the Groth16 verifier contract | a verifier program, or the alt_bn128 syscalls | a verifier contract query |
@@ -235,14 +245,18 @@ Each one is recorded here with its reason, since there was nobody to ask.
    guard refuses it (`!hasRole` / `hasRole`), because a firing that changes
    nothing would emit `RoleGranted`/`RoleRevoked` for nothing.
 2. **`setRoleAdmin` has no action.** OZ's `_setRoleAdmin` is internal. Every
-   declared role is administered by `DEFAULT_ADMIN_ROLE`, and `RoleAdminChanged`
-   is declared but emitted by no action.
+   declared role is administered by `DEFAULT_ADMIN_ROLE`. Since v2.1 the
+   deployment emits `RoleAdminChanged(role, DEFAULT_ADMIN_ROLE,
+   DEFAULT_ADMIN_ROLE)` for each granted role, as an OZ constructor that
+   calls `_setRoleAdmin` does (`Schema::genesis_events`).
 3. **ERC-4626's `owner` parameter is `shareOwner`.** `owner` is the Ownable
    place, and a binding may not shadow a place. ABI parameter names do not
    matter on the wire.
 4. **ERC-5192's lock is a `safeMint` parameter (`lock`), set once.** A token
    minted locked is soulbound, which EIP-5192 allows. With "always locked",
-   `transferFrom` would be dead in every reachable marking.
+   `transferFrom` would be dead in every reachable marking. Since v2.1 a
+   locking `safeMint` emits `Locked(tokenId)`, and `Unlocked` is not declared,
+   because nothing unlocks.
 5. **ERC-4907 clears the user on every transfer and burn**, including
    `from == to`. The reference implementation skips `from == to`. That
    would need a conditional arc, which is a second transition.
@@ -258,3 +272,30 @@ Each one is recorded here with its reason, since there was nobody to ask.
 10. **Deploy-time values are `genesis` parameters** (`initialOwner`,
     `defaultAdmin`, `minter`), substituted by `Schema::instantiate`. The
     alternative was an `initialize` transition, which can be front-run.
+
+## v2.1
+
+Standards v2.1 closes the gaps the OpenZeppelin differential found
+(`docs/solidity.md`) and regenerates the conformance vectors as version 3
+(sha256 `fc1d22bc…`, 485 firings, `expect.error` on each refusal that
+names a custom error). Each change, with its citation:
+
+| change | standards | citation |
+|---|---|---|
+| **Membership as `EnumerableSet` keeps it.** `roleMemberPositions[role][account]` is the member's 1-based slot (0: absent), beside `roleMembers` and `roleMemberCount`. `grantRole` writes it, and revoke and renounce read the member's slot from it (`index == roleMemberPositions[role][who]`) and move the last member's position down by `shift`. `address(0)` can be a member, and swap-and-pop needs no index outside the net. pflow-solidity's `_pflowPos_roleMembers` inverse index is gone, because the net's place replaces it. The differential finding `zero-address-member` is now an agreement (`test_agree_zero_address_member`). | AccessControlEnumerable | OZ `EnumerableSet._positions`, `_add`, `_remove` (5.1); `AccessControlEnumerable._grantRole` / `_revokeRole` |
+| **OZ's custom error per clause** (`Action.errors`). ERC-20: `ERC20InvalidReceiver`, `ERC20InsufficientBalance`, `ERC20InsufficientAllowance`, `ERC20InvalidApprover`, `ERC20InvalidSpender`. ERC-721: `ERC721InvalidReceiver`, `ERC721NonexistentToken`, `ERC721InsufficientApproval`, `ERC721IncorrectOwner`, `ERC721InvalidSender`, `ERC721InvalidApprover`, `ERC721InvalidOperator`. ERC-1155: `ERC1155MissingApprovalForAll`, `ERC1155InvalidReceiver`, `ERC1155InvalidSender`, `ERC1155InsufficientBalance`, `ERC1155InvalidArrayLength`, `ERC1155InvalidOperator`. Also `OwnableInvalidOwner`, `AccessControlBadConfirmation`, `ERC2612ExpiredSignature`, `ERC2612InvalidSigner`, `ERC4626ExceededMaxWithdraw`/`Redeem`, `ERC1363InvalidReceiver`/`Spender`. A refusal names the first failing clause's error (`firing::Violation::error`; pflow-cel and go-pflow's `cel` report the same), and the access modifiers name `OwnableUnauthorizedAccount` / `AccessControlUnauthorizedAccount`. The finding `erc20-error-data` is now an agreement (`test_agree_erc20_error_data`). | every standard | OZ 5.x `interfaces/draft-IERC6093.sol` (EIP-6093); `Ownable`, `AccessControl`, `ERC20Permit`, `ERC4626`, `ERC1363Utils` |
+| **Clauses in OZ's order, where the order is observable.** ERC-20 `transferFrom` checks `allowances[from][caller] >= value` (`_spendAllowance`), then `from != address(0)` (`_approve`'s `ERC20InvalidApprover`), the receiver and the balance. ERC-721 `transferFrom` / `safeTransferFrom` check the receiver, then `_checkAuthorized` against the token's owner (nonexistent, then approval), then `owners[tokenId] == from` (`ERC721IncorrectOwner`), then the receiver hook. ERC-721 `burn` checks existence, then approval. ERC-1155 transfers and burns check the operator's approval first (`ERC1155MissingApprovalForAll`), then the receiver, the sender and the balance or the array lengths. ERC-2612 `permit` checks the deadline, then the signer, then `_approve`'s owner and spender. ERC-4626 `withdraw` / `redeem` check the max, then the allowance (`ERC20InsufficientAllowance`, a new clause), then the receiver last (the asset transfer). Clause numbers changed, so element ids `clause:<t>/<n>` changed with them. | ERC-20, 721, 1155, 2612, 1363, 4626 and their composites | OZ 5.x `ERC20.transferFrom`, `ERC721.transferFrom` / `_update` / `_checkAuthorized`, `ERC1155.safeTransferFrom` / `_update`, `ERC1155Burnable.burn`, `ERC20Permit.permit`, `ERC4626.withdraw` / `_withdraw` |
+| **ERC-2612's signature binding is the recovered signer** (`signer: address`, guard `signer == owner`), so a refusal carries `ERC2612InvalidSigner(signer, owner)`. A malformed or high-`s` signature recovers `address(0)`. | ERC-2612 | OZ `ERC20Permit.permit`, `ECDSA.tryRecover` (EIP-2) |
+| **Declared views** (`Schema.views`): ERC-20 `name`, `symbol`, `decimals` (genesis parameters); ERC-721 `name`, `symbol`, `tokenURI` (base URI and decimal id, `""` without a base, `ERC721NonexistentToken` for a missing token); ERC-1155 `uri(id)`. Composites' prefixed parts (Combined's vault and vesting NFT) declare none, so a contract has one `name`. | ERC-20, 2612, 1363, 4626, Combined (fungible); ERC-721, 4907, 5192, 5725; ERC-1155 | EIP-20 (optional metadata), EIP-721 `ERC721Metadata`, EIP-1155 `ERC1155Metadata_URI`; OZ `ERC20`, `ERC721.tokenURI`, `ERC1155.uri` |
+| **ERC-165 `supportsInterface`** (`Schema.interfaces`): IERC165 `0x01ffc9a7`, plus each part's interface. IAccessControl `0x7965db0b` and IAccessControlEnumerable `0x5a05180f` for every AccessControl net, as OZ's AccessControl is ERC165. IERC721 `0x80ac58cd` and IERC721Metadata `0x5b5e139f`. IERC1155 `0xd9b67a26` and IERC1155MetadataURI `0x0e89341c`. IERC1363 `0xb0202a11`, IERC4907 `0xad092b5c`, IERC5192 `0xb45a3c0e`. ERC-5725 claims IERC721 only, because the net does not implement all of IERC5725. Ownable, ERC-4626 and ZKPoll declare none, as OZ's do not. The differential checks every id against OZ's `type(I).interfaceId`. | as listed | EIP-165 (MANDATORY for EIP-721 and EIP-1155; EIP-1363, -4907 and -5192 require it); OZ `ERC165`, `AccessControl.supportsInterface` |
+| **Declared events that were never emitted.** `RoleAdminChanged` is emitted at genesis for each granted role (`Schema.genesis_events`, judgment call 2). EIP-5192 `Locked(tokenId)` is emitted by a locking `safeMint` (`Action.emits`, when `lock`). `Unlocked` is removed, because no transition unlocks and EIP-5192 emits it only on a change to unlocked. | AccessControl (with grants), ERC-5192 | OZ `AccessControl._setRoleAdmin`; EIP-5192 ("If a token is minted and the status is locked, this event SHOULD be emitted") |
+| **View bindings are computed, not drawn.** The walks, and so the vectors, compute `maxWithdraw`, `maxRedeem` and `vestedAmount` from the marking with `standards::reference`, in int64. The two v2 known disagreements (`Combined/vaultWithdraw/underflow`, `ERC5725/revoke/valid`) are gone, and pflow-solidity's `KNOWN_DISAGREEMENTS` is empty. | ERC-4626, ERC-5725, Combined | EIP-4626 `maxWithdraw` / `maxRedeem`, OZ `ERC4626` (decimals offset 0); EIP-5725 `vestedPayout` |
+| **ERC-5725 `revoke` requires `vestedAmount >= claimed[tokenId]`.** With block time monotonic a contract always meets it. Without it, a binding below what was already claimed revoked the schedule to a total under its claims and broke `claimedWithinTotal`, which the computed bindings exposed. | ERC-5725, Combined | EIP-5725: `vestedPayout` is monotonic in time and `claimedPayout` never exceeds it |
+
+What v2.1 leaves as ruled divergences from OZ: `noop-grant`,
+`noop-revoke`, `noop-renounce` (judgment call 1), `infinite-allowance`
+(judgment call 7) and `zero-address-caller`. One fidelity gap remains
+without its own error. An ERC-1155 batch transfer or burn whose balance is
+short is `underflow` in the effect, where OZ reverts
+`ERC1155InsufficientBalance` from inside the loop, because the guard
+grammar has no per-element clause.

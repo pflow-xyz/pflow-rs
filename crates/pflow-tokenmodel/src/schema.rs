@@ -1,6 +1,6 @@
 //! Token model schema types.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
@@ -117,6 +117,72 @@ pub struct Action {
     /// as [`Binding::source`] says and feeds it in.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bindings: Vec<Binding>,
+
+    /// The custom error a guard clause reverts with, where the standard
+    /// mandates one (OpenZeppelin's `ERC20InsufficientBalance`): clause `n`
+    /// is the n-th top-level `&&` conjunct of [`Action::guard`] as written,
+    /// 1-based. A refused firing names the error of the first clause that
+    /// does not hold ([`crate::firing::Violation::error`]); a clause with no
+    /// entry has none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub errors: Vec<ClauseError>,
+
+    /// Events emitted after the declared one ([`Action::event_id`]), each
+    /// only when its condition holds over the input marking and the
+    /// bindings (EIP-5192's `Locked` on a mint that locks).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub emits: Vec<Emit>,
+}
+
+/// A clause's custom error: the [`ErrorDecl`] it names and its arguments,
+/// guard expressions over the input marking and the bindings.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ClauseError {
+    pub clause: usize,
+    pub error: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub args: Vec<String>,
+}
+
+/// An event emission: the event, a guard expression per parameter, and an
+/// optional condition (empty: always).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Emit {
+    pub event: String,
+    #[serde(
+        default,
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    pub bindings: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub when: String,
+}
+
+/// A read-only function the contract declares: a constant from a genesis
+/// parameter (ERC-20 `name()`, `"$name"`), or OpenZeppelin's `tokenURI`
+/// rule `concat($baseURI, tokenId)`: the base followed by the decimal id,
+/// or the empty string when the base is empty. `require` (a guard over the
+/// marking and the parameters) must hold, else the view reverts with
+/// `error`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct View {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub params: Vec<Param>,
+    pub returns: String,
+    pub value: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub require: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<ClauseError>,
+}
+
+/// An ERC-165 interface the contract reports in `supportsInterface`: its
+/// name and its id, the XOR of its function selectors.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Interface {
+    pub name: String,
+    pub id: String,
 }
 
 /// Where a declared [`Binding`]'s value comes from. Each backend computes
@@ -363,6 +429,20 @@ pub struct Schema {
     /// Deployment parameters the initial marking names as `"$name"`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub genesis: Vec<Param>,
+
+    /// Events the deployment emits, after the initial marking is written
+    /// (OpenZeppelin's constructor calling `_setRoleAdmin`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub genesis_events: Vec<Emit>,
+
+    /// Declared read-only functions (ERC-20 `name`, ERC-721 `tokenURI`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub views: Vec<View>,
+
+    /// ERC-165 interfaces `supportsInterface` reports; IERC165 itself is
+    /// listed too.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub interfaces: Vec<Interface>,
 }
 
 impl Default for Schema {
@@ -385,6 +465,9 @@ impl Schema {
             types: Vec::new(),
             roles: Vec::new(),
             genesis: Vec::new(),
+            genesis_events: Vec::new(),
+            views: Vec::new(),
+            interfaces: Vec::new(),
         }
     }
 
@@ -450,7 +533,38 @@ impl Schema {
                 st.initial = Some(subst(v, self, args)?);
             }
         }
+        for v in &mut out.views {
+            v.value = self.subst_view(&v.value, args)?;
+        }
         out.genesis.clear();
+        Ok(out)
+    }
+
+    /// A view value: the expression as written, with each `$param` replaced
+    /// by its argument as a literal (a string quoted).
+    fn subst_view(&self, text: &str, args: &BTreeMap<String, serde_json::Value>) -> Result<String, String> {
+        let mut out = String::new();
+        let mut rest = text;
+        while let Some(i) = rest.find('$') {
+            out.push_str(&rest[..i]);
+            let tail = &rest[i + 1..];
+            let end = tail
+                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .unwrap_or(tail.len());
+            let name = &tail[..end];
+            if !self.genesis.iter().any(|p| p.name == name) {
+                return Err(format!("${name} is not a genesis parameter"));
+            }
+            let v = args
+                .get(name)
+                .ok_or_else(|| format!("no argument for genesis parameter {name}"))?;
+            match v {
+                serde_json::Value::String(s) => out.push_str(&serde_json::to_string(s).unwrap()),
+                other => out.push_str(&other.to_string()),
+            }
+            rest = &tail[end..];
+        }
+        out.push_str(rest);
         Ok(out)
     }
 
