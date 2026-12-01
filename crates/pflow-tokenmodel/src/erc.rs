@@ -28,6 +28,7 @@ fn state(id: &str, kind: Kind, typ: &str, exported: bool, initial: Option<i64>) 
         initial: initial.map(serde_json::Value::from),
         typ: typ.into(),
         exported,
+        ..Default::default()
     }
 }
 
@@ -37,6 +38,7 @@ fn action(id: &str, guard: &str, event_id: &str) -> Action {
         guard: guard.into(),
         event_id: event_id.into(),
         event_bindings: None,
+        ..Default::default()
     }
 }
 

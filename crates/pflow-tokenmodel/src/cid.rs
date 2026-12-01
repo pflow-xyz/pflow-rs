@@ -72,6 +72,10 @@ impl Schema {
             arcs: self.normalize_arcs(),
             constraints: Vec::new(),
             events: Vec::new(),
+            errors: Vec::new(),
+            types: self.types.clone(),
+            roles: self.roles.clone(),
+            genesis: self.genesis.clone(),
         }
     }
 
@@ -122,6 +126,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
 
         let mut s2 = Schema::new("test");
@@ -133,6 +138,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
 
         assert_eq!(s1.cid(), s2.cid());

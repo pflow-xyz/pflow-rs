@@ -46,6 +46,10 @@ pub enum Error {
     // Access control
     #[error("tokenmodel: access denied: {0}")]
     AccessDenied(String),
+
+    /// A firing [`crate::Runtime::fire`] refused, with the rule it broke.
+    #[error("tokenmodel: firing refused: {0}")]
+    Refused(crate::firing::Violation),
 }
 
 impl From<pflow_metamodel::Error> for Error {

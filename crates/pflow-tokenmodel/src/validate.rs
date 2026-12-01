@@ -63,6 +63,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
         s.add_arc(Arc {
             source: "p1".into(),
@@ -83,6 +84,7 @@ mod tests {
             initial: None,
             typ: String::new(),
             exported: false,
+            ..Default::default()
         });
         assert!(s.validate().is_err());
     }
@@ -104,6 +106,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
         s.add_arc(Arc {
             source: "missing".into(),

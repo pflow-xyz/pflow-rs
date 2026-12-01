@@ -120,6 +120,7 @@ fn emit_state(s: &StateNode) -> proc_macro2::TokenStream {
             typ: #typ,
             initial: #initial,
             exported: #exported,
+            ..Default::default()
         }
     }
 }
@@ -139,6 +140,7 @@ fn emit_action(a: &ActionNode) -> proc_macro2::TokenStream {
             guard: #guard,
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         }
     }
 }
