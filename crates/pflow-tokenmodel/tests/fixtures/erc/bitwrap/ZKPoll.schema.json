@@ -1,0 +1,168 @@
+{
+  "name": "ZKPoll",
+  "version": "Vote:1.0.0",
+  "states": [
+    {
+      "id": "voterRegistry",
+      "type": "map[uint256]uint256",
+      "exported": true,
+      "merkle_depth": 20
+    },
+    {
+      "id": "nullifiers",
+      "type": "map[uint256]bool",
+      "exported": true
+    },
+    {
+      "id": "tallies",
+      "type": "map[uint256]uint256",
+      "exported": true
+    },
+    {
+      "id": "pollConfig",
+      "type": "uint256"
+    },
+    {
+      "id": "registrySlots",
+      "kind": "token",
+      "type": "int"
+    }
+  ],
+  "actions": [
+    {
+      "id": "createPoll",
+      "guard": "pollConfig == 0",
+      "event_id": "PollCreated"
+    },
+    {
+      "id": "registerVoter"
+    },
+    {
+      "id": "castVote",
+      "guard": "pollConfig == 1 \u0026\u0026 nullifiers[nullifier] == false",
+      "event_id": "VoteCast",
+      "zk_ops": [
+        {
+          "kind": "nullifier_bind",
+          "inputs": [
+            "voterSecret",
+            "pollId"
+          ],
+          "output": "nullifier"
+        },
+        {
+          "kind": "commitment_bind",
+          "inputs": [
+            "voterSecret",
+            "voteChoice"
+          ],
+          "output": "voteCommitment"
+        },
+        {
+          "kind": "range_check",
+          "inputs": [
+            "voteChoice"
+          ],
+          "bit_size": 8
+        }
+      ]
+    },
+    {
+      "id": "closePoll",
+      "guard": "pollConfig == 1",
+      "event_id": "PollClosed"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "castVote",
+      "target": "tallies",
+      "keys": [
+        "choice"
+      ],
+      "value": "weight"
+    },
+    {
+      "source": "castVote",
+      "target": "nullifiers",
+      "keys": [
+        "nullifier"
+      ],
+      "value": "weight"
+    },
+    {
+      "source": "registerVoter",
+      "target": "registrySlots"
+    },
+    {
+      "source": "registrySlots",
+      "target": "castVote"
+    }
+  ],
+  "events": [
+    {
+      "id": "PollCreated",
+      "signature": "PollCreated(uint256,uint256,uint256)",
+      "topic": "0x1c9c94bf784c3abe5ad5e8f368e489aad039ae0b4efcf53f28d01c8e1f8e0e4a",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "pollId",
+          "type": "uint256",
+          "indexed": true
+        }
+      ]
+    },
+    {
+      "id": "VoteCast",
+      "signature": "VoteCast(uint256,uint256,uint256,uint256)",
+      "topic": "0x3a4d2e8dd6e4076b2f2e9e3b6dbde64e1df44c23e6f5c4e8b19a76c38d4f1b2d",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "nullifier",
+          "type": "uint256",
+          "indexed": true
+        },
+        {
+          "name": "choice",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "PollClosed",
+      "signature": "PollClosed(uint256,uint256,uint256)",
+      "topic": "0x5e2f8a95e5b3c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "pollId",
+          "type": "uint256",
+          "indexed": true
+        }
+      ]
+    }
+  ]
+}

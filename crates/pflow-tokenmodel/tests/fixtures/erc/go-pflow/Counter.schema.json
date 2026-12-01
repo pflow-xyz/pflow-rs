@@ -1,0 +1,32 @@
+{
+  "name": "Counter",
+  "version": "1.0.0",
+  "states": [
+    {
+      "id": "count",
+      "kind": "token",
+      "initial": 100,
+      "type": "int",
+      "exported": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "increment"
+    },
+    {
+      "id": "decrement",
+      "guard": "count \u003e 0"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "increment",
+      "target": "count"
+    },
+    {
+      "source": "count",
+      "target": "decrement"
+    }
+  ]
+}

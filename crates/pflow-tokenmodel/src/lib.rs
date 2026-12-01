@@ -2,7 +2,9 @@
 
 pub mod canonical_cid;
 pub mod cid;
+pub mod erc;
 pub mod error;
+pub mod guard;
 pub mod runtime;
 pub mod schema;
 pub mod shape_a;

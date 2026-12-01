@@ -1,0 +1,356 @@
+{
+  "name": "ERC1155",
+  "version": "ERC-01155:1.0.0",
+  "states": [
+    {
+      "id": "balances",
+      "type": "map[uint256]map[address]uint256",
+      "exported": true
+    },
+    {
+      "id": "operators",
+      "type": "map[address]map[address]bool"
+    }
+  ],
+  "actions": [
+    {
+      "id": "safeTransferFrom",
+      "guard": "balances[id][from] \u003e= amount \u0026\u0026 (caller == from || operators[from][caller])",
+      "event_id": "TransferSingle"
+    },
+    {
+      "id": "safeBatchTransferFrom",
+      "guard": "caller == from || operators[from][caller]",
+      "event_id": "TransferBatch"
+    },
+    {
+      "id": "setApprovalForAll",
+      "event_id": "ApprovalForAll"
+    },
+    {
+      "id": "mint",
+      "event_id": "Mint"
+    },
+    {
+      "id": "mintBatch",
+      "event_id": "MintBatch"
+    },
+    {
+      "id": "burn",
+      "guard": "balances[id][from] \u003e= amount \u0026\u0026 (caller == from || operators[from][caller])",
+      "event_id": "Burn"
+    },
+    {
+      "id": "burnBatch",
+      "guard": "caller == from || operators[from][caller]",
+      "event_id": "BurnBatch"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "balances",
+      "target": "safeTransferFrom",
+      "keys": [
+        "id",
+        "from"
+      ]
+    },
+    {
+      "source": "safeTransferFrom",
+      "target": "balances",
+      "keys": [
+        "id",
+        "to"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "safeBatchTransferFrom",
+      "keys": [
+        "id",
+        "from"
+      ]
+    },
+    {
+      "source": "safeBatchTransferFrom",
+      "target": "balances",
+      "keys": [
+        "id",
+        "to"
+      ]
+    },
+    {
+      "source": "setApprovalForAll",
+      "target": "operators",
+      "keys": [
+        "owner",
+        "operator"
+      ],
+      "value": "isApproved"
+    },
+    {
+      "source": "mint",
+      "target": "balances",
+      "keys": [
+        "id",
+        "to"
+      ]
+    },
+    {
+      "source": "mintBatch",
+      "target": "balances",
+      "keys": [
+        "id",
+        "to"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "burn",
+      "keys": [
+        "id",
+        "from"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "burnBatch",
+      "keys": [
+        "id",
+        "from"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "TransferSingle",
+      "signature": "TransferSingle(uint256,uint256,address,address,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "name": "value",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "TransferBatch",
+      "signature": "TransferBatch(uint256,uint256,address,address,address,uint256[],uint256[])",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "ids",
+          "type": "uint256[]"
+        },
+        {
+          "name": "values",
+          "type": "uint256[]"
+        }
+      ]
+    },
+    {
+      "id": "ApprovalForAll",
+      "signature": "ApprovalForAll(uint256,uint256,address,address,bool)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "account",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "approved",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "Mint",
+      "signature": "Mint(uint256,uint256,address,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "name": "value",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "MintBatch",
+      "signature": "MintBatch(uint256,uint256,address,address,uint256[],uint256[])",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "ids",
+          "type": "uint256[]"
+        },
+        {
+          "name": "values",
+          "type": "uint256[]"
+        }
+      ]
+    },
+    {
+      "id": "Burn",
+      "signature": "Burn(uint256,uint256,address,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "name": "value",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "BurnBatch",
+      "signature": "BurnBatch(uint256,uint256,address,address,uint256[],uint256[])",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "operator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "ids",
+          "type": "uint256[]"
+        },
+        {
+          "name": "values",
+          "type": "uint256[]"
+        }
+      ]
+    }
+  ]
+}

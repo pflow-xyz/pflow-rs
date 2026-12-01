@@ -1,0 +1,326 @@
+{
+  "name": "ERC4626",
+  "version": "ERC-04626:1.0.0",
+  "states": [
+    {
+      "id": "asset",
+      "type": "address"
+    },
+    {
+      "id": "totalAssets",
+      "type": "uint256"
+    },
+    {
+      "id": "totalShares",
+      "type": "uint256"
+    },
+    {
+      "id": "balances",
+      "type": "map[address]uint256"
+    },
+    {
+      "id": "assetBalances",
+      "type": "map[address]uint256"
+    }
+  ],
+  "actions": [
+    {
+      "id": "deposit",
+      "guard": "assets \u003e 0 \u0026\u0026 receiver != address(0)",
+      "event_id": "Deposit"
+    },
+    {
+      "id": "mint",
+      "guard": "shares \u003e 0 \u0026\u0026 receiver != address(0)",
+      "event_id": "Mint"
+    },
+    {
+      "id": "withdraw",
+      "guard": "assets \u003e 0 \u0026\u0026 assets \u003c= maxWithdraw(owner) \u0026\u0026 receiver != address(0)",
+      "event_id": "Withdraw"
+    },
+    {
+      "id": "redeem",
+      "guard": "shares \u003e 0 \u0026\u0026 shares \u003c= maxRedeem(owner) \u0026\u0026 receiver != address(0)",
+      "event_id": "Redeem"
+    },
+    {
+      "id": "harvest",
+      "guard": "yieldAmount \u003e 0",
+      "event_id": "Harvest"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "assetBalances",
+      "target": "deposit",
+      "keys": [
+        "caller"
+      ],
+      "value": "assets"
+    },
+    {
+      "source": "deposit",
+      "target": "totalAssets",
+      "value": "assets"
+    },
+    {
+      "source": "deposit",
+      "target": "balances",
+      "keys": [
+        "receiver"
+      ],
+      "value": "shares"
+    },
+    {
+      "source": "deposit",
+      "target": "totalShares",
+      "value": "shares"
+    },
+    {
+      "source": "assetBalances",
+      "target": "mint",
+      "keys": [
+        "caller"
+      ],
+      "value": "assets"
+    },
+    {
+      "source": "mint",
+      "target": "totalAssets",
+      "value": "assets"
+    },
+    {
+      "source": "mint",
+      "target": "balances",
+      "keys": [
+        "receiver"
+      ],
+      "value": "shares"
+    },
+    {
+      "source": "mint",
+      "target": "totalShares",
+      "value": "shares"
+    },
+    {
+      "source": "balances",
+      "target": "withdraw",
+      "keys": [
+        "owner"
+      ],
+      "value": "shares"
+    },
+    {
+      "source": "totalShares",
+      "target": "withdraw",
+      "value": "shares"
+    },
+    {
+      "source": "totalAssets",
+      "target": "withdraw",
+      "value": "assets"
+    },
+    {
+      "source": "withdraw",
+      "target": "assetBalances",
+      "keys": [
+        "receiver"
+      ],
+      "value": "assets"
+    },
+    {
+      "source": "balances",
+      "target": "redeem",
+      "keys": [
+        "owner"
+      ],
+      "value": "shares"
+    },
+    {
+      "source": "totalShares",
+      "target": "redeem",
+      "value": "shares"
+    },
+    {
+      "source": "totalAssets",
+      "target": "redeem",
+      "value": "assets"
+    },
+    {
+      "source": "redeem",
+      "target": "assetBalances",
+      "keys": [
+        "receiver"
+      ],
+      "value": "assets"
+    },
+    {
+      "source": "harvest",
+      "target": "totalAssets",
+      "value": "yieldAmount"
+    }
+  ],
+  "events": [
+    {
+      "id": "Deposit",
+      "signature": "Deposit(uint256,uint256,address,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "sender",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "assets",
+          "type": "uint256"
+        },
+        {
+          "name": "shares",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "Mint",
+      "signature": "Mint(uint256,uint256,address,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "sender",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "assets",
+          "type": "uint256"
+        },
+        {
+          "name": "shares",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "Withdraw",
+      "signature": "Withdraw(uint256,uint256,address,address,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "sender",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "receiver",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "assets",
+          "type": "uint256"
+        },
+        {
+          "name": "shares",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "Redeem",
+      "signature": "Redeem(uint256,uint256,address,address,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "sender",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "receiver",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "assets",
+          "type": "uint256"
+        },
+        {
+          "name": "shares",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "Harvest",
+      "signature": "Harvest(uint256,uint256,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "yieldAmount",
+          "type": "uint256"
+        },
+        {
+          "name": "totalAssets",
+          "type": "uint256"
+        }
+      ]
+    }
+  ]
+}

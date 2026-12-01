@@ -1,0 +1,355 @@
+{
+  "name": "ERC5725",
+  "version": "ERC-05725:1.0.0",
+  "states": [
+    {
+      "id": "payoutToken",
+      "type": "address"
+    },
+    {
+      "id": "schedules",
+      "type": "map[uint256]VestingSchedule",
+      "merkle_depth": 10
+    },
+    {
+      "id": "owners",
+      "type": "map[uint256]address",
+      "merkle_depth": 10
+    },
+    {
+      "id": "claimed",
+      "type": "map[uint256]uint256",
+      "merkle_depth": 10
+    },
+    {
+      "id": "creators",
+      "type": "map[uint256]address"
+    },
+    {
+      "id": "totalLocked",
+      "type": "uint256"
+    },
+    {
+      "id": "nextTokenId",
+      "initial": 1,
+      "type": "uint256"
+    }
+  ],
+  "actions": [
+    {
+      "id": "create",
+      "guard": "total \u003e 0 \u0026\u0026 end \u003e start \u0026\u0026 beneficiary != address(0)",
+      "event_id": "VestCreate"
+    },
+    {
+      "id": "claim",
+      "guard": "vestedAmount(tokenId) \u003e claimed[tokenId]",
+      "event_id": "VestClaim",
+      "roles": [
+        "owner"
+      ],
+      "zk_ops": [
+        {
+          "kind": "range_check",
+          "inputs": [
+            "claimAmount"
+          ],
+          "bit_size": 64
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "guard": "owners[tokenId] == from \u0026\u0026 to != address(0)",
+      "event_id": "VestTransfer"
+    },
+    {
+      "id": "revoke",
+      "guard": "creators[tokenId] == caller \u0026\u0026 schedules[tokenId].revocable \u0026\u0026 schedules[tokenId].revokedAt == 0",
+      "event_id": "VestRevoke"
+    },
+    {
+      "id": "burn",
+      "guard": "owners[tokenId] == caller \u0026\u0026 claimed[tokenId] \u003e= schedules[tokenId].total",
+      "event_id": "VestBurn"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "create",
+      "target": "schedules",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "schedule"
+    },
+    {
+      "source": "create",
+      "target": "owners",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "beneficiary"
+    },
+    {
+      "source": "create",
+      "target": "creators",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "caller"
+    },
+    {
+      "source": "create",
+      "target": "totalLocked",
+      "value": "total"
+    },
+    {
+      "source": "nextTokenId",
+      "target": "create"
+    },
+    {
+      "source": "create",
+      "target": "nextTokenId"
+    },
+    {
+      "source": "schedules",
+      "target": "claim",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "claimed",
+      "target": "claim",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "claim",
+      "target": "claimed",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "claimAmount"
+    },
+    {
+      "source": "totalLocked",
+      "target": "claim",
+      "value": "claimAmount"
+    },
+    {
+      "source": "owners",
+      "target": "transfer",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "transfer",
+      "target": "owners",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "to"
+    },
+    {
+      "source": "schedules",
+      "target": "revoke",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "revoke",
+      "target": "schedules",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "schedule"
+    },
+    {
+      "source": "totalLocked",
+      "target": "revoke",
+      "value": "unvestedAmount"
+    },
+    {
+      "source": "owners",
+      "target": "burn",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "schedules",
+      "target": "burn",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "claimed",
+      "target": "burn",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "creators",
+      "target": "burn",
+      "keys": [
+        "tokenId"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "VestCreate",
+      "signature": "VestCreate(uint256,uint256,address,address,uint256,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "caller",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "beneficiary",
+          "type": "address"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "name": "nftAmount",
+          "type": "uint256"
+        },
+        {
+          "name": "total",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "VestClaim",
+      "signature": "VestClaim(uint256,uint256,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "caller",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "name": "claimAmount",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "VestTransfer",
+      "signature": "VestTransfer(uint256,uint256,uint256,address,address)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "indexed": true
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true
+        }
+      ]
+    },
+    {
+      "id": "VestRevoke",
+      "signature": "VestRevoke(uint256,uint256,uint256,address,uint256,uint256)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "indexed": true
+        },
+        {
+          "name": "revoker",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "revokedAmount",
+          "type": "uint256"
+        },
+        {
+          "name": "revokedAt",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "VestBurn",
+      "signature": "VestBurn(uint256,uint256,uint256,address)",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "tokenId",
+          "type": "uint256",
+          "indexed": true
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true
+        }
+      ]
+    }
+  ]
+}
