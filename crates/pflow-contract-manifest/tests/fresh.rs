@@ -303,3 +303,14 @@ fn not_a_contract_call_names_its_class() {
     }
     assert!(n > 0);
 }
+
+/// R3: README.md's denominator table is what the manifests say.
+#[test]
+fn denominator_table_is_fresh() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let text = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let table = pflow_contract_manifest::current_denominator_table();
+    let want = pflow_contract_manifest::with_denominator_table(&text, &table)
+        .expect("README.md: no denominator table markers");
+    assert_eq!(text, want, "README.md: stale denominator table (run make contract-manifests)");
+}
