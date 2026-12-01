@@ -91,6 +91,16 @@ pub fn action_guard_cel(
     }
 }
 
+/// One guard clause (a top-level `&&` conjunct of an action's guard, as
+/// `guard::Node::conjuncts` cuts it), desugared ([`acl::desugar`]:
+/// `hasRole`, `getRoleAdmin`, role names) and translated. The desugaring
+/// rewrites node by node, so the clauses' CEL, joined left to right with
+/// `&&`, is [`action_guard_cel`]'s text for the whole guard.
+pub fn clause_cel(clause: &Node, schema: &Schema) -> Result<String, TranslateError> {
+    let node = acl::desugar(clause, schema).map_err(|e| untranslatable(e.to_string()))?;
+    guard_to_cel(&node, schema)
+}
+
 /// An action's access modifier as the CEL conjunct it desugars to
 /// ([`acl::access_guard`]): `Ok(None)` when anyone may fire it.
 pub fn action_access_cel(

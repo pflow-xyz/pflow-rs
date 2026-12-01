@@ -6,20 +6,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/AccessControl#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/AccessControl#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/AccessControl#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/AccessControl",
       "realizations": [
         {
@@ -42,9 +29,27 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControl#clause:grantRole/1",
+          "symbol": "pflow/AccessControl.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/AccessControl#clause:renounceRole/1",
           "symbol": "pflow/AccessControl.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControl#clause:renounceRole/2",
+          "symbol": "pflow/AccessControl.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControl#clause:revokeRole/1",
+          "symbol": "pflow/AccessControl.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -173,20 +178,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/AccessControlEnumerable#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/AccessControlEnumerable#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/AccessControlEnumerable#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/AccessControlEnumerable",
       "realizations": [
         {
@@ -209,6 +201,12 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControlEnumerable#clause:grantRole/1",
+          "symbol": "pflow/AccessControlEnumerable.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/AccessControlEnumerable#clause:grantRole/2",
           "symbol": "pflow/AccessControlEnumerable.grantRole.guard[2]",
           "text": "(index == ((role in roleMemberCount ? roleMemberCount[role] : 0) + 1))"
@@ -218,6 +216,12 @@
           "element": "pflow/AccessControlEnumerable#clause:renounceRole/1",
           "symbol": "pflow/AccessControlEnumerable.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControlEnumerable#clause:renounceRole/2",
+          "symbol": "pflow/AccessControlEnumerable.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -242,6 +246,12 @@
           "element": "pflow/AccessControlEnumerable#clause:renounceRole/6",
           "symbol": "pflow/AccessControlEnumerable.renounceRole.guard[6]",
           "text": "(((index == count) && (moved == \"0x0000000000000000000000000000000000000000\")) || ((index != count) && (moved == (count in (role in roleMembers ? roleMembers[role] : {}) ? (role in roleMembers ? roleMembers[role] : {})[count] : \"0x0000000000000000000000000000000000000000\"))))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControlEnumerable#clause:revokeRole/1",
+          "symbol": "pflow/AccessControlEnumerable.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -412,20 +422,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/Combined#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/Combined#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/Combined#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/Combined",
       "realizations": [
         {
@@ -586,6 +583,12 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#clause:grantRole/1",
+          "symbol": "pflow/Combined.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/Combined#clause:mint/1",
           "symbol": "pflow/Combined.mint.guard[1]",
           "text": "(to != \"0x0000000000000000000000000000000000000000\")"
@@ -595,6 +598,18 @@
           "element": "pflow/Combined#clause:renounceRole/1",
           "symbol": "pflow/Combined.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#clause:renounceRole/2",
+          "symbol": "pflow/Combined.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#clause:revokeRole/1",
+          "symbol": "pflow/Combined.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -2191,20 +2206,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/ERC1155#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC1155#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC1155#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/ERC1155",
       "realizations": [
         {
@@ -2299,6 +2301,12 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#clause:grantRole/1",
+          "symbol": "pflow/ERC1155.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC1155#clause:mint/1",
           "symbol": "pflow/ERC1155.mint.guard[1]",
           "text": "(to != \"0x0000000000000000000000000000000000000000\")"
@@ -2332,6 +2340,18 @@
           "element": "pflow/ERC1155#clause:renounceRole/1",
           "symbol": "pflow/ERC1155.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#clause:renounceRole/2",
+          "symbol": "pflow/ERC1155.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#clause:revokeRole/1",
+          "symbol": "pflow/ERC1155.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -2803,20 +2823,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/ERC1363#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC1363#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC1363#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/ERC1363",
       "realizations": [
         {
@@ -2893,6 +2900,12 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1363#clause:grantRole/1",
+          "symbol": "pflow/ERC1363.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC1363#clause:mint/1",
           "symbol": "pflow/ERC1363.mint.guard[1]",
           "text": "(to != \"0x0000000000000000000000000000000000000000\")"
@@ -2902,6 +2915,18 @@
           "element": "pflow/ERC1363#clause:renounceRole/1",
           "symbol": "pflow/ERC1363.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1363#clause:renounceRole/2",
+          "symbol": "pflow/ERC1363.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1363#clause:revokeRole/1",
+          "symbol": "pflow/ERC1363.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -3389,20 +3414,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/ERC20#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC20#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC20#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/ERC20",
       "realizations": [
         {
@@ -3455,6 +3467,12 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC20#clause:grantRole/1",
+          "symbol": "pflow/ERC20.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC20#clause:mint/1",
           "symbol": "pflow/ERC20.mint.guard[1]",
           "text": "(to != \"0x0000000000000000000000000000000000000000\")"
@@ -3464,6 +3482,18 @@
           "element": "pflow/ERC20#clause:renounceRole/1",
           "symbol": "pflow/ERC20.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC20#clause:renounceRole/2",
+          "symbol": "pflow/ERC20.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC20#clause:revokeRole/1",
+          "symbol": "pflow/ERC20.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -3811,20 +3841,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/ERC2612#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC2612#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC2612#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/ERC2612",
       "realizations": [
         {
@@ -3877,6 +3894,12 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC2612#clause:grantRole/1",
+          "symbol": "pflow/ERC2612.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC2612#clause:mint/1",
           "symbol": "pflow/ERC2612.mint.guard[1]",
           "text": "(to != \"0x0000000000000000000000000000000000000000\")"
@@ -3916,6 +3939,18 @@
           "element": "pflow/ERC2612#clause:renounceRole/1",
           "symbol": "pflow/ERC2612.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC2612#clause:renounceRole/2",
+          "symbol": "pflow/ERC2612.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC2612#clause:revokeRole/1",
+          "symbol": "pflow/ERC2612.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -4919,20 +4954,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/ERC4907#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC4907#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC4907#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/ERC4907",
       "realizations": [
         {
@@ -5027,9 +5049,27 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#clause:grantRole/1",
+          "symbol": "pflow/ERC4907.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC4907#clause:renounceRole/1",
           "symbol": "pflow/ERC4907.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#clause:renounceRole/2",
+          "symbol": "pflow/ERC4907.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#clause:revokeRole/1",
+          "symbol": "pflow/ERC4907.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -5519,20 +5559,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/ERC5192#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC5192#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC5192#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/ERC5192",
       "realizations": [
         {
@@ -5615,9 +5642,27 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#clause:grantRole/1",
+          "symbol": "pflow/ERC5192.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC5192#clause:renounceRole/1",
           "symbol": "pflow/ERC5192.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#clause:renounceRole/2",
+          "symbol": "pflow/ERC5192.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#clause:revokeRole/1",
+          "symbol": "pflow/ERC5192.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -6805,20 +6850,7 @@
     {
       "extras": [],
       "file": "crates/pflow-cel/testdata/conformance.json",
-      "gaps": [
-        {
-          "element": "pflow/ERC721#clause:grantRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC721#clause:renounceRole/2",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        },
-        {
-          "element": "pflow/ERC721#clause:revokeRole/1",
-          "reason": "guard has no CEL form: function hasRole() (CEL has no such function; a validator cannot call contract code)"
-        }
-      ],
+      "gaps": [],
       "net": "pflow/ERC721",
       "realizations": [
         {
@@ -6901,9 +6933,27 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#clause:grantRole/1",
+          "symbol": "pflow/ERC721.grantRole.guard[1]",
+          "text": "(!(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC721#clause:renounceRole/1",
           "symbol": "pflow/ERC721.renounceRole.guard[1]",
           "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#clause:renounceRole/2",
+          "symbol": "pflow/ERC721.renounceRole.guard[2]",
+          "text": "(callerConfirmation in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[callerConfirmation] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#clause:revokeRole/1",
+          "symbol": "pflow/ERC721.revokeRole.guard[1]",
+          "text": "(account in (role in roles ? roles[role] : {}) ? (role in roles ? roles[role] : {})[account] : false)"
         },
         {
           "artifact_kind": "cel.expression",

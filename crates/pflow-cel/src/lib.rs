@@ -39,7 +39,7 @@ pub use eval::{activation, eval_cel, Cel};
 pub use initial::{initial_marking, point, tensor, unit};
 pub use pflow_tokenmodel::firing::value::{ZERO_ADDRESS, ZERO_BYTES32};
 pub use pflow_tokenmodel::firing::{Bindings, Kind, Marking, Net, Violation};
-pub use translate::{action_access_cel, action_guard_cel, guard_to_cel, TranslateError};
+pub use translate::{action_access_cel, action_guard_cel, clause_cel, guard_to_cel, TranslateError};
 
 /// `m`'s canonical form: every place of the net present, holding its zero
 /// value when `m` does not hold it (an opaque scalar, whose zero value is
