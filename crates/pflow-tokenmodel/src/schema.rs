@@ -14,7 +14,12 @@ pub enum Kind {
 }
 
 /// A named container in a schema.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+///
+/// `initial` may name a [`Schema::genesis`] parameter as the string
+/// `"$name"`, as a value or as an object key at any depth (an Ownable
+/// `owner` starts as `"$initialOwner"`); [`Schema::instantiate`] replaces
+/// it with the deployment's argument.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct State {
     pub id: String,
 
@@ -62,7 +67,7 @@ impl State {
 }
 
 /// A state-changing operation.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Action {
     pub id: String,
 
@@ -74,6 +79,107 @@ pub struct Action {
 
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event_bindings: Option<HashMap<String, String>>,
+
+    /// Who may fire the action, as an OpenZeppelin modifier: `onlyOwner`
+    /// (the caller is the `owner` place) or `onlyRole(R)` (`hasRole(R,
+    /// caller)`, where `R` is a declared [`Role`] name or a guard
+    /// expression of type bytes32, such as `roleAdmin[role]`). Empty: anyone.
+    /// [`crate::acl`] desugars it to a guard conjunct over the ACL places;
+    /// it is checked before [`Action::guard`].
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub access: String,
+
+    /// Values the transaction carries that come from outside the net (the
+    /// clock, a view of the contract, a signature check, a callback's
+    /// answer). The guard reads each by its name; every backend computes it
+    /// as [`Binding::source`] says and feeds it in.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bindings: Vec<Binding>,
+}
+
+/// Where a declared [`Binding`]'s value comes from. Each backend computes
+/// it its own way (`docs/standards.md`, "The binding contract"); a
+/// validator is handed the value and cannot recompute it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BindingSource {
+    /// The block time in seconds (`now`).
+    #[default]
+    Clock,
+    /// A view of the contract's own state the net does not spell out
+    /// (`maxWithdraw(owner)`, `vestedPayout(tokenId)`).
+    View,
+    /// Whether a signature over the transaction is valid (ERC-2612 permit).
+    Signature,
+    /// Whether a called contract accepted the call (ERC-1363
+    /// `onTransferReceived`, ERC-721/1155 receiver hooks).
+    Callback,
+    /// Whether a proof verifies (a Groth16 verifier).
+    Verifier,
+}
+
+/// A typed value the transaction supplies from outside the net.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Binding {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub typ: String,
+    pub source: BindingSource,
+    /// What the value is, as a call in the standard's own terms
+    /// (`maxWithdraw(owner)`): the backend's specification, not code.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub call: String,
+}
+
+/// An access-control role: OpenZeppelin `AccessControl`'s `bytes32` role
+/// id, its name for guards, and the role that administers it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Role {
+    /// The name guards and `onlyRole` use (`MINTER_ROLE`).
+    pub name: String,
+    /// The bytes32 id, `0x` and 64 lowercase hex digits:
+    /// `keccak256("MINTER_ROLE")`, or all zeros for `DEFAULT_ADMIN_ROLE`.
+    pub id: String,
+    /// The administering role's name; empty means `DEFAULT_ADMIN_ROLE`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub admin: String,
+}
+
+/// A struct value type a state may hold (`map[uint256]VestingSchedule`).
+/// Its zero value has every field at its type's zero, so a missing key
+/// reads as that zero.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct StructType {
+    pub name: String,
+    pub fields: Vec<Field>,
+}
+
+/// One field of a [`StructType`]: a scalar type (`uint256`, `address`,
+/// `bool`, `bytes32`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Field {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub typ: String,
+}
+
+/// A deployment parameter: a value the initial marking depends on (the
+/// initial owner), named in a state's `initial` as `"$name"`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Param {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub typ: String,
+}
+
+/// A custom error a backend reverts with (OpenZeppelin's
+/// `OwnableUnauthorizedAccount(address)`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ErrorDecl {
+    pub id: String,
+    pub signature: String,
+    #[serde(default)]
+    pub parameters: Vec<EventParameter>,
 }
 
 /// Discriminates between normal, inhibitor and read arcs, mirroring
@@ -135,6 +241,13 @@ pub struct Arc {
     #[serde(default, skip_serializing_if = "is_normal_arc")]
     #[serde(rename = "type")]
     pub typ: ArcType,
+
+    /// A batch arc: the bindings it names that are arrays (`ids`, and the
+    /// value `values`) are zipped, the arc applied once per element in
+    /// order, scalar keys repeated. Arrays of different lengths are a
+    /// malformed transaction.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub batch: bool,
 }
 
 impl Arc {
@@ -163,14 +276,14 @@ impl Arc {
 }
 
 /// A constraint that must hold across all snapshots.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Constraint {
     pub id: String,
     pub expr: String,
 }
 
 /// An Ethereum event that can trigger state changes.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Event {
     pub id: String,
     pub signature: String,
@@ -183,7 +296,7 @@ pub struct Event {
 }
 
 /// A single parameter in an event signature.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct EventParameter {
     pub name: String,
 
@@ -212,6 +325,28 @@ pub struct Schema {
 
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<Event>,
+
+    /// Custom errors (OpenZeppelin's), for backends that revert with them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub errors: Vec<ErrorDecl>,
+
+    /// Struct value types the states use.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub types: Vec<StructType>,
+
+    /// Access-control roles, by name, for `onlyRole` and `hasRole`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub roles: Vec<Role>,
+
+    /// Deployment parameters the initial marking names as `"$name"`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub genesis: Vec<Param>,
+}
+
+impl Default for Schema {
+    fn default() -> Self {
+        Self::new("")
+    }
 }
 
 impl Schema {
@@ -224,7 +359,77 @@ impl Schema {
             arcs: Vec::new(),
             constraints: Vec::new(),
             events: Vec::new(),
+            errors: Vec::new(),
+            types: Vec::new(),
+            roles: Vec::new(),
+            genesis: Vec::new(),
         }
+    }
+
+    pub fn struct_type(&self, name: &str) -> Option<&StructType> {
+        self.types.iter().find(|t| t.name == name)
+    }
+
+    pub fn role_by_name(&self, name: &str) -> Option<&Role> {
+        self.roles.iter().find(|r| r.name == name)
+    }
+
+    /// The schema with every `"$param"` in a state's `initial` (a value or
+    /// an object key, at any depth) replaced by `args[param]`: the initial
+    /// marking of one deployment. A missing argument, a `$` name that is
+    /// not a declared [`Param`], or a non-string argument used as a key is
+    /// an error. The result declares no genesis parameters.
+    pub fn instantiate(
+        &self,
+        args: &std::collections::BTreeMap<String, serde_json::Value>,
+    ) -> Result<Schema, String> {
+        fn subst(
+            v: &serde_json::Value,
+            s: &Schema,
+            args: &std::collections::BTreeMap<String, serde_json::Value>,
+        ) -> Result<serde_json::Value, String> {
+            use serde_json::Value;
+            let lookup = |name: &str| -> Result<Value, String> {
+                if !s.genesis.iter().any(|p| p.name == name) {
+                    return Err(format!("${name} is not a genesis parameter"));
+                }
+                args.get(name)
+                    .cloned()
+                    .ok_or_else(|| format!("no argument for genesis parameter {name}"))
+            };
+            Ok(match v {
+                Value::String(t) if t.starts_with('$') => lookup(&t[1..])?,
+                Value::Object(m) => {
+                    let mut out = serde_json::Map::new();
+                    for (k, e) in m {
+                        let key = match k.strip_prefix('$') {
+                            Some(name) => match lookup(name)? {
+                                Value::String(s) => s,
+                                Value::Number(n) => n.to_string(),
+                                other => return Err(format!("${name} = {other} cannot be a key")),
+                            },
+                            None => k.clone(),
+                        };
+                        out.insert(key, subst(e, s, args)?);
+                    }
+                    Value::Object(out)
+                }
+                Value::Array(a) => Value::Array(
+                    a.iter()
+                        .map(|e| subst(e, s, args))
+                        .collect::<Result<_, _>>()?,
+                ),
+                other => other.clone(),
+            })
+        }
+        let mut out = self.clone();
+        for st in &mut out.states {
+            if let Some(v) = &st.initial {
+                st.initial = Some(subst(v, self, args)?);
+            }
+        }
+        out.genesis.clear();
+        Ok(out)
     }
 
     pub fn add_state(&mut self, st: State) -> &mut Self {

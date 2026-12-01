@@ -37,6 +37,7 @@ fn action(id: &str, guard: &str, event_id: &str) -> Action {
         guard: guard.into(),
         event_id: event_id.into(),
         event_bindings: None,
+        ..Default::default()
     }
 }
 

@@ -127,6 +127,7 @@ pub fn model_to_schema(model: &Model) -> Schema {
             guard: t.guard.clone(),
             event_id: t.event.clone(),
             event_bindings: None,
+            ..Default::default()
         });
     }
 
@@ -148,6 +149,7 @@ pub fn model_to_schema(model: &Model) -> Schema {
                 MmArcType::Inhibitor => SchemaArcType::Inhibitor,
                 MmArcType::Read => SchemaArcType::Read,
             },
+            batch: false,
         });
     }
 

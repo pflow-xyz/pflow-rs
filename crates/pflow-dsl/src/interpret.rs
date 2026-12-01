@@ -37,6 +37,7 @@ pub fn interpret(node: &SchemaNode) -> Result<Schema, String> {
             guard: a.guard.clone(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
     }
 

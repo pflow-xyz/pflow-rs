@@ -54,7 +54,20 @@
 //! behaves identically on both sides; anything using the new fields is
 //! Rust-only until go-pflow adds them.
 
-use std::collections::HashMap;
+//! # Data arcs: the backends' semantics
+//!
+//! [`Runtime::fire`] (and [`Runtime::execute_with_bindings`], which calls
+//! it) applies a firing exactly as the contract backends and pflow-cel do,
+//! through [`crate::firing`]: the access modifier and the guard are
+//! evaluated with CEL semantics ([`crate::firing::Native`]), a numeric
+//! data place adds or subtracts the arc's value, an address, bytes32,
+//! bool or struct place is assigned or cleared, a keyless arc on a scalar
+//! applies to it, and a batch arc applies once per array element. This
+//! replaced go-pflow's rule, under which a keyless data arc did nothing and
+//! every data arc added or subtracted an `amount`. The Runtime is held to
+//! pflow-cel's conformance vectors (`tests/conformance_runtime.rs`).
+
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 
 use pflow_metamodel::AccessControl;
@@ -62,7 +75,7 @@ use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::schema::{ArcType as TokenArcType, Schema};
-use crate::snapshot::{Bindings, BindingsExt, Snapshot};
+use crate::snapshot::{Bindings, Snapshot};
 
 /// Evaluates guard expressions.
 pub trait GuardEvaluator {
@@ -107,6 +120,9 @@ pub struct Runtime {
     /// [`pflow_metamodel::AccessControl::allows`]'s "no rule, no
     /// restriction" default.
     pub access_control: Option<AccessControl>,
+    /// Token-place capacities for [`Runtime::fire`]; absent or zero is
+    /// unbounded.
+    pub capacity: BTreeMap<String, i64>,
 }
 
 impl Runtime {
@@ -119,6 +135,7 @@ impl Runtime {
             check_constraints: true,
             guard_evaluator: None,
             access_control: None,
+            capacity: BTreeMap::new(),
         }
     }
 
@@ -130,13 +147,73 @@ impl Runtime {
             check_constraints: self.check_constraints,
             guard_evaluator: None, // Guard evaluator is not cloned
             access_control: self.access_control.clone(),
+            capacity: self.capacity.clone(),
         }
+    }
+
+    /// The current marking as [`crate::firing`] reads it, canonical: every
+    /// place, token counts and data values, zero entries dropped.
+    pub fn marking_json(&self) -> crate::firing::Marking {
+        let mut m = crate::firing::Marking::new();
+        for st in &self.schema.states {
+            if st.is_token() {
+                m.insert(st.id.clone(), Value::from(self.snapshot.get_tokens(&st.id)));
+            } else if let Some(v) = self.snapshot.get_data(&st.id) {
+                m.insert(st.id.clone(), v.clone());
+            }
+        }
+        crate::firing::canonical(&self.schema, &m)
+    }
+
+    /// Replaces the current marking (token counts and data values) with `m`.
+    pub fn set_marking_json(&mut self, m: &crate::firing::Marking) {
+        let m = crate::firing::canonical(&self.schema, m);
+        for st in &self.schema.states {
+            let v = m.get(&st.id).cloned().unwrap_or(Value::Null);
+            if st.is_token() {
+                self.snapshot.set_tokens(&st.id, v.as_i64().unwrap_or(0));
+            } else {
+                self.snapshot.set_data(&st.id, v);
+            }
+        }
+    }
+
+    /// The marking firing `action_id` with `bindings` would produce, or the
+    /// rule it breaks; nothing changes. See the module doc.
+    pub fn propose(
+        &self,
+        action_id: &str,
+        bindings: &crate::firing::Bindings,
+    ) -> std::result::Result<crate::firing::Marking, crate::firing::Violation> {
+        crate::firing::propose(
+            &self.schema,
+            &self.capacity,
+            &self.marking_json(),
+            action_id,
+            bindings,
+            &crate::firing::Native,
+        )
+    }
+
+    /// Fires `action_id` with `bindings` (`caller` among them): access,
+    /// guard, enablement and effect as every backend applies them. On
+    /// refusal the marking is unchanged and the [`crate::firing::Violation`]
+    /// names the rule broken.
+    pub fn fire(
+        &mut self,
+        action_id: &str,
+        bindings: &crate::firing::Bindings,
+    ) -> std::result::Result<(), crate::firing::Violation> {
+        let out = self.propose(action_id, bindings)?;
+        self.set_marking_json(&out);
+        self.sequence += 1;
+        Ok(())
     }
 
     /// Projects the schema's token states and the arcs touching them into a
     /// [`pflow_metamodel::Model`] for enablement/firing purposes — see the
     /// module doc for why. Data states and data arcs take no part; they are
-    /// handled separately by [`Runtime::apply_data_arc`], exactly as before.
+    /// handled by [`crate::firing`] (see [`Runtime::fire`]).
     /// Rebuilt on every call rather than cached: token model schemas are
     /// small, and a `Schema` has no mutation hook that would let a cache go
     /// stale safely.
@@ -307,31 +384,19 @@ impl Runtime {
         Ok(())
     }
 
-    /// Executes an action with variable bindings.
+    /// Executes an action with variable bindings: [`Runtime::fire`], then
+    /// the schema's constraints when [`Runtime::check_constraints`] is set
+    /// and a [`GuardEvaluator`] is configured (as before). Bindings that
+    /// are not JSON objects' worth of `int64` integers are refused.
     pub fn execute_with_bindings(&mut self, action_id: &str, bindings: &Bindings) -> Result<()> {
-        let action = self
-            .schema
-            .action_by_id(action_id)
-            .ok_or_else(|| Error::ActionNotFound(action_id.to_string()))?
-            .clone();
-
-        // Evaluate guard
-        if !action.guard.is_empty() {
-            if let Some(evaluator) = &self.guard_evaluator {
-                match evaluator.evaluate(&action.guard, bindings) {
-                    Ok(true) => {}
-                    Ok(false) => return Err(Error::GuardNotSatisfied),
-                    Err(e) => return Err(Error::GuardEvaluation(e)),
-                }
-            }
+        if self.schema.action_by_id(action_id).is_none() {
+            return Err(Error::ActionNotFound(action_id.to_string()));
         }
-
-        if !self.enabled(action_id) {
-            return Err(Error::ActionNotEnabled(action_id.to_string()));
-        }
-
-        self.apply_arcs(action_id, bindings);
-        self.sequence += 1;
+        let b: crate::firing::Bindings = bindings
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        self.fire(action_id, &b).map_err(Error::Refused)?;
 
         if self.check_constraints {
             let violations = self.check_constraints_impl();
@@ -349,138 +414,10 @@ impl Runtime {
         Ok(())
     }
 
-    fn apply_arcs(&mut self, action_id: &str, bindings: &Bindings) {
-        // Token arcs route through the shared firing rule (see the module
-        // doc), the same way `execute` does — this used to have its own
-        // hand-rolled weight math here, a second private firing-mutation
-        // implementation beside `pflow_metamodel::Model::fire`, which is
-        // exactly the divergence ROADMAP.md ground rule 4 exists to
-        // prevent. Data arcs take no part in the firing rule and keep their
-        // own key/value application below, unchanged.
-        let model = self.firing_model();
-        let before = self.marking();
-        let after = model.fire(action_id, &before);
-        for (place, count) in after {
-            self.snapshot.set_tokens(&place, count);
-        }
-
-        // Clone arcs to avoid borrow issues
-        let input_arcs: Vec<_> = self
-            .schema
-            .input_arcs(action_id)
-            .into_iter()
-            .cloned()
-            .collect();
-        let output_arcs: Vec<_> = self
-            .schema
-            .output_arcs(action_id)
-            .into_iter()
-            .cloned()
-            .collect();
-
-        for arc in &input_arcs {
-            let is_token = self
-                .schema
-                .state_by_id(&arc.source)
-                .map(|s| s.is_token())
-                .unwrap_or(false);
-
-            if !is_token {
-                self.apply_data_arc(&arc.source, arc, bindings, false);
-            }
-        }
-
-        for arc in &output_arcs {
-            let is_token = self
-                .schema
-                .state_by_id(&arc.target)
-                .map(|s| s.is_token())
-                .unwrap_or(false);
-
-            if !is_token {
-                self.apply_data_arc(&arc.target, arc, bindings, true);
-            }
-        }
-    }
-
-    fn apply_data_arc(
-        &mut self,
-        state_id: &str,
-        arc: &crate::schema::Arc,
-        bindings: &Bindings,
-        add: bool,
-    ) {
-        let value_name = if arc.value.is_empty() {
-            "amount"
-        } else {
-            &arc.value
-        };
-        let amount = bindings.get_i64(value_name);
-
-        if arc.keys.is_empty() {
-            return;
-        }
-
-        if arc.keys.len() == 1 {
-            let key = bindings.get_string(&arc.keys[0]);
-            if key.is_empty() {
-                return;
-            }
-
-            let current = self.get_map_i64(state_id, &key);
-            let new_val = if add {
-                current + amount
-            } else {
-                current - amount
-            };
-            self.snapshot
-                .set_data_map_value(state_id, &key, Value::Number(new_val.into()));
-        } else if arc.keys.len() == 2 {
-            let key1 = bindings.get_string(&arc.keys[0]);
-            let key2 = bindings.get_string(&arc.keys[1]);
-            if key1.is_empty() || key2.is_empty() {
-                return;
-            }
-
-            // Nested map access
-            let current = self.get_nested_map_i64(state_id, &key1, &key2);
-            let new_val = if add {
-                current + amount
-            } else {
-                current - amount
-            };
-
-            // Build nested structure
-            let entry = self
-                .snapshot
-                .data
-                .entry(state_id.to_string())
-                .or_insert_with(|| Value::Object(Default::default()));
-
-            if let Value::Object(outer) = entry {
-                let nested = outer
-                    .entry(key1)
-                    .or_insert_with(|| Value::Object(Default::default()));
-                if let Value::Object(inner) = nested {
-                    inner.insert(key2, Value::Number(new_val.into()));
-                }
-            }
-        }
-    }
-
+    #[cfg(test)]
     fn get_map_i64(&self, state_id: &str, key: &str) -> i64 {
         self.snapshot
             .get_data_map_value(state_id, key)
-            .and_then(|v| v.as_i64())
-            .unwrap_or(0)
-    }
-
-    fn get_nested_map_i64(&self, state_id: &str, key1: &str, key2: &str) -> i64 {
-        self.snapshot
-            .get_data_map(state_id)
-            .and_then(|m| m.get(key1))
-            .and_then(|v| v.as_object())
-            .and_then(|m| m.get(key2))
             .and_then(|v| v.as_i64())
             .unwrap_or(0)
     }
@@ -545,6 +482,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
         s.add_arc(Arc {
             source: "ready".into(),
@@ -612,6 +550,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
         schema.add_arc(Arc {
             source: "balances".into(),
@@ -657,6 +596,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
         s.add_arc(Arc {
             source: "pool".into(),
@@ -693,6 +633,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
         s.add_arc(Arc {
             source: "p".into(),
@@ -721,6 +662,7 @@ mod tests {
             guard: String::new(),
             event_id: String::new(),
             event_bindings: None,
+            ..Default::default()
         });
         s.add_arc(Arc {
             source: "p".into(),
