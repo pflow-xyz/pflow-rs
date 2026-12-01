@@ -43,7 +43,7 @@ pub use pflow_solidity::standard::manifest::{FORMAT, STANDARDS_VERSION, VERSION}
 pub use pflow_solidity::standard::vectors::CONFORMANCE_JSON;
 
 /// The suite label of every vector in both realization manifests
-/// (`pflow-cel/conformance.json@5`), read off [`CONFORMANCE_JSON`].
+/// (`pflow-cel/conformance.json@6`), read off [`CONFORMANCE_JSON`].
 pub use pflow_solidity::standard::vectors::suite;
 
 /// The standards, in canonical-list order.

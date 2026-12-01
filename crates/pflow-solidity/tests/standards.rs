@@ -65,12 +65,40 @@ fn every_standard_emits() {
 }
 
 #[test]
-fn the_vectors_are_conformance_v5() {
+fn the_vectors_are_conformance_v6() {
     let got = hex::encode(Sha256::digest(vectors::CONFORMANCE_JSON.as_bytes()));
     assert_eq!(got, vectors::CONFORMANCE_SHA256);
     let doc: serde_json::Value = serde_json::from_str(vectors::CONFORMANCE_JSON).unwrap();
-    assert_eq!(doc["version"], 5);
+    assert_eq!(doc["version"], 6);
     assert_eq!(doc["firings"].as_array().unwrap().len(), 666);
+}
+
+/// Every trace of a `pflow/*` net is planned for its contract: each valid
+/// step is a contract call whose outcome the net and the contract agree on
+/// (`traces::emit` stops otherwise), and the plans cover the file's steps.
+#[test]
+fn every_trace_step_is_planned() {
+    let doc: serde_json::Value = serde_json::from_str(vectors::CONFORMANCE_JSON).unwrap();
+    let (mut steps, mut valid, mut skipped) = (0, 0, 0);
+    for (s, c) in standard::emit_all() {
+        let c = c.unwrap();
+        let t = standard::traces::tally(&c, &doc);
+        assert!(t.traces > 0, "{}: no traces", s.id);
+        steps += t.steps;
+        valid += t.valid;
+        skipped += t.skipped;
+    }
+    let in_file: usize = doc["traces"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|t| t["net"].as_str().unwrap().starts_with("pflow/"))
+        .map(|t| t["steps"].as_array().unwrap().len())
+        .sum();
+    assert_eq!(steps, in_file);
+    assert!(valid > 300, "{valid} valid steps");
+    // A refused step a contract cannot be sent (the zero address as caller).
+    assert!(skipped < steps / 5, "{skipped} of {steps} steps skipped");
 }
 
 #[test]

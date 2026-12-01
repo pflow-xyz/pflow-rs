@@ -51,6 +51,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use pflow_cel::{action_access_cel, action_guard_cel, initial_marking, Bindings, Marking, Net};
 use pflow_tokenmodel::firing::{self, value};
+use pflow_tokenmodel::invariants;
+use pflow_tokenmodel::standards::bounded::{self, Bounds};
+use pflow_tokenmodel::standards::enumerate::Domain;
 use pflow_tokenmodel::guard::Node;
 use pflow_tokenmodel::schema::{Action, BindingSource};
 use pflow_tokenmodel::standards::{self, reference, walk, Standard};
@@ -1182,6 +1185,176 @@ fn boundary_vectors(nets: &BTreeMap<String, Net>) -> Vec<Gen> {
     out
 }
 
+
+// ---------------------------------------------------------------- v6: traces
+
+/// A tier of the trace exploration: the domain and the bounds.
+struct Tier {
+    dom: Domain,
+    bounds: Bounds,
+    /// Steps the traces of one net may spend in this tier.
+    budget: usize,
+    /// Steps in one trace, at most.
+    maxlen: usize,
+}
+
+fn tiers() -> Vec<Tier> {
+    vec![
+        Tier { dom: Domain::small(), bounds: Bounds { depth: 4, beam: 24, cap: 60 }, budget: 60, maxlen: 40 },
+        Tier { dom: Domain::edge(), bounds: Bounds { depth: 3, beam: 16, cap: 60 }, budget: 60, maxlen: 40 },
+    ]
+}
+
+fn genesis_of(net: &Net) -> Marking {
+    let m: Marking = net
+        .schema
+        .states
+        .iter()
+        .filter_map(|st| st.initial.clone().map(|v| (st.id.clone(), v)))
+        .collect();
+    firing::canonical(&net.schema, &m)
+}
+
+fn num(x: i128) -> Value {
+    i64::try_from(x).map(Value::from).unwrap_or_else(|_| json!(x.to_string()))
+}
+
+/// The v6 sections: `traces` (paths from genesis, each step what the net
+/// says it does), `invariants` (the net's P-invariants, derived), and
+/// `trace_bounds` (the bounds, the domains and what each exploration found).
+fn trace_sections(by_key: &BTreeMap<String, Net>, keys: &[String]) -> (Vec<Value>, Vec<Value>, Value) {
+    let mut traces = Vec::new();
+    let mut invariants = Vec::new();
+    let mut graphs = Vec::new();
+    let mut rejected: Vec<Value> = Vec::new();
+    let mut checked_states = 0usize;
+    for key in keys {
+        let net = &by_key[key];
+        let gen = genesis_of(net);
+        let invs = invariants::derive(&net.schema, &gen);
+        // A derived invariant some reachable state breaks is not shipped. A
+        // sum over numeric places is derived exactly, so one that fails is a
+        // bug in the derivation and stops the generator; a count of entries
+        // assumes the guards make each set and clear change presence, and
+        // one that fails is recorded as refuted.
+        let mut refuted: BTreeMap<String, Value> = BTreeMap::new();
+        for (ti, tier) in tiers().into_iter().enumerate() {
+            let classify = |t: &str, b: &Bindings, m: &Marking, o: &bounded::Outcome| -> Vec<String> {
+                let violation = match o {
+                    bounded::Outcome::Valid(_) => String::new(),
+                    bounded::Outcome::Refused { kind, .. } => kind.clone(),
+                };
+                let x = json!({"transition": t, "bindings": b, "marking_in": m, "expect": {"violation": violation}});
+                not_a_call(net, &x).into_iter().map(String::from).collect()
+            };
+            let started = std::time::Instant::now();
+            let g = bounded::explore(net, &gen, &tier.dom, tier.bounds, &classify);
+            // Every invariant holds in every state the net reaches.
+            for n in &g.nodes {
+                for inv in &invs {
+                    checked_states += 1;
+                    if invariants::holds(inv, &n.marking) {
+                        continue;
+                    }
+                    assert!(inv.terms.iter().any(|t| t.count), "{key}: invariant {} fails in {:?}", inv.display(), n.marking);
+                    refuted.entry(inv.id.clone()).or_insert_with(|| {
+                        json!({"net": key, "id": inv.id, "text": inv.display(), "tier": tier.dom.name,
+                               "value_in_counterexample": num(invariants::eval(inv, &n.marking))})
+                    });
+                }
+            }
+            let sel = bounded::select(&g, tier.budget.max(4 * net.schema.actions.len()), tier.maxlen);
+            let (picked, offered, covered) = (sel.traces.clone(), sel.keys_offered, sel.keys_covered);
+            let mut steps_total = 0;
+            for (n, trace) in picked.iter().enumerate() {
+                let mut before = gen.clone();
+                let mut steps = Vec::new();
+                for &(ni, ei) in trace {
+                    let e = &g.nodes[ni].edges[ei];
+                    // The generator holds the graph to the native evaluator and CEL again.
+                    let (out, exp) = expected(net, &before, &e.action, &e.bindings);
+                    let mut step = json!({"transition": e.action, "bindings": e.bindings});
+                    match (&e.outcome, exp) {
+                        (bounded::Outcome::Valid(m), None) => {
+                            assert_eq!(&out, m, "{key} {}", e.action);
+                            step["expect"] = json!({"valid": true});
+                            step["marking"] = json!(m);
+                            before = m.clone();
+                        }
+                        (bounded::Outcome::Refused { kind, at, error }, Some((k, a, er))) => {
+                            assert_eq!((kind, at, error), (&k, &a, &er), "{key} {}", e.action);
+                            step["expect"] = if er.is_empty() {
+                                json!({"valid": false, "violation": k, "at": a})
+                            } else {
+                                json!({"valid": false, "violation": k, "at": a, "error": er})
+                            };
+                            if !e.classes.is_empty() {
+                                step["not_a_call"] = json!(e.classes);
+                            }
+                        }
+                        (o, exp) => panic!("{key} {}: graph says {o:?}, native and CEL say {exp:?}", e.action),
+                    }
+                    steps.push(step);
+                }
+                steps_total += steps.len();
+                traces.push(json!({
+                    "name": format!("{}/{}/{n:02}", key.trim_start_matches("pflow/"), tier.dom.name),
+                    "net": key, "tier": tier.dom.name, "initial": gen, "steps": steps,
+                }));
+            }
+            graphs.push(json!({
+                "net": key, "tier": tier.dom.name, "states": g.nodes.len(), "edges": g.edge_count(),
+                "valid_edges": g.valid_count(), "complete": g.complete,
+                "valid_edges_not_a_call": g.excluded,
+                "outcomes": sel.outcomes_offered, "outcomes_missing": sel.outcomes_missing,
+                "outcomes": sel.outcomes_offered, "outcomes_missing": sel.outcomes_missing,
+                "coverage_keys": offered, "coverage_keys_hit": covered,
+                "traces": picked.len(), "steps": steps_total,
+            }));
+            eprintln!(
+                "{key} [{}] {} states, {} edges ({} valid), complete={}, outcomes {}/{}, keys {covered}/{offered}, {} traces, {steps_total} steps, {:.1}s",
+                tier.dom.name, g.nodes.len(), g.edge_count(), g.valid_count(), g.complete, sel.outcomes_offered - sel.outcomes_missing.len(), sel.outcomes_offered, picked.len(), started.elapsed().as_secs_f64()
+            );
+            let _ = ti;
+        }
+        for inv in &invs {
+            if let Some(r) = refuted.get(&inv.id) {
+                eprintln!("{key}: refuted by an explored state: {}", inv.display());
+                rejected.push(r.clone());
+                continue;
+            }
+            invariants.push(json!({
+                "net": key, "id": inv.id, "text": inv.display(),
+                "terms": inv.terms.iter().map(|t| json!({"place": t.place, "weight": t.weight, "agg": if t.count { "count" } else { "sum" }})).collect::<Vec<_>>(),
+                "total": num(inv.total),
+                "basis": if inv.terms.iter().any(|t| t.count) { "incidence, counting entries: assumes the guards make each set and clear change presence; held by every explored state" } else { "incidence: the integer null space of the transitions' effects on the places' sums" },
+            }));
+        }
+    }
+    eprintln!("invariants checked in {checked_states} (state, invariant) pairs");
+    let mut tier_json = Map::new();
+    for t in tiers() {
+        tier_json.insert(
+            t.dom.name.to_string(),
+            json!({
+                "callers": t.dom.callers, "accounts": t.dom.accounts, "ints": t.dom.ints,
+                "clocks": t.dom.clocks,
+                "marking_ints_kept": format!("a number the marking holds, one more or one less, when at most {} or at least {}", t.dom.small_limit, i64::MAX - 3),
+                "depth": t.bounds.depth, "beam": t.bounds.beam, "combinations_per_action": t.bounds.cap,
+                "step_budget_per_net": format!("{}, or four per transition if that is more", t.budget), "max_trace_len": t.maxlen,
+            }),
+        );
+    }
+    let bounds = json!({
+        "integer": {"type": "int64", "max": i64::MAX, "edge_values": [0, 1, 2, i64::MAX - 1, i64::MAX]},
+        "tiers": tier_json,
+        "graphs": graphs,
+        "invariants_refuted": rejected,
+        "invariant_states_checked": checked_states,
+    });
+    (traces, invariants, bounds)
+}
+
 fn main() {
     let mut nets: Vec<(String, Net)> = nets();
     let standards = standards::all();
@@ -1270,6 +1443,9 @@ fn main() {
             x["not_a_call"] = json!(classes);
         }
     }
+    let mut trace_keys: Vec<String> = standards.iter().map(|s| s.id.clone()).collect();
+    trace_keys.push("pflow-cel/Gate".into());
+    let (traces, invariant_rows, trace_bounds) = trace_sections(&by_key, &trace_keys);
     let classes: Map<String, Value> = NOT_A_CALL.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
 
     let doc = json!({
@@ -1298,9 +1474,22 @@ fn main() {
                   refusals where the receiver's clause and another clause (or the effect) both fail: \
                   the error is still the first failing clause in guard order, and the guard comes \
                   before the effect; a binding turned against a transition has its view bindings \
-                  computed again. See docs/standards.md.",
-        "version": 5,
+                  computed again. Version 6 makes the net the oracle (docs/conformance-v6.md): \
+                  `traces` are paths from genesis through the net's bounded reachability graph, \
+                  each step the net's verdict on one transaction (a valid step carries the marking \
+                  after it; a refused step leaves the marking as it was), replayed on one \
+                  deployment with the state carried from step to step: after every step the \
+                  backend's own state must equal the marking, and each of `invariants` (the net's \
+                  P-invariants, derived from its arcs: sum(place) over numeric places, count(place) \
+                  over an address register) must hold over the backend's own storage; `trace_bounds` \
+                  states the domains (accounts, integers up to the int64 edges, the zero address), \
+                  the depth and beam, and what each exploration found. A refused step may carry \
+                  `not_a_call`; a valid step never does. See docs/standards.md.",
+        "version": 6,
         "not_a_call_classes": classes,
+        "invariants": invariant_rows,
+        "trace_bounds": trace_bounds,
+        "traces": traces,
         "nets": net_map,
         "guards": guards,
         "initial_markings": initial,

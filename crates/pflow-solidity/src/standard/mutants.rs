@@ -16,8 +16,9 @@
 pub struct Mutant {
     pub id: &'static str,
     /// `guard-off-by-one`, `dropped-clause`, `output-arc-value`,
-    /// `wrong-error`, `missing-event` or `hook-order` (a failure after the
-    /// receiver's clause named before the hook has answered).
+    /// `wrong-error`, `missing-event`, `hook-order` (a failure after the
+    /// receiver's clause named before the hook has answered) or `trace-state`
+    /// (a fault only a state some earlier steps built shows).
     pub category: &'static str,
     pub contract: &'static str,
     pub function: &'static str,
@@ -72,6 +73,17 @@ pub const MUTANTS: &[Mutant] = &[
       "if (!(currentExpires == userExpires[tokenId])) revert PflowGuardFalse(6);"),
     m("erc1155-batch-underflow-before-hook", "hook-order", "ERC1155", "_pflow_safeBatchTransferFrom",
       "            if (values[i] > balances[ids[i]][from]) return type(uint256).max;\n", ""),
+    // Faults only a state reached by earlier steps shows (conformance v6):
+    // an account against itself, a total at the edge of int64 and a mint
+    // to someone else, an allowance the owner spends as its own.
+    m("erc20-transfer-self-credit", "trace-state", "ERC20", "_pflow_transfer",
+      "balances[caller] = _pflowDec(balances[caller], value);\n        balances[to] = _pflowInc(balances[to], value);",
+      "uint256 pflowPre = balances[to];\n        balances[caller] = _pflowDec(balances[caller], value);\n        balances[to] = _pflowInc(pflowPre, value);"),
+    m("erc20-mint-supply-unchecked", "trace-state", "ERC20", "_pflow_mint",
+      "totalSupply = _pflowInc(totalSupply, amount);", "totalSupply = totalSupply + amount;"),
+    m("erc20-transferFrom-owner-spends-free", "trace-state", "ERC20", "_pflow_transferFrom",
+      "allowances[from][caller] = _pflowDec(allowances[from][caller], value);",
+      "if (from != caller) allowances[from][caller] = _pflowDec(allowances[from][caller], value);"),
 ];
 
 /// `source` with the mutant applied, or why it cannot be: the function is
@@ -125,6 +137,7 @@ mod tests {
             "wrong-error",
             "missing-event",
             "hook-order",
+            "trace-state",
         ] {
             assert!(MUTANTS.iter().any(|m| m.category == cat), "{cat}");
         }

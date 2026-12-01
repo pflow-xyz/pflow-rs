@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Map, Value};
 
-const SECTIONS: [&str; 3] = ["guards", "initial_markings", "firings"];
+const SECTIONS: [&str; 5] = ["guards", "initial_markings", "firings", "invariants", "traces"];
 
 fn main() {
     if let Err(e) = run(std::env::args().skip(1).collect()) {

@@ -121,7 +121,7 @@ impl Rng {
 /// What a free variable of an action is, inferred from the arcs that use
 /// it (a map key or a leaf of a place) and, failing that, its name.
 #[derive(Debug, Clone, PartialEq)]
-enum Ty {
+pub(super) enum Ty {
     Address,
     Int,
     Bool,
@@ -130,7 +130,7 @@ enum Ty {
     Array,
 }
 
-fn scalar_ty(sch: &Schema, name: &str) -> Ty {
+pub(super) fn scalar_ty(sch: &Schema, name: &str) -> Ty {
     match value::class_of(sch, name) {
         value::LeafClass::Address => Ty::Address,
         value::LeafClass::Bool => Ty::Bool,
@@ -140,7 +140,7 @@ fn scalar_ty(sch: &Schema, name: &str) -> Ty {
     }
 }
 
-fn free_vars(sch: &Schema, action: &str) -> BTreeMap<String, Ty> {
+pub(super) fn free_vars(sch: &Schema, action: &str) -> BTreeMap<String, Ty> {
     let a = sch.action_by_id(action).unwrap();
     let mut out: BTreeMap<String, Ty> = BTreeMap::new();
     for arc in sch
@@ -216,7 +216,7 @@ fn free_vars(sch: &Schema, action: &str) -> BTreeMap<String, Ty> {
     out
 }
 
-fn ints_in(v: &Value, out: &mut BTreeSet<i64>) {
+pub(super) fn ints_in(v: &Value, out: &mut BTreeSet<i64>) {
     match v {
         Value::Number(n) => {
             out.insert(n.as_i64().unwrap_or(0));
@@ -270,7 +270,7 @@ fn random_value(rng: &mut Rng, sch: &Schema, ty: &Ty, ints: &[i64]) -> Value {
 /// owners[t] == from`, read backwards) pins `from` from the owner and then
 /// `caller` from `from`.
 #[allow(clippy::too_many_arguments)]
-fn pin(
+pub(super) fn pin(
     sch: &Schema,
     g: &Node,
     m: &Marking,
