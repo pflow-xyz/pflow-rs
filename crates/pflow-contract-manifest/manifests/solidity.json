@@ -46,6 +46,12 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/AccessControl#acl:renounceRole/1",
+          "symbol": "AccessControl._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/AccessControl#acl:revokeRole/onlyRole",
           "symbol": "AccessControl._pflow_revokeRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
@@ -129,6 +135,18 @@
           "text": "if (!(roles[role][account])) revert PflowGuardFalse(1);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/AccessControl#interface:IAccessControl",
+          "symbol": "AccessControl.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/AccessControl#interface:IERC165",
+          "symbol": "AccessControl.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/AccessControl#place:roleAdmin",
           "symbol": "AccessControl.roleAdmin",
@@ -173,7 +191,7 @@
           "expect": "unauthorized",
           "id": "AccessControl/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:grantRole"
         },
         {
@@ -181,7 +199,7 @@
           "expect": "unauthorized",
           "id": "AccessControl/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:grantRole"
         },
         {
@@ -189,7 +207,7 @@
           "expect": "marking_mismatch",
           "id": "AccessControl/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:grantRole"
         },
         {
@@ -197,7 +215,7 @@
           "expect": "valid",
           "id": "AccessControl/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:grantRole"
         },
         {
@@ -205,7 +223,7 @@
           "expect": "guard_false",
           "id": "AccessControl/renounceRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:renounceRole"
         },
         {
@@ -213,7 +231,7 @@
           "expect": "valid",
           "id": "AccessControl/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:renounceRole"
         },
         {
@@ -221,7 +239,7 @@
           "expect": "unauthorized",
           "id": "AccessControl/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:revokeRole"
         },
         {
@@ -229,7 +247,7 @@
           "expect": "unauthorized",
           "id": "AccessControl/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:revokeRole"
         },
         {
@@ -237,7 +255,7 @@
           "expect": "unauthorized",
           "id": "AccessControl/revokeRole/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:revokeRole"
         },
         {
@@ -245,7 +263,7 @@
           "expect": "valid",
           "id": "AccessControl/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControl#transition:revokeRole"
         }
       ]
@@ -353,6 +371,12 @@
           "element": "pflow/AccessControlEnumerable#acl:grantRole/onlyRole",
           "symbol": "AccessControlEnumerable._pflow_grantRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/AccessControlEnumerable#acl:renounceRole/1",
+          "symbol": "AccessControlEnumerable._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
         },
         {
           "artifact_kind": "solidity.revert",
@@ -571,6 +595,24 @@
           "text": "if (!(roles[role][account])) revert PflowGuardFalse(1);\nif (!(index == roleMemberPositions[role][account])) revert PflowGuardFalse(2);\nif (!(count == roleMemberCount[role])) revert PflowGuardFalse(3);\nif (!(int256(uint256(shift)) == _pflowSub(int256(uint256(roleMemberCount[role])), int256(uint256(index))))) revert PflowGuardFalse(4);\nif (!(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))) revert PflowGuardFalse(5);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/AccessControlEnumerable#interface:IAccessControl",
+          "symbol": "AccessControlEnumerable.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/AccessControlEnumerable#interface:IAccessControlEnumerable",
+          "symbol": "AccessControlEnumerable.supportsInterface",
+          "text": "interfaceId == 0x5a05180f /* IAccessControlEnumerable */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/AccessControlEnumerable#interface:IERC165",
+          "symbol": "AccessControlEnumerable.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/AccessControlEnumerable#place:roleAdmin",
           "symbol": "AccessControlEnumerable.roleAdmin",
@@ -633,7 +675,7 @@
           "expect": "unauthorized",
           "id": "AccessControlEnumerable/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:grantRole"
         },
         {
@@ -641,7 +683,7 @@
           "expect": "unauthorized",
           "id": "AccessControlEnumerable/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:grantRole"
         },
         {
@@ -649,7 +691,7 @@
           "expect": "marking_mismatch",
           "id": "AccessControlEnumerable/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:grantRole"
         },
         {
@@ -657,7 +699,7 @@
           "expect": "unauthorized",
           "id": "AccessControlEnumerable/grantRole/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:grantRole"
         },
         {
@@ -665,7 +707,7 @@
           "expect": "valid",
           "id": "AccessControlEnumerable/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:grantRole"
         },
         {
@@ -673,7 +715,7 @@
           "expect": "guard_false",
           "id": "AccessControlEnumerable/renounceRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:renounceRole"
         },
         {
@@ -681,7 +723,7 @@
           "expect": "valid",
           "id": "AccessControlEnumerable/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:renounceRole"
         },
         {
@@ -689,7 +731,7 @@
           "expect": "unauthorized",
           "id": "AccessControlEnumerable/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:revokeRole"
         },
         {
@@ -697,7 +739,7 @@
           "expect": "unauthorized",
           "id": "AccessControlEnumerable/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:revokeRole"
         },
         {
@@ -705,7 +747,7 @@
           "expect": "valid",
           "id": "AccessControlEnumerable/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/AccessControlEnumerable#transition:revokeRole"
         }
       ]
@@ -882,9 +924,27 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:renounceRole/1",
+          "symbol": "Combined._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/Combined#acl:revokeRole/onlyRole",
           "symbol": "Combined._pflow_revokeRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:tokenBurn/1",
+          "symbol": "Combined._pflow_tokenBurn",
+          "text": "if (!((caller == account) || tokenOperatorApprovals[account][caller])) revert ERC1155MissingApprovalForAll(caller, account);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:tokenBurnBatch/1",
+          "symbol": "Combined._pflow_tokenBurnBatch",
+          "text": "if (!((caller == account) || tokenOperatorApprovals[account][caller])) revert ERC1155MissingApprovalForAll(caller, account);"
         },
         {
           "artifact_kind": "solidity.revert",
@@ -900,9 +960,93 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:tokenSafeBatchTransferFrom/1",
+          "symbol": "Combined._pflow_tokenSafeBatchTransferFrom",
+          "text": "if (!((caller == from) || tokenOperatorApprovals[from][caller])) revert ERC1155MissingApprovalForAll(caller, from);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:tokenSafeTransferFrom/1",
+          "symbol": "Combined._pflow_tokenSafeTransferFrom",
+          "text": "if (!((caller == from) || tokenOperatorApprovals[from][caller])) revert ERC1155MissingApprovalForAll(caller, from);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:transferFrom/1",
+          "symbol": "Combined._pflow_transferFrom",
+          "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/Combined#acl:vaultHarvest/onlyRole",
           "symbol": "Combined._pflow_vaultHarvest",
           "text": "bytes32 pflowRole = MINTER_ROLE; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vaultRedeem/3",
+          "symbol": "Combined._pflow_vaultRedeem",
+          "text": "if (!((caller == shareOwner) || (vaultAllowances[shareOwner][caller] >= shares))) revert ERC20InsufficientAllowance(caller, vaultAllowances[shareOwner][caller], shares);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vaultRedeem/4",
+          "symbol": "Combined._pflow_vaultRedeem",
+          "text": "if (!(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))) revert PflowGuardFalse(4);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vaultTransferFrom/1",
+          "symbol": "Combined._pflow_vaultTransferFrom",
+          "text": "if (!(vaultAllowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, vaultAllowances[from][caller], value);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vaultWithdraw/3",
+          "symbol": "Combined._pflow_vaultWithdraw",
+          "text": "if (!((caller == shareOwner) || (vaultAllowances[shareOwner][caller] >= shares))) revert ERC20InsufficientAllowance(caller, vaultAllowances[shareOwner][caller], shares);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vaultWithdraw/4",
+          "symbol": "Combined._pflow_vaultWithdraw",
+          "text": "if (!(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))) revert PflowGuardFalse(4);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vestApprove/2",
+          "symbol": "Combined._pflow_vestApprove",
+          "text": "if (!((vestOwners[tokenId] == caller) || vestOperatorApprovals[vestOwners[tokenId]][caller])) revert ERC721InvalidApprover(caller);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vestBurn/2",
+          "symbol": "Combined._pflow_vestBurn",
+          "text": "if (!(from == caller)) revert PflowGuardFalse(2);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vestClaim/1",
+          "symbol": "Combined._pflow_vestClaim",
+          "text": "if (!(vestOwners[tokenId] == caller)) revert PflowGuardFalse(1);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vestRevoke/1",
+          "symbol": "Combined._pflow_vestRevoke",
+          "text": "if (!(vestCreators[tokenId] == caller)) revert PflowGuardFalse(1);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vestSafeTransferFrom/3",
+          "symbol": "Combined._pflow_vestSafeTransferFrom",
+          "text": "if (!(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/Combined#acl:vestTransferFrom/3",
+          "symbol": "Combined._pflow_vestTransferFrom",
+          "text": "if (!(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -2297,6 +2441,18 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(vestOwners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(vestOwners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, vestOwners[tokenId]);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/Combined#interface:IAccessControl",
+          "symbol": "Combined.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/Combined#interface:IERC165",
+          "symbol": "Combined.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/Combined#place:allowances",
           "symbol": "Combined.allowances",
@@ -2619,6 +2775,24 @@
           "element": "pflow/Combined#transition:vestTransferFrom",
           "symbol": "Combined.vestTransferFrom",
           "text": "function vestTransferFrom(address from, address to, uint256 tokenId) public"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/Combined#view:decimals",
+          "symbol": "Combined.decimals",
+          "text": "function decimals() public view returns (uint8)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/Combined#view:name",
+          "symbol": "Combined.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/Combined#view:symbol",
+          "symbol": "Combined.symbol",
+          "text": "function symbol() public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -2629,7 +2803,7 @@
           "expect": "guard_false",
           "id": "Combined/approve/guard_false-ERC20InvalidSpender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:approve"
         },
         {
@@ -2637,7 +2811,7 @@
           "expect": "valid",
           "id": "Combined/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:approve"
         },
         {
@@ -2645,7 +2819,7 @@
           "expect": "guard_false",
           "id": "Combined/burn/guard_false-ERC20InsufficientBalance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:burn"
         },
         {
@@ -2653,7 +2827,7 @@
           "expect": "valid",
           "id": "Combined/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:burn"
         },
         {
@@ -2661,7 +2835,7 @@
           "expect": "unauthorized",
           "id": "Combined/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:grantRole"
         },
         {
@@ -2669,7 +2843,7 @@
           "expect": "unauthorized",
           "id": "Combined/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:grantRole"
         },
         {
@@ -2677,7 +2851,7 @@
           "expect": "marking_mismatch",
           "id": "Combined/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:grantRole"
         },
         {
@@ -2685,7 +2859,7 @@
           "expect": "valid",
           "id": "Combined/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:grantRole"
         },
         {
@@ -2693,7 +2867,7 @@
           "expect": "unauthorized",
           "id": "Combined/mint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:mint"
         },
         {
@@ -2701,7 +2875,7 @@
           "expect": "unauthorized",
           "id": "Combined/mint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:mint"
         },
         {
@@ -2709,7 +2883,7 @@
           "expect": "guard_false",
           "id": "Combined/mint/guard_false-ERC20InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:mint"
         },
         {
@@ -2717,7 +2891,7 @@
           "expect": "valid",
           "id": "Combined/mint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:mint"
         },
         {
@@ -2725,7 +2899,7 @@
           "expect": "valid",
           "id": "Combined/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:renounceRole"
         },
         {
@@ -2733,7 +2907,7 @@
           "expect": "unauthorized",
           "id": "Combined/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:revokeRole"
         },
         {
@@ -2741,7 +2915,7 @@
           "expect": "unauthorized",
           "id": "Combined/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:revokeRole"
         },
         {
@@ -2749,7 +2923,7 @@
           "expect": "valid",
           "id": "Combined/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:revokeRole"
         },
         {
@@ -2757,7 +2931,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenBurn/guard_false-ERC1155InsufficientBalance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenBurn"
         },
         {
@@ -2765,7 +2939,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenBurn/guard_false-ERC1155InvalidSender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenBurn"
         },
         {
@@ -2773,7 +2947,7 @@
           "expect": "valid",
           "id": "Combined/tokenBurn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenBurn"
         },
         {
@@ -2781,7 +2955,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenBurnBatch/guard_false-ERC1155InvalidArrayLength",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenBurnBatch"
         },
         {
@@ -2789,7 +2963,7 @@
           "expect": "valid",
           "id": "Combined/tokenBurnBatch/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenBurnBatch"
         },
         {
@@ -2797,7 +2971,7 @@
           "expect": "unauthorized",
           "id": "Combined/tokenMint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMint"
         },
         {
@@ -2805,7 +2979,7 @@
           "expect": "unauthorized",
           "id": "Combined/tokenMint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMint"
         },
         {
@@ -2813,7 +2987,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenMint/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMint"
         },
         {
@@ -2821,7 +2995,7 @@
           "expect": "valid",
           "id": "Combined/tokenMint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMint"
         },
         {
@@ -2829,7 +3003,7 @@
           "expect": "missing_binding",
           "id": "Combined/tokenMint/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMint"
         },
         {
@@ -2837,7 +3011,7 @@
           "expect": "unauthorized",
           "id": "Combined/tokenMintBatch/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMintBatch"
         },
         {
@@ -2845,7 +3019,7 @@
           "expect": "unauthorized",
           "id": "Combined/tokenMintBatch/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMintBatch"
         },
         {
@@ -2853,7 +3027,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenMintBatch/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMintBatch"
         },
         {
@@ -2861,7 +3035,7 @@
           "expect": "unauthorized",
           "id": "Combined/tokenMintBatch/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMintBatch"
         },
         {
@@ -2869,7 +3043,7 @@
           "expect": "valid",
           "id": "Combined/tokenMintBatch/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMintBatch"
         },
         {
@@ -2877,7 +3051,7 @@
           "expect": "missing_binding",
           "id": "Combined/tokenMintBatch/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenMintBatch"
         },
         {
@@ -2885,7 +3059,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenSafeBatchTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSafeBatchTransferFrom"
         },
         {
@@ -2893,7 +3067,7 @@
           "expect": "valid",
           "id": "Combined/tokenSafeBatchTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSafeBatchTransferFrom"
         },
         {
@@ -2901,7 +3075,7 @@
           "expect": "missing_binding",
           "id": "Combined/tokenSafeBatchTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSafeBatchTransferFrom"
         },
         {
@@ -2909,7 +3083,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenSafeTransferFrom/guard_false-ERC1155InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSafeTransferFrom"
         },
         {
@@ -2917,7 +3091,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenSafeTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSafeTransferFrom"
         },
         {
@@ -2925,7 +3099,7 @@
           "expect": "valid",
           "id": "Combined/tokenSafeTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSafeTransferFrom"
         },
         {
@@ -2933,7 +3107,7 @@
           "expect": "missing_binding",
           "id": "Combined/tokenSafeTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSafeTransferFrom"
         },
         {
@@ -2941,7 +3115,7 @@
           "expect": "guard_false",
           "id": "Combined/tokenSetApprovalForAll/guard_false-ERC1155InvalidOperator",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSetApprovalForAll"
         },
         {
@@ -2949,7 +3123,7 @@
           "expect": "valid",
           "id": "Combined/tokenSetApprovalForAll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:tokenSetApprovalForAll"
         },
         {
@@ -2957,7 +3131,7 @@
           "expect": "valid",
           "id": "Combined/transfer/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:transfer"
         },
         {
@@ -2965,7 +3139,7 @@
           "expect": "guard_false",
           "id": "Combined/transferFrom/guard_false-ERC20InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:transferFrom"
         },
         {
@@ -2973,7 +3147,7 @@
           "expect": "valid",
           "id": "Combined/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:transferFrom"
         },
         {
@@ -2981,7 +3155,7 @@
           "expect": "valid",
           "id": "Combined/vaultApprove/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultApprove"
         },
         {
@@ -2989,7 +3163,7 @@
           "expect": "valid",
           "id": "Combined/vaultDeposit/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultDeposit"
         },
         {
@@ -2997,7 +3171,7 @@
           "expect": "unauthorized",
           "id": "Combined/vaultHarvest/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultHarvest"
         },
         {
@@ -3005,7 +3179,7 @@
           "expect": "unauthorized",
           "id": "Combined/vaultHarvest/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultHarvest"
         },
         {
@@ -3013,7 +3187,7 @@
           "expect": "valid",
           "id": "Combined/vaultHarvest/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultHarvest"
         },
         {
@@ -3021,7 +3195,7 @@
           "expect": "underflow",
           "id": "Combined/vaultMint/underflow",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultMint"
         },
         {
@@ -3029,7 +3203,7 @@
           "expect": "valid",
           "id": "Combined/vaultMint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultMint"
         },
         {
@@ -3037,7 +3211,7 @@
           "expect": "guard_false",
           "id": "Combined/vaultRedeem/guard_false-ERC4626ExceededMaxRedeem",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultRedeem"
         },
         {
@@ -3045,7 +3219,7 @@
           "expect": "valid",
           "id": "Combined/vaultRedeem/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultRedeem"
         },
         {
@@ -3053,7 +3227,7 @@
           "expect": "missing_binding",
           "id": "Combined/vaultRedeem/without-maxRedeem",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultRedeem"
         },
         {
@@ -3061,7 +3235,7 @@
           "expect": "valid",
           "id": "Combined/vaultTransfer/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultTransfer"
         },
         {
@@ -3069,7 +3243,7 @@
           "expect": "guard_false",
           "id": "Combined/vaultTransferFrom/guard_false-ERC20InsufficientAllowance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultTransferFrom"
         },
         {
@@ -3077,7 +3251,7 @@
           "expect": "valid",
           "id": "Combined/vaultTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultTransferFrom"
         },
         {
@@ -3085,7 +3259,7 @@
           "expect": "guard_false",
           "id": "Combined/vaultWithdraw/guard_false-ERC4626ExceededMaxWithdraw",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultWithdraw"
         },
         {
@@ -3093,7 +3267,7 @@
           "expect": "valid",
           "id": "Combined/vaultWithdraw/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultWithdraw"
         },
         {
@@ -3101,7 +3275,7 @@
           "expect": "missing_binding",
           "id": "Combined/vaultWithdraw/without-maxWithdraw",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vaultWithdraw"
         },
         {
@@ -3109,7 +3283,7 @@
           "expect": "guard_false",
           "id": "Combined/vestApprove/guard_false-ERC721InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestApprove"
         },
         {
@@ -3117,7 +3291,7 @@
           "expect": "valid",
           "id": "Combined/vestApprove/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestApprove"
         },
         {
@@ -3125,7 +3299,7 @@
           "expect": "valid",
           "id": "Combined/vestBurn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestBurn"
         },
         {
@@ -3133,7 +3307,7 @@
           "expect": "guard_false",
           "id": "Combined/vestClaim/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestClaim"
         },
         {
@@ -3141,7 +3315,7 @@
           "expect": "valid",
           "id": "Combined/vestClaim/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestClaim"
         },
         {
@@ -3149,7 +3323,7 @@
           "expect": "missing_binding",
           "id": "Combined/vestClaim/without-vestedAmount",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestClaim"
         },
         {
@@ -3157,7 +3331,7 @@
           "expect": "valid",
           "id": "Combined/vestCreate/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestCreate"
         },
         {
@@ -3165,7 +3339,7 @@
           "expect": "guard_false",
           "id": "Combined/vestRevoke/now-1000000000000",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestRevoke"
         },
         {
@@ -3173,7 +3347,7 @@
           "expect": "valid",
           "id": "Combined/vestRevoke/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestRevoke"
         },
         {
@@ -3181,7 +3355,7 @@
           "expect": "missing_binding",
           "id": "Combined/vestRevoke/without-now",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestRevoke"
         },
         {
@@ -3189,7 +3363,7 @@
           "expect": "missing_binding",
           "id": "Combined/vestRevoke/without-vestedAmount",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestRevoke"
         },
         {
@@ -3197,7 +3371,7 @@
           "expect": "guard_false",
           "id": "Combined/vestSafeTransferFrom/guard_false-ERC721InsufficientApproval",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestSafeTransferFrom"
         },
         {
@@ -3205,7 +3379,7 @@
           "expect": "guard_false",
           "id": "Combined/vestSafeTransferFrom/guard_false-ERC721NonexistentToken",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestSafeTransferFrom"
         },
         {
@@ -3213,7 +3387,7 @@
           "expect": "guard_false",
           "id": "Combined/vestSafeTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestSafeTransferFrom"
         },
         {
@@ -3221,7 +3395,7 @@
           "expect": "valid",
           "id": "Combined/vestSafeTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestSafeTransferFrom"
         },
         {
@@ -3229,7 +3403,7 @@
           "expect": "missing_binding",
           "id": "Combined/vestSafeTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestSafeTransferFrom"
         },
         {
@@ -3237,7 +3411,7 @@
           "expect": "guard_false",
           "id": "Combined/vestSetApprovalForAll/guard_false-ERC721InvalidOperator",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestSetApprovalForAll"
         },
         {
@@ -3245,7 +3419,7 @@
           "expect": "valid",
           "id": "Combined/vestSetApprovalForAll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestSetApprovalForAll"
         },
         {
@@ -3253,7 +3427,7 @@
           "expect": "guard_false",
           "id": "Combined/vestTransferFrom/guard_false-ERC721InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestTransferFrom"
         },
         {
@@ -3261,7 +3435,7 @@
           "expect": "valid",
           "id": "Combined/vestTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Combined#transition:vestTransferFrom"
         }
       ]
@@ -3308,6 +3482,18 @@
       "realizations": [
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1155#acl:burn/1",
+          "symbol": "ERC1155._pflow_burn",
+          "text": "if (!((caller == account) || operatorApprovals[account][caller])) revert ERC1155MissingApprovalForAll(caller, account);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1155#acl:burnBatch/1",
+          "symbol": "ERC1155._pflow_burnBatch",
+          "text": "if (!((caller == account) || operatorApprovals[account][caller])) revert ERC1155MissingApprovalForAll(caller, account);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC1155#acl:grantRole/onlyRole",
           "symbol": "ERC1155._pflow_grantRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
@@ -3326,9 +3512,27 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1155#acl:renounceRole/1",
+          "symbol": "ERC1155._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC1155#acl:revokeRole/onlyRole",
           "symbol": "ERC1155._pflow_revokeRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1155#acl:safeBatchTransferFrom/1",
+          "symbol": "ERC1155._pflow_safeBatchTransferFrom",
+          "text": "if (!((caller == from) || operatorApprovals[from][caller])) revert ERC1155MissingApprovalForAll(caller, from);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1155#acl:safeTransferFrom/1",
+          "symbol": "ERC1155._pflow_safeTransferFrom",
+          "text": "if (!((caller == from) || operatorApprovals[from][caller])) revert ERC1155MissingApprovalForAll(caller, from);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -3685,6 +3889,30 @@
           "text": "if (!(operator != address(0))) revert ERC1155InvalidOperator(operator);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1155#interface:IAccessControl",
+          "symbol": "ERC1155.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1155#interface:IERC1155",
+          "symbol": "ERC1155.supportsInterface",
+          "text": "interfaceId == 0xd9b67a26 /* IERC1155 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1155#interface:IERC1155MetadataURI",
+          "symbol": "ERC1155.supportsInterface",
+          "text": "interfaceId == 0x0e89341c /* IERC1155MetadataURI */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1155#interface:IERC165",
+          "symbol": "ERC1155.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC1155#place:balances",
           "symbol": "ERC1155.balances",
@@ -3785,6 +4013,12 @@
           "element": "pflow/ERC1155#transition:setApprovalForAll",
           "symbol": "ERC1155.setApprovalForAll",
           "text": "function setApprovalForAll(address operator, bool approved) public"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1155#view:uri",
+          "symbol": "ERC1155.uri",
+          "text": "function uri(uint256 id) public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -3795,7 +4029,7 @@
           "expect": "guard_false",
           "id": "ERC1155/burn/guard_false-ERC1155InsufficientBalance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:burn"
         },
         {
@@ -3803,7 +4037,7 @@
           "expect": "guard_false",
           "id": "ERC1155/burn/guard_false-ERC1155InvalidSender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:burn"
         },
         {
@@ -3811,7 +4045,7 @@
           "expect": "valid",
           "id": "ERC1155/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:burn"
         },
         {
@@ -3819,7 +4053,7 @@
           "expect": "guard_false",
           "id": "ERC1155/burnBatch/guard_false-ERC1155InvalidArrayLength",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:burnBatch"
         },
         {
@@ -3827,7 +4061,7 @@
           "expect": "underflow",
           "id": "ERC1155/burnBatch/underflow",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:burnBatch"
         },
         {
@@ -3835,7 +4069,7 @@
           "expect": "valid",
           "id": "ERC1155/burnBatch/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:burnBatch"
         },
         {
@@ -3843,7 +4077,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:grantRole"
         },
         {
@@ -3851,7 +4085,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:grantRole"
         },
         {
@@ -3859,7 +4093,7 @@
           "expect": "marking_mismatch",
           "id": "ERC1155/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:grantRole"
         },
         {
@@ -3867,7 +4101,7 @@
           "expect": "valid",
           "id": "ERC1155/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:grantRole"
         },
         {
@@ -3875,7 +4109,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/mint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mint"
         },
         {
@@ -3883,7 +4117,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/mint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mint"
         },
         {
@@ -3891,7 +4125,7 @@
           "expect": "guard_false",
           "id": "ERC1155/mint/guard_false-ERC1155InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mint"
         },
         {
@@ -3899,7 +4133,7 @@
           "expect": "guard_false",
           "id": "ERC1155/mint/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mint"
         },
         {
@@ -3907,7 +4141,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/mint/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mint"
         },
         {
@@ -3915,7 +4149,7 @@
           "expect": "valid",
           "id": "ERC1155/mint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mint"
         },
         {
@@ -3923,7 +4157,7 @@
           "expect": "missing_binding",
           "id": "ERC1155/mint/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mint"
         },
         {
@@ -3931,7 +4165,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/mintBatch/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mintBatch"
         },
         {
@@ -3939,7 +4173,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/mintBatch/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mintBatch"
         },
         {
@@ -3947,7 +4181,7 @@
           "expect": "guard_false",
           "id": "ERC1155/mintBatch/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mintBatch"
         },
         {
@@ -3955,7 +4189,7 @@
           "expect": "valid",
           "id": "ERC1155/mintBatch/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mintBatch"
         },
         {
@@ -3963,7 +4197,7 @@
           "expect": "missing_binding",
           "id": "ERC1155/mintBatch/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:mintBatch"
         },
         {
@@ -3971,7 +4205,7 @@
           "expect": "guard_false",
           "id": "ERC1155/renounceRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:renounceRole"
         },
         {
@@ -3979,7 +4213,7 @@
           "expect": "valid",
           "id": "ERC1155/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:renounceRole"
         },
         {
@@ -3987,7 +4221,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:revokeRole"
         },
         {
@@ -3995,7 +4229,7 @@
           "expect": "unauthorized",
           "id": "ERC1155/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:revokeRole"
         },
         {
@@ -4003,7 +4237,7 @@
           "expect": "valid",
           "id": "ERC1155/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:revokeRole"
         },
         {
@@ -4011,7 +4245,7 @@
           "expect": "guard_false",
           "id": "ERC1155/safeBatchTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:safeBatchTransferFrom"
         },
         {
@@ -4019,7 +4253,7 @@
           "expect": "valid",
           "id": "ERC1155/safeBatchTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:safeBatchTransferFrom"
         },
         {
@@ -4027,7 +4261,7 @@
           "expect": "missing_binding",
           "id": "ERC1155/safeBatchTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:safeBatchTransferFrom"
         },
         {
@@ -4035,7 +4269,7 @@
           "expect": "guard_false",
           "id": "ERC1155/safeTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:safeTransferFrom"
         },
         {
@@ -4043,7 +4277,7 @@
           "expect": "valid",
           "id": "ERC1155/safeTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:safeTransferFrom"
         },
         {
@@ -4051,7 +4285,7 @@
           "expect": "missing_binding",
           "id": "ERC1155/safeTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:safeTransferFrom"
         },
         {
@@ -4059,7 +4293,7 @@
           "expect": "guard_false",
           "id": "ERC1155/setApprovalForAll/guard_false-ERC1155InvalidOperator",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:setApprovalForAll"
         },
         {
@@ -4067,7 +4301,7 @@
           "expect": "valid",
           "id": "ERC1155/setApprovalForAll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1155#transition:setApprovalForAll"
         }
       ]
@@ -4144,9 +4378,27 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1363#acl:renounceRole/1",
+          "symbol": "ERC1363._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC1363#acl:revokeRole/onlyRole",
           "symbol": "ERC1363._pflow_revokeRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1363#acl:transferFrom/1",
+          "symbol": "ERC1363._pflow_transferFrom",
+          "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC1363#acl:transferFromAndCall/1",
+          "symbol": "ERC1363._pflow_transferFromAndCall",
+          "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -4521,6 +4773,24 @@
           "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);\nif (!(from != address(0))) revert ERC20InvalidApprover(from);\nif (!(to != address(0))) revert ERC20InvalidReceiver(to);\nif (!(balances[from] >= value)) revert ERC20InsufficientBalance(from, balances[from], value);\nif (!(receiverAccepted)) revert ERC1363InvalidReceiver(to);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1363#interface:IAccessControl",
+          "symbol": "ERC1363.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1363#interface:IERC1363",
+          "symbol": "ERC1363.supportsInterface",
+          "text": "interfaceId == 0xb0202a11 /* IERC1363 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1363#interface:IERC165",
+          "symbol": "ERC1363.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC1363#place:allowances",
           "symbol": "ERC1363.allowances",
@@ -4627,6 +4897,24 @@
           "element": "pflow/ERC1363#transition:transferFromAndCall",
           "symbol": "ERC1363.transferFromAndCall",
           "text": "function transferFromAndCall(address from, address to, uint256 value, bytes memory data) public returns (bool)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1363#view:decimals",
+          "symbol": "ERC1363.decimals",
+          "text": "function decimals() public view returns (uint8)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1363#view:name",
+          "symbol": "ERC1363.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC1363#view:symbol",
+          "symbol": "ERC1363.symbol",
+          "text": "function symbol() public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -4637,7 +4925,7 @@
           "expect": "guard_false",
           "id": "ERC1363/approve/guard_false-ERC20InvalidSpender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:approve"
         },
         {
@@ -4645,7 +4933,7 @@
           "expect": "valid",
           "id": "ERC1363/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:approve"
         },
         {
@@ -4653,7 +4941,7 @@
           "expect": "guard_false",
           "id": "ERC1363/approveAndCall/guard_false-ERC1363InvalidSpender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:approveAndCall"
         },
         {
@@ -4661,7 +4949,7 @@
           "expect": "guard_false",
           "id": "ERC1363/approveAndCall/spenderAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:approveAndCall"
         },
         {
@@ -4669,7 +4957,7 @@
           "expect": "valid",
           "id": "ERC1363/approveAndCall/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:approveAndCall"
         },
         {
@@ -4677,7 +4965,7 @@
           "expect": "missing_binding",
           "id": "ERC1363/approveAndCall/without-spenderAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:approveAndCall"
         },
         {
@@ -4685,7 +4973,7 @@
           "expect": "valid",
           "id": "ERC1363/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:burn"
         },
         {
@@ -4693,7 +4981,7 @@
           "expect": "unauthorized",
           "id": "ERC1363/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:grantRole"
         },
         {
@@ -4701,7 +4989,7 @@
           "expect": "unauthorized",
           "id": "ERC1363/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:grantRole"
         },
         {
@@ -4709,7 +4997,7 @@
           "expect": "marking_mismatch",
           "id": "ERC1363/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:grantRole"
         },
         {
@@ -4717,7 +5005,7 @@
           "expect": "unauthorized",
           "id": "ERC1363/grantRole/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:grantRole"
         },
         {
@@ -4725,7 +5013,7 @@
           "expect": "valid",
           "id": "ERC1363/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:grantRole"
         },
         {
@@ -4733,7 +5021,7 @@
           "expect": "unauthorized",
           "id": "ERC1363/mint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:mint"
         },
         {
@@ -4741,7 +5029,7 @@
           "expect": "unauthorized",
           "id": "ERC1363/mint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:mint"
         },
         {
@@ -4749,7 +5037,7 @@
           "expect": "valid",
           "id": "ERC1363/mint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:mint"
         },
         {
@@ -4757,7 +5045,7 @@
           "expect": "valid",
           "id": "ERC1363/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:renounceRole"
         },
         {
@@ -4765,7 +5053,7 @@
           "expect": "unauthorized",
           "id": "ERC1363/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:revokeRole"
         },
         {
@@ -4773,7 +5061,7 @@
           "expect": "unauthorized",
           "id": "ERC1363/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:revokeRole"
         },
         {
@@ -4781,7 +5069,7 @@
           "expect": "guard_false",
           "id": "ERC1363/revokeRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:revokeRole"
         },
         {
@@ -4789,7 +5077,7 @@
           "expect": "valid",
           "id": "ERC1363/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:revokeRole"
         },
         {
@@ -4797,7 +5085,7 @@
           "expect": "guard_false",
           "id": "ERC1363/transfer/guard_false-ERC20InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transfer"
         },
         {
@@ -4805,7 +5093,7 @@
           "expect": "valid",
           "id": "ERC1363/transfer/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transfer"
         },
         {
@@ -4813,7 +5101,7 @@
           "expect": "guard_false",
           "id": "ERC1363/transferAndCall/guard_false-ERC1363InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferAndCall"
         },
         {
@@ -4821,7 +5109,7 @@
           "expect": "guard_false",
           "id": "ERC1363/transferAndCall/guard_false-ERC20InsufficientBalance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferAndCall"
         },
         {
@@ -4829,7 +5117,7 @@
           "expect": "guard_false",
           "id": "ERC1363/transferAndCall/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferAndCall"
         },
         {
@@ -4837,7 +5125,7 @@
           "expect": "valid",
           "id": "ERC1363/transferAndCall/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferAndCall"
         },
         {
@@ -4845,7 +5133,7 @@
           "expect": "missing_binding",
           "id": "ERC1363/transferAndCall/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferAndCall"
         },
         {
@@ -4853,7 +5141,7 @@
           "expect": "guard_false",
           "id": "ERC1363/transferFrom/guard_false-ERC20InsufficientAllowance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferFrom"
         },
         {
@@ -4861,7 +5149,7 @@
           "expect": "guard_false",
           "id": "ERC1363/transferFrom/guard_false-ERC20InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferFrom"
         },
         {
@@ -4869,7 +5157,7 @@
           "expect": "valid",
           "id": "ERC1363/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferFrom"
         },
         {
@@ -4877,7 +5165,7 @@
           "expect": "guard_false",
           "id": "ERC1363/transferFromAndCall/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferFromAndCall"
         },
         {
@@ -4885,7 +5173,7 @@
           "expect": "valid",
           "id": "ERC1363/transferFromAndCall/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferFromAndCall"
         },
         {
@@ -4893,7 +5181,7 @@
           "expect": "missing_binding",
           "id": "ERC1363/transferFromAndCall/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC1363#transition:transferFromAndCall"
         }
       ]
@@ -4963,9 +5251,21 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC20#acl:renounceRole/1",
+          "symbol": "ERC20._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC20#acl:revokeRole/onlyRole",
           "symbol": "ERC20._pflow_revokeRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC20#acl:transferFrom/1",
+          "symbol": "ERC20._pflow_transferFrom",
+          "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -5214,6 +5514,18 @@
           "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);\nif (!(from != address(0))) revert ERC20InvalidApprover(from);\nif (!(to != address(0))) revert ERC20InvalidReceiver(to);\nif (!(balances[from] >= value)) revert ERC20InsufficientBalance(from, balances[from], value);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC20#interface:IAccessControl",
+          "symbol": "ERC20.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC20#interface:IERC165",
+          "symbol": "ERC20.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC20#place:allowances",
           "symbol": "ERC20.allowances",
@@ -5302,6 +5614,24 @@
           "element": "pflow/ERC20#transition:transferFrom",
           "symbol": "ERC20.transferFrom",
           "text": "function transferFrom(address from, address to, uint256 value) public returns (bool)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC20#view:decimals",
+          "symbol": "ERC20.decimals",
+          "text": "function decimals() public view returns (uint8)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC20#view:name",
+          "symbol": "ERC20.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC20#view:symbol",
+          "symbol": "ERC20.symbol",
+          "text": "function symbol() public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -5312,7 +5642,7 @@
           "expect": "guard_false",
           "id": "ERC20/approve/guard_false-ERC20InvalidSpender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:approve"
         },
         {
@@ -5320,7 +5650,7 @@
           "expect": "valid",
           "id": "ERC20/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:approve"
         },
         {
@@ -5328,7 +5658,7 @@
           "expect": "guard_false",
           "id": "ERC20/burn/guard_false-ERC20InsufficientBalance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:burn"
         },
         {
@@ -5336,7 +5666,7 @@
           "expect": "valid",
           "id": "ERC20/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:burn"
         },
         {
@@ -5344,7 +5674,7 @@
           "expect": "unauthorized",
           "id": "ERC20/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:grantRole"
         },
         {
@@ -5352,7 +5682,7 @@
           "expect": "unauthorized",
           "id": "ERC20/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:grantRole"
         },
         {
@@ -5360,7 +5690,7 @@
           "expect": "marking_mismatch",
           "id": "ERC20/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:grantRole"
         },
         {
@@ -5368,7 +5698,7 @@
           "expect": "valid",
           "id": "ERC20/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:grantRole"
         },
         {
@@ -5376,7 +5706,7 @@
           "expect": "unauthorized",
           "id": "ERC20/mint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:mint"
         },
         {
@@ -5384,7 +5714,7 @@
           "expect": "unauthorized",
           "id": "ERC20/mint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:mint"
         },
         {
@@ -5392,7 +5722,7 @@
           "expect": "valid",
           "id": "ERC20/mint/int64-max",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:mint"
         },
         {
@@ -5400,7 +5730,7 @@
           "expect": "overflow",
           "id": "ERC20/mint/int64-overflow",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:mint"
         },
         {
@@ -5408,7 +5738,7 @@
           "expect": "unauthorized",
           "id": "ERC20/mint/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:mint"
         },
         {
@@ -5416,7 +5746,7 @@
           "expect": "valid",
           "id": "ERC20/mint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:mint"
         },
         {
@@ -5424,7 +5754,7 @@
           "expect": "guard_false",
           "id": "ERC20/renounceRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:renounceRole"
         },
         {
@@ -5432,7 +5762,7 @@
           "expect": "valid",
           "id": "ERC20/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:renounceRole"
         },
         {
@@ -5440,7 +5770,7 @@
           "expect": "unauthorized",
           "id": "ERC20/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:revokeRole"
         },
         {
@@ -5448,7 +5778,7 @@
           "expect": "unauthorized",
           "id": "ERC20/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:revokeRole"
         },
         {
@@ -5456,7 +5786,7 @@
           "expect": "valid",
           "id": "ERC20/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:revokeRole"
         },
         {
@@ -5464,7 +5794,7 @@
           "expect": "guard_false",
           "id": "ERC20/transfer/guard_false-ERC20InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:transfer"
         },
         {
@@ -5472,7 +5802,7 @@
           "expect": "valid",
           "id": "ERC20/transfer/int64-max",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:transfer"
         },
         {
@@ -5480,7 +5810,7 @@
           "expect": "valid",
           "id": "ERC20/transfer/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:transfer"
         },
         {
@@ -5488,7 +5818,7 @@
           "expect": "guard_false",
           "id": "ERC20/transferFrom/guard_false-ERC20InsufficientAllowance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:transferFrom"
         },
         {
@@ -5496,7 +5826,7 @@
           "expect": "guard_false",
           "id": "ERC20/transferFrom/guard_false-ERC20InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:transferFrom"
         },
         {
@@ -5504,7 +5834,7 @@
           "expect": "valid",
           "id": "ERC20/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC20#transition:transferFrom"
         }
       ]
@@ -5581,9 +5911,21 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC2612#acl:renounceRole/1",
+          "symbol": "ERC2612._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC2612#acl:revokeRole/onlyRole",
           "symbol": "ERC2612._pflow_revokeRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC2612#acl:transferFrom/1",
+          "symbol": "ERC2612._pflow_transferFrom",
+          "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -5886,6 +6228,18 @@
           "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);\nif (!(from != address(0))) revert ERC20InvalidApprover(from);\nif (!(to != address(0))) revert ERC20InvalidReceiver(to);\nif (!(balances[from] >= value)) revert ERC20InsufficientBalance(from, balances[from], value);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC2612#interface:IAccessControl",
+          "symbol": "ERC2612.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC2612#interface:IERC165",
+          "symbol": "ERC2612.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC2612#place:allowances",
           "symbol": "ERC2612.allowances",
@@ -5986,6 +6340,24 @@
           "element": "pflow/ERC2612#transition:transferFrom",
           "symbol": "ERC2612.transferFrom",
           "text": "function transferFrom(address from, address to, uint256 value) public returns (bool)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC2612#view:decimals",
+          "symbol": "ERC2612.decimals",
+          "text": "function decimals() public view returns (uint8)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC2612#view:name",
+          "symbol": "ERC2612.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC2612#view:symbol",
+          "symbol": "ERC2612.symbol",
+          "text": "function symbol() public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -5996,7 +6368,7 @@
           "expect": "guard_false",
           "id": "ERC2612/approve/guard_false-ERC20InvalidSpender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:approve"
         },
         {
@@ -6004,7 +6376,7 @@
           "expect": "valid",
           "id": "ERC2612/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:approve"
         },
         {
@@ -6012,7 +6384,7 @@
           "expect": "guard_false",
           "id": "ERC2612/burn/guard_false-ERC20InsufficientBalance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:burn"
         },
         {
@@ -6020,7 +6392,7 @@
           "expect": "valid",
           "id": "ERC2612/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:burn"
         },
         {
@@ -6028,7 +6400,7 @@
           "expect": "unauthorized",
           "id": "ERC2612/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:grantRole"
         },
         {
@@ -6036,7 +6408,7 @@
           "expect": "unauthorized",
           "id": "ERC2612/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:grantRole"
         },
         {
@@ -6044,7 +6416,7 @@
           "expect": "marking_mismatch",
           "id": "ERC2612/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:grantRole"
         },
         {
@@ -6052,7 +6424,7 @@
           "expect": "valid",
           "id": "ERC2612/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:grantRole"
         },
         {
@@ -6060,7 +6432,7 @@
           "expect": "unauthorized",
           "id": "ERC2612/mint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:mint"
         },
         {
@@ -6068,7 +6440,7 @@
           "expect": "unauthorized",
           "id": "ERC2612/mint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:mint"
         },
         {
@@ -6076,7 +6448,7 @@
           "expect": "unauthorized",
           "id": "ERC2612/mint/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:mint"
         },
         {
@@ -6084,7 +6456,7 @@
           "expect": "valid",
           "id": "ERC2612/mint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:mint"
         },
         {
@@ -6092,7 +6464,7 @@
           "expect": "guard_false",
           "id": "ERC2612/permit/guard_false-ERC2612ExpiredSignature",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:permit"
         },
         {
@@ -6100,7 +6472,7 @@
           "expect": "guard_false",
           "id": "ERC2612/permit/now-1000000000000",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:permit"
         },
         {
@@ -6108,7 +6480,7 @@
           "expect": "guard_false",
           "id": "ERC2612/permit/signer-\"0x000000000000000000000000000000000000dead\"",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:permit"
         },
         {
@@ -6116,7 +6488,7 @@
           "expect": "valid",
           "id": "ERC2612/permit/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:permit"
         },
         {
@@ -6124,7 +6496,7 @@
           "expect": "missing_binding",
           "id": "ERC2612/permit/without-now",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:permit"
         },
         {
@@ -6132,7 +6504,7 @@
           "expect": "missing_binding",
           "id": "ERC2612/permit/without-signer",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:permit"
         },
         {
@@ -6140,7 +6512,7 @@
           "expect": "valid",
           "id": "ERC2612/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:renounceRole"
         },
         {
@@ -6148,7 +6520,7 @@
           "expect": "unauthorized",
           "id": "ERC2612/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:revokeRole"
         },
         {
@@ -6156,7 +6528,7 @@
           "expect": "unauthorized",
           "id": "ERC2612/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:revokeRole"
         },
         {
@@ -6164,7 +6536,7 @@
           "expect": "guard_false",
           "id": "ERC2612/revokeRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:revokeRole"
         },
         {
@@ -6172,7 +6544,7 @@
           "expect": "valid",
           "id": "ERC2612/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:revokeRole"
         },
         {
@@ -6180,7 +6552,7 @@
           "expect": "guard_false",
           "id": "ERC2612/transfer/guard_false-ERC20InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:transfer"
         },
         {
@@ -6188,7 +6560,7 @@
           "expect": "valid",
           "id": "ERC2612/transfer/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:transfer"
         },
         {
@@ -6196,7 +6568,7 @@
           "expect": "guard_false",
           "id": "ERC2612/transferFrom/guard_false-ERC20InsufficientAllowance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:transferFrom"
         },
         {
@@ -6204,7 +6576,7 @@
           "expect": "guard_false",
           "id": "ERC2612/transferFrom/guard_false-ERC20InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:transferFrom"
         },
         {
@@ -6212,7 +6584,7 @@
           "expect": "valid",
           "id": "ERC2612/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC2612#transition:transferFrom"
         }
       ]
@@ -6324,15 +6696,45 @@
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4626#acl:redeem/3",
+          "symbol": "ERC4626._pflow_redeem",
+          "text": "if (!((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))) revert ERC20InsufficientAllowance(caller, allowances[shareOwner][caller], shares);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4626#acl:redeem/4",
+          "symbol": "ERC4626._pflow_redeem",
+          "text": "if (!(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))) revert PflowGuardFalse(4);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC4626#acl:renounceOwnership/onlyOwner",
           "symbol": "ERC4626._pflow_renounceOwnership",
           "text": "if (caller != owner) revert OwnableUnauthorizedAccount(caller);"
         },
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4626#acl:transferFrom/1",
+          "symbol": "ERC4626._pflow_transferFrom",
+          "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC4626#acl:transferOwnership/onlyOwner",
           "symbol": "ERC4626._pflow_transferOwnership",
           "text": "if (caller != owner) revert OwnableUnauthorizedAccount(caller);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4626#acl:withdraw/3",
+          "symbol": "ERC4626._pflow_withdraw",
+          "text": "if (!((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))) revert ERC20InsufficientAllowance(caller, allowances[shareOwner][caller], shares);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4626#acl:withdraw/4",
+          "symbol": "ERC4626._pflow_withdraw",
+          "text": "if (!(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))) revert PflowGuardFalse(4);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -6861,6 +7263,24 @@
           "element": "pflow/ERC4626#transition:withdraw",
           "symbol": "ERC4626.withdraw",
           "text": "function withdraw(uint256 assets, address receiver, address shareOwner) public returns (uint256)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4626#view:decimals",
+          "symbol": "ERC4626.decimals",
+          "text": "function decimals() public view returns (uint8)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4626#view:name",
+          "symbol": "ERC4626.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4626#view:symbol",
+          "symbol": "ERC4626.symbol",
+          "text": "function symbol() public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -6871,7 +7291,7 @@
           "expect": "guard_false",
           "id": "ERC4626/approve/guard_false-ERC20InvalidSpender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:approve"
         },
         {
@@ -6879,7 +7299,7 @@
           "expect": "valid",
           "id": "ERC4626/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:approve"
         },
         {
@@ -6887,7 +7307,7 @@
           "expect": "guard_error",
           "id": "ERC4626/deposit/guard-overflow",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:deposit"
         },
         {
@@ -6895,7 +7315,7 @@
           "expect": "valid",
           "id": "ERC4626/deposit/rounding",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:deposit"
         },
         {
@@ -6903,7 +7323,7 @@
           "expect": "underflow",
           "id": "ERC4626/deposit/underflow",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:deposit"
         },
         {
@@ -6911,7 +7331,7 @@
           "expect": "valid",
           "id": "ERC4626/deposit/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:deposit"
         },
         {
@@ -6919,7 +7339,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/fundAssets/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:fundAssets"
         },
         {
@@ -6927,7 +7347,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/fundAssets/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:fundAssets"
         },
         {
@@ -6935,7 +7355,7 @@
           "expect": "guard_false",
           "id": "ERC4626/fundAssets/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:fundAssets"
         },
         {
@@ -6943,7 +7363,7 @@
           "expect": "valid",
           "id": "ERC4626/fundAssets/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:fundAssets"
         },
         {
@@ -6951,7 +7371,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/harvest/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:harvest"
         },
         {
@@ -6959,7 +7379,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/harvest/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:harvest"
         },
         {
@@ -6967,7 +7387,7 @@
           "expect": "valid",
           "id": "ERC4626/harvest/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:harvest"
         },
         {
@@ -6975,7 +7395,7 @@
           "expect": "valid",
           "id": "ERC4626/mint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:mint"
         },
         {
@@ -6983,7 +7403,7 @@
           "expect": "guard_false",
           "id": "ERC4626/redeem/guard_false-ERC4626ExceededMaxRedeem",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:redeem"
         },
         {
@@ -6991,7 +7411,7 @@
           "expect": "valid",
           "id": "ERC4626/redeem/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:redeem"
         },
         {
@@ -6999,7 +7419,7 @@
           "expect": "missing_binding",
           "id": "ERC4626/redeem/without-maxRedeem",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:redeem"
         },
         {
@@ -7007,7 +7427,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/renounceOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:renounceOwnership"
         },
         {
@@ -7015,7 +7435,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/renounceOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:renounceOwnership"
         },
         {
@@ -7023,7 +7443,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/renounceOwnership/unauthorized-OwnableUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:renounceOwnership"
         },
         {
@@ -7031,7 +7451,7 @@
           "expect": "valid",
           "id": "ERC4626/renounceOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:renounceOwnership"
         },
         {
@@ -7039,7 +7459,7 @@
           "expect": "guard_false",
           "id": "ERC4626/transfer/guard_false-ERC20InsufficientBalance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transfer"
         },
         {
@@ -7047,7 +7467,7 @@
           "expect": "guard_false",
           "id": "ERC4626/transfer/guard_false-ERC20InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transfer"
         },
         {
@@ -7055,7 +7475,7 @@
           "expect": "valid",
           "id": "ERC4626/transfer/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transfer"
         },
         {
@@ -7063,7 +7483,7 @@
           "expect": "guard_false",
           "id": "ERC4626/transferFrom/guard_false-ERC20InsufficientAllowance",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferFrom"
         },
         {
@@ -7071,7 +7491,7 @@
           "expect": "guard_false",
           "id": "ERC4626/transferFrom/guard_false-ERC20InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferFrom"
         },
         {
@@ -7079,7 +7499,7 @@
           "expect": "valid",
           "id": "ERC4626/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferFrom"
         },
         {
@@ -7087,7 +7507,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/transferOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferOwnership"
         },
         {
@@ -7095,7 +7515,7 @@
           "expect": "unauthorized",
           "id": "ERC4626/transferOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferOwnership"
         },
         {
@@ -7103,7 +7523,7 @@
           "expect": "guard_false",
           "id": "ERC4626/transferOwnership/guard_false-OwnableInvalidOwner",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferOwnership"
         },
         {
@@ -7111,7 +7531,7 @@
           "expect": "marking_mismatch",
           "id": "ERC4626/transferOwnership/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferOwnership"
         },
         {
@@ -7119,7 +7539,7 @@
           "expect": "valid",
           "id": "ERC4626/transferOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:transferOwnership"
         },
         {
@@ -7127,7 +7547,7 @@
           "expect": "guard_false",
           "id": "ERC4626/withdraw/guard_false-ERC4626ExceededMaxWithdraw",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:withdraw"
         },
         {
@@ -7135,7 +7555,7 @@
           "expect": "valid",
           "id": "ERC4626/withdraw/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:withdraw"
         },
         {
@@ -7143,7 +7563,7 @@
           "expect": "missing_binding",
           "id": "ERC4626/withdraw/without-maxWithdraw",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4626#transition:withdraw"
         }
       ]
@@ -7233,9 +7653,27 @@
       "realizations": [
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4907#acl:approve/2",
+          "symbol": "ERC4907._pflow_approve",
+          "text": "if (!((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InvalidApprover(caller);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4907#acl:burn/2",
+          "symbol": "ERC4907._pflow_burn",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC4907#acl:grantRole/onlyRole",
           "symbol": "ERC4907._pflow_grantRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4907#acl:renounceRole/1",
+          "symbol": "ERC4907._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
         },
         {
           "artifact_kind": "solidity.revert",
@@ -7248,6 +7686,24 @@
           "element": "pflow/ERC4907#acl:safeMint/onlyRole",
           "symbol": "ERC4907._pflow_safeMint",
           "text": "bytes32 pflowRole = MINTER_ROLE; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4907#acl:safeTransferFrom/3",
+          "symbol": "ERC4907._pflow_safeTransferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4907#acl:setUser/2",
+          "symbol": "ERC4907._pflow_setUser",
+          "text": "if (!(((owners[tokenId] == caller) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert PflowGuardFalse(2);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC4907#acl:transferFrom/3",
+          "symbol": "ERC4907._pflow_transferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -7712,6 +8168,36 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(owners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(owners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, owners[tokenId]);\nif (!(currentExpires == userExpires[tokenId])) revert PflowGuardFalse(5);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#interface:IAccessControl",
+          "symbol": "ERC4907.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#interface:IERC165",
+          "symbol": "ERC4907.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#interface:IERC4907",
+          "symbol": "ERC4907.supportsInterface",
+          "text": "interfaceId == 0xad092b5c /* IERC4907 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#interface:IERC721",
+          "symbol": "ERC4907.supportsInterface",
+          "text": "interfaceId == 0x80ac58cd /* IERC721 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#interface:IERC721Metadata",
+          "symbol": "ERC4907.supportsInterface",
+          "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC4907#place:balances",
           "symbol": "ERC4907.balances",
@@ -7830,6 +8316,24 @@
           "element": "pflow/ERC4907#transition:transferFrom",
           "symbol": "ERC4907.transferFrom",
           "text": "function transferFrom(address from, address to, uint256 tokenId) public"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#view:name",
+          "symbol": "ERC4907.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#view:symbol",
+          "symbol": "ERC4907.symbol",
+          "text": "function symbol() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC4907#view:tokenURI",
+          "symbol": "ERC4907.tokenURI",
+          "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -7840,7 +8344,7 @@
           "expect": "guard_false",
           "id": "ERC4907/approve/guard_false-ERC721InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:approve"
         },
         {
@@ -7848,7 +8352,7 @@
           "expect": "valid",
           "id": "ERC4907/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:approve"
         },
         {
@@ -7856,7 +8360,7 @@
           "expect": "guard_false",
           "id": "ERC4907/burn/guard_false-ERC721InsufficientApproval",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:burn"
         },
         {
@@ -7864,7 +8368,7 @@
           "expect": "guard_false",
           "id": "ERC4907/burn/guard_false-ERC721NonexistentToken",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:burn"
         },
         {
@@ -7872,7 +8376,7 @@
           "expect": "valid",
           "id": "ERC4907/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:burn"
         },
         {
@@ -7880,7 +8384,7 @@
           "expect": "unauthorized",
           "id": "ERC4907/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:grantRole"
         },
         {
@@ -7888,7 +8392,7 @@
           "expect": "unauthorized",
           "id": "ERC4907/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:grantRole"
         },
         {
@@ -7896,7 +8400,7 @@
           "expect": "marking_mismatch",
           "id": "ERC4907/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:grantRole"
         },
         {
@@ -7904,7 +8408,7 @@
           "expect": "valid",
           "id": "ERC4907/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:grantRole"
         },
         {
@@ -7912,7 +8416,7 @@
           "expect": "valid",
           "id": "ERC4907/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:renounceRole"
         },
         {
@@ -7920,7 +8424,7 @@
           "expect": "unauthorized",
           "id": "ERC4907/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:revokeRole"
         },
         {
@@ -7928,7 +8432,7 @@
           "expect": "unauthorized",
           "id": "ERC4907/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:revokeRole"
         },
         {
@@ -7936,7 +8440,7 @@
           "expect": "valid",
           "id": "ERC4907/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:revokeRole"
         },
         {
@@ -7944,7 +8448,7 @@
           "expect": "unauthorized",
           "id": "ERC4907/safeMint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeMint"
         },
         {
@@ -7952,7 +8456,7 @@
           "expect": "unauthorized",
           "id": "ERC4907/safeMint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeMint"
         },
         {
@@ -7960,7 +8464,7 @@
           "expect": "guard_false",
           "id": "ERC4907/safeMint/guard_false-ERC721InvalidSender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeMint"
         },
         {
@@ -7968,7 +8472,7 @@
           "expect": "guard_false",
           "id": "ERC4907/safeMint/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeMint"
         },
         {
@@ -7976,7 +8480,7 @@
           "expect": "unauthorized",
           "id": "ERC4907/safeMint/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeMint"
         },
         {
@@ -7984,7 +8488,7 @@
           "expect": "valid",
           "id": "ERC4907/safeMint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeMint"
         },
         {
@@ -7992,7 +8496,7 @@
           "expect": "missing_binding",
           "id": "ERC4907/safeMint/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeMint"
         },
         {
@@ -8000,7 +8504,7 @@
           "expect": "guard_false",
           "id": "ERC4907/safeTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeTransferFrom"
         },
         {
@@ -8008,7 +8512,7 @@
           "expect": "valid",
           "id": "ERC4907/safeTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeTransferFrom"
         },
         {
@@ -8016,7 +8520,7 @@
           "expect": "missing_binding",
           "id": "ERC4907/safeTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:safeTransferFrom"
         },
         {
@@ -8024,7 +8528,7 @@
           "expect": "guard_false",
           "id": "ERC4907/setApprovalForAll/guard_false-ERC721InvalidOperator",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:setApprovalForAll"
         },
         {
@@ -8032,7 +8536,7 @@
           "expect": "valid",
           "id": "ERC4907/setApprovalForAll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:setApprovalForAll"
         },
         {
@@ -8040,7 +8544,7 @@
           "expect": "guard_false",
           "id": "ERC4907/setUser/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:setUser"
         },
         {
@@ -8048,7 +8552,7 @@
           "expect": "valid",
           "id": "ERC4907/setUser/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:setUser"
         },
         {
@@ -8056,7 +8560,7 @@
           "expect": "guard_false",
           "id": "ERC4907/transferFrom/guard_false-ERC721InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:transferFrom"
         },
         {
@@ -8064,7 +8568,7 @@
           "expect": "valid",
           "id": "ERC4907/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC4907#transition:transferFrom"
         }
       ]
@@ -8126,9 +8630,27 @@
       "realizations": [
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5192#acl:approve/2",
+          "symbol": "ERC5192._pflow_approve",
+          "text": "if (!((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InvalidApprover(caller);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5192#acl:burn/2",
+          "symbol": "ERC5192._pflow_burn",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC5192#acl:grantRole/onlyRole",
           "symbol": "ERC5192._pflow_grantRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5192#acl:renounceRole/1",
+          "symbol": "ERC5192._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
         },
         {
           "artifact_kind": "solidity.revert",
@@ -8141,6 +8663,18 @@
           "element": "pflow/ERC5192#acl:safeMint/onlyRole",
           "symbol": "ERC5192._pflow_safeMint",
           "text": "bytes32 pflowRole = MINTER_ROLE; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5192#acl:safeTransferFrom/3",
+          "symbol": "ERC5192._pflow_safeTransferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5192#acl:transferFrom/3",
+          "symbol": "ERC5192._pflow_transferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -8527,6 +9061,36 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(owners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(owners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, owners[tokenId]);\nif (!(!locked[tokenId])) revert PflowGuardFalse(5);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#interface:IAccessControl",
+          "symbol": "ERC5192.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#interface:IERC165",
+          "symbol": "ERC5192.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#interface:IERC5192",
+          "symbol": "ERC5192.supportsInterface",
+          "text": "interfaceId == 0xb45a3c0e /* IERC5192 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#interface:IERC721",
+          "symbol": "ERC5192.supportsInterface",
+          "text": "interfaceId == 0x80ac58cd /* IERC721 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#interface:IERC721Metadata",
+          "symbol": "ERC5192.supportsInterface",
+          "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC5192#place:balances",
           "symbol": "ERC5192.balances",
@@ -8633,6 +9197,24 @@
           "element": "pflow/ERC5192#transition:transferFrom",
           "symbol": "ERC5192.transferFrom",
           "text": "function transferFrom(address from, address to, uint256 tokenId) public"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#view:name",
+          "symbol": "ERC5192.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#view:symbol",
+          "symbol": "ERC5192.symbol",
+          "text": "function symbol() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5192#view:tokenURI",
+          "symbol": "ERC5192.tokenURI",
+          "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -8643,7 +9225,7 @@
           "expect": "guard_false",
           "id": "ERC5192/approve/guard_false-ERC721InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:approve"
         },
         {
@@ -8651,7 +9233,7 @@
           "expect": "guard_false",
           "id": "ERC5192/approve/guard_false-ERC721NonexistentToken",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:approve"
         },
         {
@@ -8659,7 +9241,7 @@
           "expect": "valid",
           "id": "ERC5192/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:approve"
         },
         {
@@ -8667,7 +9249,7 @@
           "expect": "guard_false",
           "id": "ERC5192/burn/guard_false-ERC721InsufficientApproval",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:burn"
         },
         {
@@ -8675,7 +9257,7 @@
           "expect": "valid",
           "id": "ERC5192/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:burn"
         },
         {
@@ -8683,7 +9265,7 @@
           "expect": "unauthorized",
           "id": "ERC5192/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:grantRole"
         },
         {
@@ -8691,7 +9273,7 @@
           "expect": "unauthorized",
           "id": "ERC5192/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:grantRole"
         },
         {
@@ -8699,7 +9281,7 @@
           "expect": "marking_mismatch",
           "id": "ERC5192/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:grantRole"
         },
         {
@@ -8707,7 +9289,7 @@
           "expect": "valid",
           "id": "ERC5192/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:grantRole"
         },
         {
@@ -8715,7 +9297,7 @@
           "expect": "guard_false",
           "id": "ERC5192/renounceRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:renounceRole"
         },
         {
@@ -8723,7 +9305,7 @@
           "expect": "valid",
           "id": "ERC5192/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:renounceRole"
         },
         {
@@ -8731,7 +9313,7 @@
           "expect": "unauthorized",
           "id": "ERC5192/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:revokeRole"
         },
         {
@@ -8739,7 +9321,7 @@
           "expect": "unauthorized",
           "id": "ERC5192/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:revokeRole"
         },
         {
@@ -8747,7 +9329,7 @@
           "expect": "valid",
           "id": "ERC5192/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:revokeRole"
         },
         {
@@ -8755,7 +9337,7 @@
           "expect": "unauthorized",
           "id": "ERC5192/safeMint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeMint"
         },
         {
@@ -8763,7 +9345,7 @@
           "expect": "unauthorized",
           "id": "ERC5192/safeMint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeMint"
         },
         {
@@ -8771,7 +9353,7 @@
           "expect": "guard_false",
           "id": "ERC5192/safeMint/guard_false-ERC721InvalidSender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeMint"
         },
         {
@@ -8779,7 +9361,7 @@
           "expect": "guard_false",
           "id": "ERC5192/safeMint/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeMint"
         },
         {
@@ -8787,7 +9369,7 @@
           "expect": "unauthorized",
           "id": "ERC5192/safeMint/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeMint"
         },
         {
@@ -8795,7 +9377,7 @@
           "expect": "valid",
           "id": "ERC5192/safeMint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeMint"
         },
         {
@@ -8803,7 +9385,7 @@
           "expect": "missing_binding",
           "id": "ERC5192/safeMint/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeMint"
         },
         {
@@ -8811,7 +9393,7 @@
           "expect": "guard_false",
           "id": "ERC5192/safeTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeTransferFrom"
         },
         {
@@ -8819,7 +9401,7 @@
           "expect": "valid",
           "id": "ERC5192/safeTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeTransferFrom"
         },
         {
@@ -8827,7 +9409,7 @@
           "expect": "missing_binding",
           "id": "ERC5192/safeTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:safeTransferFrom"
         },
         {
@@ -8835,7 +9417,7 @@
           "expect": "guard_false",
           "id": "ERC5192/setApprovalForAll/guard_false-ERC721InvalidOperator",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:setApprovalForAll"
         },
         {
@@ -8843,7 +9425,7 @@
           "expect": "valid",
           "id": "ERC5192/setApprovalForAll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:setApprovalForAll"
         },
         {
@@ -8851,7 +9433,7 @@
           "expect": "guard_false",
           "id": "ERC5192/transferFrom/guard_false-ERC721InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:transferFrom"
         },
         {
@@ -8859,7 +9441,7 @@
           "expect": "valid",
           "id": "ERC5192/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5192#transition:transferFrom"
         }
       ]
@@ -8960,6 +9542,24 @@
       "realizations": [
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5725#acl:approve/2",
+          "symbol": "ERC5725._pflow_approve",
+          "text": "if (!((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InvalidApprover(caller);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5725#acl:burn/2",
+          "symbol": "ERC5725._pflow_burn",
+          "text": "if (!(from == caller)) revert PflowGuardFalse(2);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5725#acl:claim/1",
+          "symbol": "ERC5725._pflow_claim",
+          "text": "if (!(owners[tokenId] == caller)) revert PflowGuardFalse(1);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC5725#acl:fundPayout/onlyOwner",
           "symbol": "ERC5725._pflow_fundPayout",
           "text": "if (caller != owner) revert OwnableUnauthorizedAccount(caller);"
@@ -8969,6 +9569,24 @@
           "element": "pflow/ERC5725#acl:renounceOwnership/onlyOwner",
           "symbol": "ERC5725._pflow_renounceOwnership",
           "text": "if (caller != owner) revert OwnableUnauthorizedAccount(caller);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5725#acl:revoke/1",
+          "symbol": "ERC5725._pflow_revoke",
+          "text": "if (!(creators[tokenId] == caller)) revert PflowGuardFalse(1);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5725#acl:safeTransferFrom/3",
+          "symbol": "ERC5725._pflow_safeTransferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC5725#acl:transferFrom/3",
+          "symbol": "ERC5725._pflow_transferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
         },
         {
           "artifact_kind": "solidity.revert",
@@ -9547,6 +10165,24 @@
           "text": "if (!(newOwner != address(0))) revert OwnableInvalidOwner(address(0));"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5725#interface:IERC165",
+          "symbol": "ERC5725.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5725#interface:IERC721",
+          "symbol": "ERC5725.supportsInterface",
+          "text": "interfaceId == 0x80ac58cd /* IERC721 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5725#interface:IERC721Metadata",
+          "symbol": "ERC5725.supportsInterface",
+          "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC5725#place:balances",
           "symbol": "ERC5725.balances",
@@ -9683,6 +10319,24 @@
           "element": "pflow/ERC5725#transition:transferOwnership",
           "symbol": "ERC5725.transferOwnership",
           "text": "function transferOwnership(address newOwner) public"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5725#view:name",
+          "symbol": "ERC5725.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5725#view:symbol",
+          "symbol": "ERC5725.symbol",
+          "text": "function symbol() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC5725#view:tokenURI",
+          "symbol": "ERC5725.tokenURI",
+          "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -9693,7 +10347,7 @@
           "expect": "guard_false",
           "id": "ERC5725/approve/guard_false-ERC721InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:approve"
         },
         {
@@ -9701,7 +10355,7 @@
           "expect": "guard_false",
           "id": "ERC5725/approve/guard_false-ERC721NonexistentToken",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:approve"
         },
         {
@@ -9709,7 +10363,7 @@
           "expect": "valid",
           "id": "ERC5725/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:approve"
         },
         {
@@ -9717,7 +10371,7 @@
           "expect": "valid",
           "id": "ERC5725/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:burn"
         },
         {
@@ -9725,7 +10379,7 @@
           "expect": "guard_false",
           "id": "ERC5725/claim/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:claim"
         },
         {
@@ -9733,7 +10387,7 @@
           "expect": "valid",
           "id": "ERC5725/claim/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:claim"
         },
         {
@@ -9741,7 +10395,7 @@
           "expect": "missing_binding",
           "id": "ERC5725/claim/without-vestedAmount",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:claim"
         },
         {
@@ -9749,7 +10403,7 @@
           "expect": "underflow",
           "id": "ERC5725/create/underflow",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:create"
         },
         {
@@ -9757,7 +10411,7 @@
           "expect": "valid",
           "id": "ERC5725/create/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:create"
         },
         {
@@ -9765,7 +10419,7 @@
           "expect": "unauthorized",
           "id": "ERC5725/fundPayout/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:fundPayout"
         },
         {
@@ -9773,7 +10427,7 @@
           "expect": "unauthorized",
           "id": "ERC5725/fundPayout/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:fundPayout"
         },
         {
@@ -9781,7 +10435,7 @@
           "expect": "valid",
           "id": "ERC5725/fundPayout/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:fundPayout"
         },
         {
@@ -9789,7 +10443,7 @@
           "expect": "unauthorized",
           "id": "ERC5725/renounceOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:renounceOwnership"
         },
         {
@@ -9797,7 +10451,7 @@
           "expect": "unauthorized",
           "id": "ERC5725/renounceOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:renounceOwnership"
         },
         {
@@ -9805,7 +10459,7 @@
           "expect": "marking_mismatch",
           "id": "ERC5725/renounceOwnership/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:renounceOwnership"
         },
         {
@@ -9813,7 +10467,7 @@
           "expect": "unauthorized",
           "id": "ERC5725/renounceOwnership/unauthorized-OwnableUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:renounceOwnership"
         },
         {
@@ -9821,7 +10475,7 @@
           "expect": "valid",
           "id": "ERC5725/renounceOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:renounceOwnership"
         },
         {
@@ -9829,7 +10483,7 @@
           "expect": "guard_false",
           "id": "ERC5725/revoke/now-1000000000000",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:revoke"
         },
         {
@@ -9837,7 +10491,7 @@
           "expect": "valid",
           "id": "ERC5725/revoke/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:revoke"
         },
         {
@@ -9845,7 +10499,7 @@
           "expect": "missing_binding",
           "id": "ERC5725/revoke/without-now",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:revoke"
         },
         {
@@ -9853,7 +10507,7 @@
           "expect": "missing_binding",
           "id": "ERC5725/revoke/without-vestedAmount",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:revoke"
         },
         {
@@ -9861,7 +10515,7 @@
           "expect": "guard_false",
           "id": "ERC5725/safeTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:safeTransferFrom"
         },
         {
@@ -9869,7 +10523,7 @@
           "expect": "valid",
           "id": "ERC5725/safeTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:safeTransferFrom"
         },
         {
@@ -9877,7 +10531,7 @@
           "expect": "missing_binding",
           "id": "ERC5725/safeTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:safeTransferFrom"
         },
         {
@@ -9885,7 +10539,7 @@
           "expect": "guard_false",
           "id": "ERC5725/setApprovalForAll/guard_false-ERC721InvalidOperator",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:setApprovalForAll"
         },
         {
@@ -9893,7 +10547,7 @@
           "expect": "valid",
           "id": "ERC5725/setApprovalForAll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:setApprovalForAll"
         },
         {
@@ -9901,7 +10555,7 @@
           "expect": "guard_false",
           "id": "ERC5725/transferFrom/guard_false-ERC721InsufficientApproval",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:transferFrom"
         },
         {
@@ -9909,7 +10563,7 @@
           "expect": "guard_false",
           "id": "ERC5725/transferFrom/guard_false-ERC721InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:transferFrom"
         },
         {
@@ -9917,7 +10571,7 @@
           "expect": "valid",
           "id": "ERC5725/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:transferFrom"
         },
         {
@@ -9925,7 +10579,7 @@
           "expect": "unauthorized",
           "id": "ERC5725/transferOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:transferOwnership"
         },
         {
@@ -9933,7 +10587,7 @@
           "expect": "unauthorized",
           "id": "ERC5725/transferOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:transferOwnership"
         },
         {
@@ -9941,7 +10595,7 @@
           "expect": "guard_false",
           "id": "ERC5725/transferOwnership/guard_false-OwnableInvalidOwner",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:transferOwnership"
         },
         {
@@ -9949,7 +10603,7 @@
           "expect": "valid",
           "id": "ERC5725/transferOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC5725#transition:transferOwnership"
         }
       ]
@@ -10007,9 +10661,27 @@
       "realizations": [
         {
           "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC721#acl:approve/2",
+          "symbol": "ERC721._pflow_approve",
+          "text": "if (!((owners[tokenId] == caller) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InvalidApprover(caller);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC721#acl:burn/2",
+          "symbol": "ERC721._pflow_burn",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
           "element": "pflow/ERC721#acl:grantRole/onlyRole",
           "symbol": "ERC721._pflow_grantRole",
           "text": "bytes32 pflowRole = roleAdmin[role]; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC721#acl:renounceRole/1",
+          "symbol": "ERC721._pflow_renounceRole",
+          "text": "if (!(callerConfirmation == caller)) revert AccessControlBadConfirmation();"
         },
         {
           "artifact_kind": "solidity.revert",
@@ -10022,6 +10694,18 @@
           "element": "pflow/ERC721#acl:safeMint/onlyRole",
           "symbol": "ERC721._pflow_safeMint",
           "text": "bytes32 pflowRole = MINTER_ROLE; if (!roles[pflowRole][caller]) revert AccessControlUnauthorizedAccount(caller, pflowRole);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC721#acl:safeTransferFrom/3",
+          "symbol": "ERC721._pflow_safeTransferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
+        },
+        {
+          "artifact_kind": "solidity.revert",
+          "element": "pflow/ERC721#acl:transferFrom/3",
+          "symbol": "ERC721._pflow_transferFrom",
+          "text": "if (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);"
         },
         {
           "artifact_kind": "solidity.statement",
@@ -10378,6 +11062,30 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(owners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(owners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, owners[tokenId]);"
         },
         {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC721#interface:IAccessControl",
+          "symbol": "ERC721.supportsInterface",
+          "text": "interfaceId == 0x7965db0b /* IAccessControl */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC721#interface:IERC165",
+          "symbol": "ERC721.supportsInterface",
+          "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC721#interface:IERC721",
+          "symbol": "ERC721.supportsInterface",
+          "text": "interfaceId == 0x80ac58cd /* IERC721 */"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC721#interface:IERC721Metadata",
+          "symbol": "ERC721.supportsInterface",
+          "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
+        },
+        {
           "artifact_kind": "solidity.mapping",
           "element": "pflow/ERC721#place:balances",
           "symbol": "ERC721.balances",
@@ -10478,6 +11186,24 @@
           "element": "pflow/ERC721#transition:transferFrom",
           "symbol": "ERC721.transferFrom",
           "text": "function transferFrom(address from, address to, uint256 tokenId) public"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC721#view:name",
+          "symbol": "ERC721.name",
+          "text": "function name() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC721#view:symbol",
+          "symbol": "ERC721.symbol",
+          "text": "function symbol() public view returns (string memory)"
+        },
+        {
+          "artifact_kind": "solidity.function",
+          "element": "pflow/ERC721#view:tokenURI",
+          "symbol": "ERC721.tokenURI",
+          "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
         }
       ],
       "reason": null,
@@ -10488,7 +11214,7 @@
           "expect": "guard_false",
           "id": "ERC721/approve/guard_false-ERC721InvalidApprover",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:approve"
         },
         {
@@ -10496,7 +11222,7 @@
           "expect": "guard_false",
           "id": "ERC721/approve/guard_false-ERC721NonexistentToken",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:approve"
         },
         {
@@ -10504,7 +11230,7 @@
           "expect": "valid",
           "id": "ERC721/approve/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:approve"
         },
         {
@@ -10512,7 +11238,7 @@
           "expect": "guard_false",
           "id": "ERC721/burn/guard_false-ERC721InsufficientApproval",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:burn"
         },
         {
@@ -10520,7 +11246,7 @@
           "expect": "valid",
           "id": "ERC721/burn/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:burn"
         },
         {
@@ -10528,7 +11254,7 @@
           "expect": "unauthorized",
           "id": "ERC721/grantRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:grantRole"
         },
         {
@@ -10536,7 +11262,7 @@
           "expect": "unauthorized",
           "id": "ERC721/grantRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:grantRole"
         },
         {
@@ -10544,7 +11270,7 @@
           "expect": "marking_mismatch",
           "id": "ERC721/grantRole/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:grantRole"
         },
         {
@@ -10552,7 +11278,7 @@
           "expect": "valid",
           "id": "ERC721/grantRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:grantRole"
         },
         {
@@ -10560,7 +11286,7 @@
           "expect": "valid",
           "id": "ERC721/renounceRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:renounceRole"
         },
         {
@@ -10568,7 +11294,7 @@
           "expect": "valid",
           "id": "ERC721/revokeRole/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:revokeRole"
         },
         {
@@ -10576,7 +11302,7 @@
           "expect": "unauthorized",
           "id": "ERC721/revokeRole/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:revokeRole"
         },
         {
@@ -10584,7 +11310,7 @@
           "expect": "unauthorized",
           "id": "ERC721/revokeRole/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:revokeRole"
         },
         {
@@ -10592,7 +11318,7 @@
           "expect": "guard_false",
           "id": "ERC721/revokeRole/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:revokeRole"
         },
         {
@@ -10600,7 +11326,7 @@
           "expect": "valid",
           "id": "ERC721/revokeRole/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:revokeRole"
         },
         {
@@ -10608,7 +11334,7 @@
           "expect": "unauthorized",
           "id": "ERC721/safeMint/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10616,7 +11342,7 @@
           "expect": "unauthorized",
           "id": "ERC721/safeMint/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10624,7 +11350,7 @@
           "expect": "guard_false",
           "id": "ERC721/safeMint/guard_false-ERC721InvalidReceiver",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10632,7 +11358,7 @@
           "expect": "guard_false",
           "id": "ERC721/safeMint/guard_false-ERC721InvalidSender",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10640,7 +11366,7 @@
           "expect": "guard_false",
           "id": "ERC721/safeMint/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10648,7 +11374,7 @@
           "expect": "unauthorized",
           "id": "ERC721/safeMint/unauthorized-AccessControlUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10656,7 +11382,7 @@
           "expect": "valid",
           "id": "ERC721/safeMint/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10664,7 +11390,7 @@
           "expect": "missing_binding",
           "id": "ERC721/safeMint/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeMint"
         },
         {
@@ -10672,7 +11398,7 @@
           "expect": "guard_false",
           "id": "ERC721/safeTransferFrom/receiverAccepted-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeTransferFrom"
         },
         {
@@ -10680,7 +11406,7 @@
           "expect": "valid",
           "id": "ERC721/safeTransferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeTransferFrom"
         },
         {
@@ -10688,7 +11414,7 @@
           "expect": "missing_binding",
           "id": "ERC721/safeTransferFrom/without-receiverAccepted",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:safeTransferFrom"
         },
         {
@@ -10696,7 +11422,7 @@
           "expect": "guard_false",
           "id": "ERC721/setApprovalForAll/guard_false-ERC721InvalidOperator",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:setApprovalForAll"
         },
         {
@@ -10704,7 +11430,7 @@
           "expect": "valid",
           "id": "ERC721/setApprovalForAll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:setApprovalForAll"
         },
         {
@@ -10712,7 +11438,7 @@
           "expect": "valid",
           "id": "ERC721/transferFrom/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ERC721#transition:transferFrom"
         }
       ]
@@ -10827,7 +11553,7 @@
           "expect": "unauthorized",
           "id": "Ownable/renounceOwnership/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:renounceOwnership"
         },
         {
@@ -10835,7 +11561,7 @@
           "expect": "unauthorized",
           "id": "Ownable/renounceOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:renounceOwnership"
         },
         {
@@ -10843,7 +11569,7 @@
           "expect": "unauthorized",
           "id": "Ownable/renounceOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:renounceOwnership"
         },
         {
@@ -10851,7 +11577,7 @@
           "expect": "unauthorized",
           "id": "Ownable/renounceOwnership/unauthorized-OwnableUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:renounceOwnership"
         },
         {
@@ -10859,7 +11585,7 @@
           "expect": "valid",
           "id": "Ownable/renounceOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:renounceOwnership"
         },
         {
@@ -10867,7 +11593,7 @@
           "expect": "unauthorized",
           "id": "Ownable/transferOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:transferOwnership"
         },
         {
@@ -10875,7 +11601,7 @@
           "expect": "unauthorized",
           "id": "Ownable/transferOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:transferOwnership"
         },
         {
@@ -10883,7 +11609,7 @@
           "expect": "guard_false",
           "id": "Ownable/transferOwnership/guard_false-OwnableInvalidOwner",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:transferOwnership"
         },
         {
@@ -10891,7 +11617,7 @@
           "expect": "marking_mismatch",
           "id": "Ownable/transferOwnership/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:transferOwnership"
         },
         {
@@ -10899,7 +11625,7 @@
           "expect": "valid",
           "id": "Ownable/transferOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/Ownable#transition:transferOwnership"
         }
       ]
@@ -11247,7 +11973,7 @@
           "expect": "insufficient_tokens",
           "id": "ZKPoll/castVote/insufficient_tokens",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:castVote"
         },
         {
@@ -11255,7 +11981,7 @@
           "expect": "guard_false",
           "id": "ZKPoll/castVote/proofValid-false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:castVote"
         },
         {
@@ -11263,7 +11989,7 @@
           "expect": "valid",
           "id": "ZKPoll/castVote/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:castVote"
         },
         {
@@ -11271,7 +11997,7 @@
           "expect": "missing_binding",
           "id": "ZKPoll/castVote/without-proofValid",
           "result": "not_a_contract_call",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:castVote"
         },
         {
@@ -11279,7 +12005,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/closePoll/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:closePoll"
         },
         {
@@ -11287,7 +12013,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/closePoll/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:closePoll"
         },
         {
@@ -11295,7 +12021,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/closePoll/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:closePoll"
         },
         {
@@ -11303,7 +12029,7 @@
           "expect": "guard_false",
           "id": "ZKPoll/closePoll/guard_false",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:closePoll"
         },
         {
@@ -11311,7 +12037,7 @@
           "expect": "valid",
           "id": "ZKPoll/closePoll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:closePoll"
         },
         {
@@ -11319,7 +12045,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/createPoll/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:createPoll"
         },
         {
@@ -11327,7 +12053,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/createPoll/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:createPoll"
         },
         {
@@ -11335,7 +12061,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/createPoll/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:createPoll"
         },
         {
@@ -11343,7 +12069,7 @@
           "expect": "valid",
           "id": "ZKPoll/createPoll/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:createPoll"
         },
         {
@@ -11351,7 +12077,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/registerVoter/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:registerVoter"
         },
         {
@@ -11359,7 +12085,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/registerVoter/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:registerVoter"
         },
         {
@@ -11367,7 +12093,7 @@
           "expect": "valid",
           "id": "ZKPoll/registerVoter/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:registerVoter"
         },
         {
@@ -11375,7 +12101,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/renounceOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:renounceOwnership"
         },
         {
@@ -11383,7 +12109,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/renounceOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:renounceOwnership"
         },
         {
@@ -11391,7 +12117,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/renounceOwnership/unauthorized-OwnableUnauthorizedAccount",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:renounceOwnership"
         },
         {
@@ -11399,7 +12125,7 @@
           "expect": "valid",
           "id": "ZKPoll/renounceOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:renounceOwnership"
         },
         {
@@ -11407,7 +12133,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/transferOwnership/caller-admin",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:transferOwnership"
         },
         {
@@ -11415,7 +12141,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/transferOwnership/caller-minter",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:transferOwnership"
         },
         {
@@ -11423,7 +12149,7 @@
           "expect": "unauthorized",
           "id": "ZKPoll/transferOwnership/caller-stranger",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:transferOwnership"
         },
         {
@@ -11431,7 +12157,7 @@
           "expect": "guard_false",
           "id": "ZKPoll/transferOwnership/guard_false-OwnableInvalidOwner",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:transferOwnership"
         },
         {
@@ -11439,7 +12165,7 @@
           "expect": "marking_mismatch",
           "id": "ZKPoll/transferOwnership/tampered-output",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:transferOwnership"
         },
         {
@@ -11447,7 +12173,7 @@
           "expect": "valid",
           "id": "ZKPoll/transferOwnership/valid",
           "result": "agree",
-          "suite": "pflow-cel/conformance.json@2",
+          "suite": "pflow-cel/conformance.json@3",
           "transition": "pflow/ZKPoll#transition:transferOwnership"
         }
       ]
@@ -11460,6 +12186,6 @@
     "source_path": "crates/pflow-solidity/src/standard",
     "source_repo": "pflow-xyz/pflow-rs"
   },
-  "standards_sha256": "ec032340b9069ab76f2d4b0b960f234a8b25f9faaf36f3dc24d4511b767ffdf1",
-  "version": 1
+  "standards_sha256": "7bf2026829de1da4687435e9bedebd10fd7cfb27bff661a5420c382d44154c1f",
+  "version": 1.1
 }

@@ -163,7 +163,9 @@ graph reads (ontology-pflow-xyz `docs/contract-manifest.md`), and
 | place, transition, event, role, constraint | the schema id | `pflow/ERC20#place:balances` |
 | guard | the transition | `pflow/ERC20#guard:transfer` |
 | clause | transition `/` n, the 1-based top-level `&&` conjunct of the guard **as written** | `pflow/ERC20#clause:transfer/2` |
-| acl | transition `/onlyOwner` or `/onlyRole`. Not counted as a clause. | `pflow/ERC20#acl:mint/onlyRole` |
+| acl | transition `/onlyOwner` or `/onlyRole`, an access modifier (not counted as a clause); or transition `/` n, the rule clause n states when it checks the caller (`acl::clause_rules`: `role`, `owner`, `operator` or `allowance` with the caller as the map's last key, `caller` compared with any other value; a balance read at the caller's key states none) | `pflow/ERC20#acl:mint/onlyRole`, `pflow/ERC20#acl:transferFrom/1` |
+| view | the view's name (manifest format 1.1) | `pflow/ERC721#view:tokenURI` |
+| interface | the ERC-165 interface's name (manifest format 1.1) | `pflow/ERC721#interface:IERC721` |
 | arc | `source->target`, with `~k` added for the k-th arc between the same pair | `pflow/ERC20#arc:balances->transfer` |
 
 `Standard::element_refs` keys EIP and OpenZeppelin IRIs by these ids. An EIP

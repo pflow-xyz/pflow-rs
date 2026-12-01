@@ -30,6 +30,12 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControl#acl:renounceRole/1",
+          "symbol": "pflow/AccessControl.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/AccessControl#acl:revokeRole/onlyRole",
           "symbol": "pflow/AccessControl.revokeRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
@@ -188,6 +194,12 @@
           "element": "pflow/AccessControlEnumerable#acl:grantRole/onlyRole",
           "symbol": "pflow/AccessControlEnumerable.grantRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/AccessControlEnumerable#acl:renounceRole/1",
+          "symbol": "pflow/AccessControlEnumerable.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -430,9 +442,27 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:renounceRole/1",
+          "symbol": "pflow/Combined.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/Combined#acl:revokeRole/onlyRole",
           "symbol": "pflow/Combined.revokeRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:tokenBurn/1",
+          "symbol": "pflow/Combined.tokenBurn.guard[1]",
+          "text": "((caller == account) || (caller in (account in tokenOperatorApprovals ? tokenOperatorApprovals[account] : {}) ? (account in tokenOperatorApprovals ? tokenOperatorApprovals[account] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:tokenBurnBatch/1",
+          "symbol": "pflow/Combined.tokenBurnBatch.guard[1]",
+          "text": "((caller == account) || (caller in (account in tokenOperatorApprovals ? tokenOperatorApprovals[account] : {}) ? (account in tokenOperatorApprovals ? tokenOperatorApprovals[account] : {})[caller] : false))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -448,9 +478,93 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:tokenSafeBatchTransferFrom/1",
+          "symbol": "pflow/Combined.tokenSafeBatchTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in tokenOperatorApprovals ? tokenOperatorApprovals[from] : {}) ? (from in tokenOperatorApprovals ? tokenOperatorApprovals[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:tokenSafeTransferFrom/1",
+          "symbol": "pflow/Combined.tokenSafeTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in tokenOperatorApprovals ? tokenOperatorApprovals[from] : {}) ? (from in tokenOperatorApprovals ? tokenOperatorApprovals[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:transferFrom/1",
+          "symbol": "pflow/Combined.transferFrom.guard[1]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= value)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/Combined#acl:vaultHarvest/onlyRole",
           "symbol": "pflow/Combined.vaultHarvest.access",
           "text": "(caller in (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {}) ? (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vaultRedeem/3",
+          "symbol": "pflow/Combined.vaultRedeem.guard[3]",
+          "text": "((caller == shareOwner) || ((caller in (shareOwner in vaultAllowances ? vaultAllowances[shareOwner] : {}) ? (shareOwner in vaultAllowances ? vaultAllowances[shareOwner] : {})[caller] : 0) >= shares))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vaultRedeem/4",
+          "symbol": "pflow/Combined.vaultRedeem.guard[4]",
+          "text": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vaultTransferFrom/1",
+          "symbol": "pflow/Combined.vaultTransferFrom.guard[1]",
+          "text": "((caller in (from in vaultAllowances ? vaultAllowances[from] : {}) ? (from in vaultAllowances ? vaultAllowances[from] : {})[caller] : 0) >= value)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vaultWithdraw/3",
+          "symbol": "pflow/Combined.vaultWithdraw.guard[3]",
+          "text": "((caller == shareOwner) || ((caller in (shareOwner in vaultAllowances ? vaultAllowances[shareOwner] : {}) ? (shareOwner in vaultAllowances ? vaultAllowances[shareOwner] : {})[caller] : 0) >= shares))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vaultWithdraw/4",
+          "symbol": "pflow/Combined.vaultWithdraw.guard[4]",
+          "text": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vestApprove/2",
+          "symbol": "pflow/Combined.vestApprove.guard[2]",
+          "text": "(((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") in vestOperatorApprovals ? vestOperatorApprovals[(tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") in vestOperatorApprovals ? vestOperatorApprovals[(tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vestBurn/2",
+          "symbol": "pflow/Combined.vestBurn.guard[2]",
+          "text": "(from == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vestClaim/1",
+          "symbol": "pflow/Combined.vestClaim.guard[1]",
+          "text": "((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vestRevoke/1",
+          "symbol": "pflow/Combined.vestRevoke.guard[1]",
+          "text": "((tokenId in vestCreators ? vestCreators[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vestSafeTransferFrom/3",
+          "symbol": "pflow/Combined.vestSafeTransferFrom.guard[3]",
+          "text": "(((caller == (tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in vestTokenApprovals ? vestTokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") in vestOperatorApprovals ? vestOperatorApprovals[(tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") in vestOperatorApprovals ? vestOperatorApprovals[(tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/Combined#acl:vestTransferFrom/3",
+          "symbol": "pflow/Combined.vestTransferFrom.guard[3]",
+          "text": "(((caller == (tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in vestTokenApprovals ? vestTokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") in vestOperatorApprovals ? vestOperatorApprovals[(tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\") in vestOperatorApprovals ? vestOperatorApprovals[(tokenId in vestOwners ? vestOwners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -2095,6 +2209,18 @@
       "realizations": [
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#acl:burn/1",
+          "symbol": "pflow/ERC1155.burn.guard[1]",
+          "text": "((caller == account) || (caller in (account in operatorApprovals ? operatorApprovals[account] : {}) ? (account in operatorApprovals ? operatorApprovals[account] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#acl:burnBatch/1",
+          "symbol": "pflow/ERC1155.burnBatch.guard[1]",
+          "text": "((caller == account) || (caller in (account in operatorApprovals ? operatorApprovals[account] : {}) ? (account in operatorApprovals ? operatorApprovals[account] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC1155#acl:grantRole/onlyRole",
           "symbol": "pflow/ERC1155.grantRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
@@ -2113,9 +2239,27 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#acl:renounceRole/1",
+          "symbol": "pflow/ERC1155.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC1155#acl:revokeRole/onlyRole",
           "symbol": "pflow/ERC1155.revokeRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#acl:safeBatchTransferFrom/1",
+          "symbol": "pflow/ERC1155.safeBatchTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in operatorApprovals ? operatorApprovals[from] : {}) ? (from in operatorApprovals ? operatorApprovals[from] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1155#acl:safeTransferFrom/1",
+          "symbol": "pflow/ERC1155.safeTransferFrom.guard[1]",
+          "text": "((caller == from) || (caller in (from in operatorApprovals ? operatorApprovals[from] : {}) ? (from in operatorApprovals ? operatorApprovals[from] : {})[caller] : false))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -2689,9 +2833,27 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1363#acl:renounceRole/1",
+          "symbol": "pflow/ERC1363.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC1363#acl:revokeRole/onlyRole",
           "symbol": "pflow/ERC1363.revokeRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1363#acl:transferFrom/1",
+          "symbol": "pflow/ERC1363.transferFrom.guard[1]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= value)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC1363#acl:transferFromAndCall/1",
+          "symbol": "pflow/ERC1363.transferFromAndCall.guard[1]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= value)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -3257,9 +3419,21 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC20#acl:renounceRole/1",
+          "symbol": "pflow/ERC20.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC20#acl:revokeRole/onlyRole",
           "symbol": "pflow/ERC20.revokeRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC20#acl:transferFrom/1",
+          "symbol": "pflow/ERC20.transferFrom.guard[1]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= value)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -3667,9 +3841,21 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC2612#acl:renounceRole/1",
+          "symbol": "pflow/ERC2612.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC2612#acl:revokeRole/onlyRole",
           "symbol": "pflow/ERC2612.revokeRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC2612#acl:transferFrom/1",
+          "symbol": "pflow/ERC2612.transferFrom.guard[1]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= value)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -4133,15 +4319,45 @@
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4626#acl:redeem/3",
+          "symbol": "pflow/ERC4626.redeem.guard[3]",
+          "text": "((caller == shareOwner) || ((caller in (shareOwner in allowances ? allowances[shareOwner] : {}) ? (shareOwner in allowances ? allowances[shareOwner] : {})[caller] : 0) >= shares))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4626#acl:redeem/4",
+          "symbol": "pflow/ERC4626.redeem.guard[4]",
+          "text": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC4626#acl:renounceOwnership/onlyOwner",
           "symbol": "pflow/ERC4626.renounceOwnership.access",
           "text": "(caller == owner)"
         },
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4626#acl:transferFrom/1",
+          "symbol": "pflow/ERC4626.transferFrom.guard[1]",
+          "text": "((caller in (from in allowances ? allowances[from] : {}) ? (from in allowances ? allowances[from] : {})[caller] : 0) >= value)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC4626#acl:transferOwnership/onlyOwner",
           "symbol": "pflow/ERC4626.transferOwnership.access",
           "text": "(caller == owner)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4626#acl:withdraw/3",
+          "symbol": "pflow/ERC4626.withdraw.guard[3]",
+          "text": "((caller == shareOwner) || ((caller in (shareOwner in allowances ? allowances[shareOwner] : {}) ? (shareOwner in allowances ? allowances[shareOwner] : {})[caller] : 0) >= shares))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4626#acl:withdraw/4",
+          "symbol": "pflow/ERC4626.withdraw.guard[4]",
+          "text": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -4721,9 +4937,27 @@
       "realizations": [
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#acl:approve/2",
+          "symbol": "pflow/ERC4907.approve.guard[2]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#acl:burn/2",
+          "symbol": "pflow/ERC4907.burn.guard[2]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC4907#acl:grantRole/onlyRole",
           "symbol": "pflow/ERC4907.grantRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#acl:renounceRole/1",
+          "symbol": "pflow/ERC4907.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -4736,6 +4970,24 @@
           "element": "pflow/ERC4907#acl:safeMint/onlyRole",
           "symbol": "pflow/ERC4907.safeMint.access",
           "text": "(caller in (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {}) ? (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#acl:safeTransferFrom/3",
+          "symbol": "pflow/ERC4907.safeTransferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#acl:setUser/2",
+          "symbol": "pflow/ERC4907.setUser.guard[2]",
+          "text": "((((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC4907#acl:transferFrom/3",
+          "symbol": "pflow/ERC4907.transferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -5285,9 +5537,27 @@
       "realizations": [
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#acl:approve/2",
+          "symbol": "pflow/ERC5192.approve.guard[2]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#acl:burn/2",
+          "symbol": "pflow/ERC5192.burn.guard[2]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC5192#acl:grantRole/onlyRole",
           "symbol": "pflow/ERC5192.grantRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#acl:renounceRole/1",
+          "symbol": "pflow/ERC5192.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -5300,6 +5570,18 @@
           "element": "pflow/ERC5192#acl:safeMint/onlyRole",
           "symbol": "pflow/ERC5192.safeMint.access",
           "text": "(caller in (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {}) ? (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#acl:safeTransferFrom/3",
+          "symbol": "pflow/ERC5192.safeTransferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5192#acl:transferFrom/3",
+          "symbol": "pflow/ERC5192.transferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -5787,6 +6069,24 @@
       "realizations": [
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5725#acl:approve/2",
+          "symbol": "pflow/ERC5725.approve.guard[2]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5725#acl:burn/2",
+          "symbol": "pflow/ERC5725.burn.guard[2]",
+          "text": "(from == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5725#acl:claim/1",
+          "symbol": "pflow/ERC5725.claim.guard[1]",
+          "text": "((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC5725#acl:fundPayout/onlyOwner",
           "symbol": "pflow/ERC5725.fundPayout.access",
           "text": "(caller == owner)"
@@ -5796,6 +6096,24 @@
           "element": "pflow/ERC5725#acl:renounceOwnership/onlyOwner",
           "symbol": "pflow/ERC5725.renounceOwnership.access",
           "text": "(caller == owner)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5725#acl:revoke/1",
+          "symbol": "pflow/ERC5725.revoke.guard[1]",
+          "text": "((tokenId in creators ? creators[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5725#acl:safeTransferFrom/3",
+          "symbol": "pflow/ERC5725.safeTransferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC5725#acl:transferFrom/3",
+          "symbol": "pflow/ERC5725.transferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -6505,9 +6823,27 @@
       "realizations": [
         {
           "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#acl:approve/2",
+          "symbol": "pflow/ERC721.approve.guard[2]",
+          "text": "(((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#acl:burn/2",
+          "symbol": "pflow/ERC721.burn.guard[2]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
           "element": "pflow/ERC721#acl:grantRole/onlyRole",
           "symbol": "pflow/ERC721.grantRole.access",
           "text": "(caller in ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {}) ? ((role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\") in roles ? roles[(role in roleAdmin ? roleAdmin[role] : \"0x0000000000000000000000000000000000000000000000000000000000000000\")] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#acl:renounceRole/1",
+          "symbol": "pflow/ERC721.renounceRole.guard[1]",
+          "text": "(callerConfirmation == caller)"
         },
         {
           "artifact_kind": "cel.expression",
@@ -6520,6 +6856,18 @@
           "element": "pflow/ERC721#acl:safeMint/onlyRole",
           "symbol": "pflow/ERC721.safeMint.access",
           "text": "(caller in (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {}) ? (\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\" in roles ? roles[\"0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6\"] : {})[caller] : false)"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#acl:safeTransferFrom/3",
+          "symbol": "pflow/ERC721.safeTransferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
+        },
+        {
+          "artifact_kind": "cel.expression",
+          "element": "pflow/ERC721#acl:transferFrom/3",
+          "symbol": "pflow/ERC721.transferFrom.guard[3]",
+          "text": "(((caller == (tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")) || ((tokenId in tokenApprovals ? tokenApprovals[tokenId] : \"0x0000000000000000000000000000000000000000\") == caller)) || (caller in ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {}) ? ((tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\") in operatorApprovals ? operatorApprovals[(tokenId in owners ? owners[tokenId] : \"0x0000000000000000000000000000000000000000\")] : {})[caller] : false))"
         },
         {
           "artifact_kind": "cel.expression",
@@ -7505,6 +7853,6 @@
     "source_path": "crates/pflow-cel",
     "source_repo": "pflow-xyz/pflow-rs"
   },
-  "standards_sha256": "ec032340b9069ab76f2d4b0b960f234a8b25f9faaf36f3dc24d4511b767ffdf1",
-  "version": 1
+  "standards_sha256": "7bf2026829de1da4687435e9bedebd10fd7cfb27bff661a5420c382d44154c1f",
+  "version": 1.1
 }

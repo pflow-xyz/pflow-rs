@@ -52,6 +52,24 @@ use super::{addr_lit, bytes32_lit, Contract};
 /// pflow-cel's conformance vectors (v3).
 pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/conformance.json");
 
+/// The suite the vectors come from, as a manifest names it, before its
+/// version ([`suite`]).
+pub const SUITE_NAME: &str = "pflow-cel/conformance.json";
+
+/// The suite label every manifest gives a vector of [`CONFORMANCE_JSON`]:
+/// [`SUITE_NAME`] `@` the file's own top-level `version`
+/// (`pflow-cel/conformance.json@3`). Read off the pinned file, so it moves
+/// with it; pflow-solidity's and pflow-cel's manifests both use it.
+pub fn suite() -> &'static str {
+    static SUITE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    SUITE.get_or_init(|| {
+        let v = doc()["version"]
+            .as_u64()
+            .expect("conformance.json has an integer top-level version");
+        format!("{SUITE_NAME}@{v}")
+    })
+}
+
 /// The sha256 conformance v3 pins.
 pub const CONFORMANCE_SHA256: &str =
     "fc1d22bcbb51fc06a595ab0e7a4ae7cfcfad1f91cab136bed9242dbab7d01418";
