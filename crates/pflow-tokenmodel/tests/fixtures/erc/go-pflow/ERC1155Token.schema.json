@@ -1,0 +1,121 @@
+{
+  "name": "ERC1155Token",
+  "version": "ERC-1155:1.0.0",
+  "states": [
+    {
+      "id": "balances",
+      "kind": "data",
+      "type": "map[uint256]map[address]uint256",
+      "exported": true
+    },
+    {
+      "id": "operators",
+      "kind": "data",
+      "type": "map[address]map[address]bool",
+      "exported": true
+    },
+    {
+      "id": "tokenSupply",
+      "kind": "data",
+      "type": "map[uint256]uint256"
+    }
+  ],
+  "actions": [
+    {
+      "id": "safeTransferFrom",
+      "guard": "balances[tokenId][from] \u003e= amount \u0026\u0026 (caller == from || operators[from][caller])"
+    },
+    {
+      "id": "safeBatchTransferFrom",
+      "guard": "caller == from || operators[from][caller]"
+    },
+    {
+      "id": "setApprovalForAll"
+    },
+    {
+      "id": "mint"
+    },
+    {
+      "id": "burn",
+      "guard": "balances[tokenId][from] \u003e= amount \u0026\u0026 (caller == from || operators[from][caller])"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "balances",
+      "target": "safeTransferFrom",
+      "keys": [
+        "tokenId",
+        "from"
+      ]
+    },
+    {
+      "source": "safeTransferFrom",
+      "target": "balances",
+      "keys": [
+        "tokenId",
+        "to"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "safeBatchTransferFrom",
+      "keys": [
+        "tokenId",
+        "from"
+      ]
+    },
+    {
+      "source": "safeBatchTransferFrom",
+      "target": "balances",
+      "keys": [
+        "tokenId",
+        "to"
+      ]
+    },
+    {
+      "source": "setApprovalForAll",
+      "target": "operators",
+      "keys": [
+        "owner",
+        "operator"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "balances",
+      "keys": [
+        "tokenId",
+        "to"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "tokenSupply",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "burn",
+      "keys": [
+        "tokenId",
+        "from"
+      ]
+    },
+    {
+      "source": "tokenSupply",
+      "target": "burn",
+      "keys": [
+        "tokenId"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "conservation",
+      "expr": "forall t: sum(balances[t]) == tokenSupply[t]"
+    }
+  ]
+}

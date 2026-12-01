@@ -1,0 +1,512 @@
+{
+  "name": "Combined",
+  "version": "Combined:1.0.0",
+  "states": [
+    {
+      "id": "totalSupply",
+      "type": "uint256"
+    },
+    {
+      "id": "balances",
+      "type": "map[address]uint256",
+      "exported": true
+    },
+    {
+      "id": "allowances",
+      "type": "map[address]map[address]uint256",
+      "exported": true
+    },
+    {
+      "id": "operators",
+      "type": "map[address]map[address]bool",
+      "exported": true
+    },
+    {
+      "id": "tokenBalances",
+      "type": "map[uint256]map[address]uint256",
+      "exported": true
+    },
+    {
+      "id": "tokenSupply",
+      "type": "map[uint256]uint256",
+      "exported": true
+    },
+    {
+      "id": "tokenApproved",
+      "type": "map[uint256]address",
+      "exported": true
+    },
+    {
+      "id": "vaultTotalAssets",
+      "type": "uint256"
+    },
+    {
+      "id": "vaultTotalShares",
+      "type": "uint256"
+    },
+    {
+      "id": "vaultShares",
+      "type": "map[address]uint256",
+      "exported": true
+    },
+    {
+      "id": "vestSchedules",
+      "type": "map[uint256]VestingSchedule",
+      "exported": true
+    },
+    {
+      "id": "vestClaimed",
+      "type": "map[uint256]uint256",
+      "exported": true
+    },
+    {
+      "id": "vestCreators",
+      "type": "map[uint256]address",
+      "exported": true
+    },
+    {
+      "id": "vestTotalLocked",
+      "type": "uint256"
+    }
+  ],
+  "actions": [
+    {
+      "id": "transfer",
+      "guard": "balances[from] \u003e= amount \u0026\u0026 to != address(0)"
+    },
+    {
+      "id": "approve",
+      "guard": "amount \u003c= totalSupply"
+    },
+    {
+      "id": "transferFrom",
+      "guard": "balances[from] \u003e= amount \u0026\u0026 allowances[from][caller] \u003e= amount"
+    },
+    {
+      "id": "mint",
+      "guard": "to != address(0)"
+    },
+    {
+      "id": "burn",
+      "guard": "balances[from] \u003e= amount"
+    },
+    {
+      "id": "tokenMint",
+      "guard": "to != address(0)"
+    },
+    {
+      "id": "tokenBurn",
+      "guard": "caller == from || operators[from][caller] || tokenApproved[id] == caller"
+    },
+    {
+      "id": "tokenTransfer",
+      "guard": "caller == from || operators[from][caller] || tokenApproved[id] == caller"
+    },
+    {
+      "id": "tokenApprove"
+    },
+    {
+      "id": "setApprovalForAll"
+    },
+    {
+      "id": "tokenMintBatch",
+      "guard": "to != address(0)"
+    },
+    {
+      "id": "tokenBurnBatch",
+      "guard": "caller == from || operators[from][caller]"
+    },
+    {
+      "id": "tokenTransferBatch",
+      "guard": "caller == from || operators[from][caller]"
+    },
+    {
+      "id": "vaultDeposit"
+    },
+    {
+      "id": "vaultMint"
+    },
+    {
+      "id": "vaultWithdraw"
+    },
+    {
+      "id": "vaultRedeem"
+    },
+    {
+      "id": "vaultHarvest"
+    },
+    {
+      "id": "vestCreate"
+    },
+    {
+      "id": "vestClaim"
+    },
+    {
+      "id": "vestRevoke"
+    },
+    {
+      "id": "vestBurn"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "balances",
+      "target": "transfer",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "transfer",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "approve",
+      "target": "allowances",
+      "keys": [
+        "owner",
+        "spender"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "transferFrom",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "allowances",
+      "target": "transferFrom",
+      "keys": [
+        "from",
+        "caller"
+      ]
+    },
+    {
+      "source": "transferFrom",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "totalSupply"
+    },
+    {
+      "source": "balances",
+      "target": "burn",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "totalSupply",
+      "target": "burn"
+    },
+    {
+      "source": "tokenMint",
+      "target": "tokenBalances",
+      "keys": [
+        "id",
+        "to"
+      ],
+      "value": "amount"
+    },
+    {
+      "source": "tokenMint",
+      "target": "tokenSupply",
+      "keys": [
+        "id"
+      ],
+      "value": "amount"
+    },
+    {
+      "source": "tokenBalances",
+      "target": "tokenBurn",
+      "keys": [
+        "id",
+        "from"
+      ],
+      "value": "amount"
+    },
+    {
+      "source": "tokenSupply",
+      "target": "tokenBurn",
+      "keys": [
+        "id"
+      ],
+      "value": "amount"
+    },
+    {
+      "source": "tokenBalances",
+      "target": "tokenTransfer",
+      "keys": [
+        "id",
+        "from"
+      ],
+      "value": "amount"
+    },
+    {
+      "source": "tokenTransfer",
+      "target": "tokenBalances",
+      "keys": [
+        "id",
+        "to"
+      ],
+      "value": "amount"
+    },
+    {
+      "source": "tokenApprove",
+      "target": "tokenApproved",
+      "keys": [
+        "id"
+      ],
+      "value": "to"
+    },
+    {
+      "source": "setApprovalForAll",
+      "target": "operators",
+      "keys": [
+        "owner",
+        "operator"
+      ],
+      "value": "approved"
+    },
+    {
+      "source": "balances",
+      "target": "vaultDeposit",
+      "keys": [
+        "caller"
+      ],
+      "value": "assets"
+    },
+    {
+      "source": "vaultDeposit",
+      "target": "vaultTotalAssets",
+      "value": "assets"
+    },
+    {
+      "source": "vaultDeposit",
+      "target": "vaultTotalShares",
+      "value": "shares"
+    },
+    {
+      "source": "vaultDeposit",
+      "target": "vaultShares",
+      "keys": [
+        "receiver"
+      ],
+      "value": "shares"
+    },
+    {
+      "source": "vaultTotalAssets",
+      "target": "vaultWithdraw",
+      "value": "assets"
+    },
+    {
+      "source": "vaultTotalShares",
+      "target": "vaultWithdraw",
+      "value": "shares"
+    },
+    {
+      "source": "vaultShares",
+      "target": "vaultWithdraw",
+      "keys": [
+        "owner"
+      ],
+      "value": "shares"
+    },
+    {
+      "source": "vaultWithdraw",
+      "target": "balances",
+      "keys": [
+        "receiver"
+      ],
+      "value": "assets"
+    },
+    {
+      "source": "vaultTotalAssets",
+      "target": "vaultRedeem",
+      "value": "assets"
+    },
+    {
+      "source": "vaultTotalShares",
+      "target": "vaultRedeem",
+      "value": "shares"
+    },
+    {
+      "source": "vaultShares",
+      "target": "vaultRedeem",
+      "keys": [
+        "owner"
+      ],
+      "value": "shares"
+    },
+    {
+      "source": "vaultRedeem",
+      "target": "balances",
+      "keys": [
+        "receiver"
+      ],
+      "value": "assets"
+    },
+    {
+      "source": "vaultHarvest",
+      "target": "vaultTotalAssets",
+      "value": "yieldAmount"
+    },
+    {
+      "source": "balances",
+      "target": "vestCreate",
+      "keys": [
+        "caller"
+      ],
+      "value": "total"
+    },
+    {
+      "source": "vestCreate",
+      "target": "vestSchedules",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "vestCreate",
+      "target": "tokenBalances",
+      "keys": [
+        "tokenId",
+        "beneficiary"
+      ],
+      "value": "nftAmount"
+    },
+    {
+      "source": "vestCreate",
+      "target": "tokenSupply",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "nftAmount"
+    },
+    {
+      "source": "vestCreate",
+      "target": "vestCreators",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "caller"
+    },
+    {
+      "source": "vestCreate",
+      "target": "vestTotalLocked",
+      "value": "total"
+    },
+    {
+      "source": "vestClaim",
+      "target": "vestClaimed",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "claimAmount"
+    },
+    {
+      "source": "vestTotalLocked",
+      "target": "vestClaim",
+      "value": "claimAmount"
+    },
+    {
+      "source": "vestClaim",
+      "target": "balances",
+      "keys": [
+        "caller"
+      ],
+      "value": "claimAmount"
+    },
+    {
+      "source": "vestSchedules",
+      "target": "vestRevoke",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "vestTotalLocked",
+      "target": "vestRevoke",
+      "value": "unvestedAmount"
+    },
+    {
+      "source": "vestRevoke",
+      "target": "balances",
+      "keys": [
+        "caller"
+      ],
+      "value": "unvestedAmount"
+    },
+    {
+      "source": "tokenBalances",
+      "target": "vestRevoke",
+      "keys": [
+        "tokenId",
+        "owner"
+      ],
+      "value": "nftAmount"
+    },
+    {
+      "source": "tokenSupply",
+      "target": "vestRevoke",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "nftAmount"
+    },
+    {
+      "source": "tokenBalances",
+      "target": "vestBurn",
+      "keys": [
+        "tokenId",
+        "owner"
+      ],
+      "value": "nftAmount"
+    },
+    {
+      "source": "tokenSupply",
+      "target": "vestBurn",
+      "keys": [
+        "tokenId"
+      ],
+      "value": "nftAmount"
+    },
+    {
+      "source": "vestSchedules",
+      "target": "vestBurn",
+      "keys": [
+        "tokenId"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "fungibleConservation",
+      "expr": "sum(\"balances\") + vaultTotalAssets + vestTotalLocked == totalSupply"
+    },
+    {
+      "id": "vaultSharesConservation",
+      "expr": "sum(\"vaultShares\") == vaultTotalShares"
+    },
+    {
+      "id": "tokenSupplyConservation",
+      "expr": "forall id: sum(\"tokenBalances\") == tokenSupply[id]"
+    }
+  ]
+}

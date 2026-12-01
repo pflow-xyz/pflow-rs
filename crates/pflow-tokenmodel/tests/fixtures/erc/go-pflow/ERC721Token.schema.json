@@ -1,0 +1,134 @@
+{
+  "name": "ERC721Token",
+  "version": "ERC-721:1.0.0",
+  "states": [
+    {
+      "id": "owners",
+      "kind": "data",
+      "type": "map[uint256]address",
+      "exported": true
+    },
+    {
+      "id": "approved",
+      "kind": "data",
+      "type": "map[uint256]address"
+    },
+    {
+      "id": "operators",
+      "kind": "data",
+      "type": "map[address]map[address]bool"
+    },
+    {
+      "id": "balances",
+      "kind": "data",
+      "type": "map[address]uint256"
+    }
+  ],
+  "actions": [
+    {
+      "id": "transferFrom",
+      "guard": "owners[tokenId] == from \u0026\u0026 (caller == from || approved[tokenId] == caller || operators[from][caller])"
+    },
+    {
+      "id": "approve",
+      "guard": "owners[tokenId] == caller || operators[owners[tokenId]][caller]"
+    },
+    {
+      "id": "setApprovalForAll"
+    },
+    {
+      "id": "mint",
+      "guard": "owners[tokenId] == address(0)"
+    },
+    {
+      "id": "burn",
+      "guard": "owners[tokenId] == caller || approved[tokenId] == caller || operators[owners[tokenId]][caller]"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "owners",
+      "target": "transferFrom",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "transferFrom",
+      "target": "owners",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "approved",
+      "target": "transferFrom",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "transferFrom",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "transferFrom",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "approve",
+      "target": "approved",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "setApprovalForAll",
+      "target": "operators",
+      "keys": [
+        "owner",
+        "operator"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "owners",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "owners",
+      "target": "burn",
+      "keys": [
+        "tokenId"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "burn",
+      "keys": [
+        "from"
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "ownership",
+      "expr": "forall t: owners[t] != address(0) =\u003e balances[owners[t]] \u003e= 1"
+    }
+  ]
+}

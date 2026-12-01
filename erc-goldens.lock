@@ -1,0 +1,20 @@
+# erc-goldens.lock — Go reference outputs for the ERC schemas and the
+# Solidity generator. Written by ./scripts/erc-goldens.sh sync; DO NOT
+# HAND-EDIT a listed file (see the script's header).
+#
+# source: github.com/pflow-xyz/go-pflow @ 2a9a0e5bd6f76d5bef19eaf87d3e01743ea87e72
+# source: github.com/stackdump/bitwrap-io @ eac38b1962724eeb9f4a099bf099c9e8d25713a4
+#
+# <sha256>  <path in this repo>
+8f40d4b82be0d3ea4f2e4a74eb3e545e550e00e261e8f36d8a140dc24107dab4  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/Combined.schema.json
+54f09d149bd8b2485857f7e6524f260e370c9b4924e7ddb7594c07305c9b71c6  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ERC1155.schema.json
+65ed75651fb187131da1b922e28bbe3757416d6a6e3046a06e19d02d57b4327e  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ERC20.schema.json
+e758d171b9a9b0693d93a76bb638285e92e48ca7a9c926cba86b0fb6582de8f9  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ERC4626.schema.json
+e6ad6a505c5956d91e1f9df926ab24c66bf738f4d18c41f774bba1deaea58082  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ERC5725.schema.json
+666b92f9fc595be0306c65f8551cb274b5250b402242c5c9de6a8dfd91adff29  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ERC721.schema.json
+570dfaf61cfbedec649cf1268c877bf566f714449ce9d000a29feb62fef1f386  crates/pflow-tokenmodel/tests/fixtures/erc/bitwrap/ZKPoll.schema.json
+baf18a6b70e3c5471216719be5e4ba0665344287d92fe2b66dbc9c05b9ff0bd4  crates/pflow-tokenmodel/tests/fixtures/erc/go-pflow/Counter.schema.json
+de7b626fb2f398e0b3b89c9b41dd4dd28e7589b6a76fb613e0fb9f6d9e0b9b16  crates/pflow-tokenmodel/tests/fixtures/erc/go-pflow/ERC1155Token.schema.json
+865c0c3bb05ea53c657753c3061b250444e7d6b2294ad3eb780a336edc55ff75  crates/pflow-tokenmodel/tests/fixtures/erc/go-pflow/ERC20Token.schema.json
+3d41ae4c1eb1ecb4c92f287bd5d50d01818e6552e96f87572f6baf69758882b1  crates/pflow-tokenmodel/tests/fixtures/erc/go-pflow/ERC721Token.schema.json
+144d165e1c80721530aaced3a000380836f03400646f7efd92adc5d5e4fa3729  crates/pflow-tokenmodel/tests/fixtures/erc/go-pflow/TestToken.schema.json

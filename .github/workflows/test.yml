@@ -35,6 +35,9 @@ jobs:
       - name: vendored docs match docs.lock
         run: ./scripts/docs-sync.sh check
 
+      - name: ERC schema and Solidity goldens match erc-goldens.lock
+        run: ./scripts/erc-goldens.sh check
+
       # Provenance: prove the locked files really are byte-identical to
       # public pflow-xyz at the commit pflow-xyz.lock names, not just to
       # their own recorded hashes.

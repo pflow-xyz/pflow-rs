@@ -1,0 +1,122 @@
+{
+  "name": "ERC20Token",
+  "version": "ERC-020:1.0.0",
+  "states": [
+    {
+      "id": "totalSupply",
+      "kind": "data",
+      "type": "uint256"
+    },
+    {
+      "id": "balances",
+      "kind": "data",
+      "type": "map[address]uint256",
+      "exported": true
+    },
+    {
+      "id": "allowances",
+      "kind": "data",
+      "type": "map[address]map[address]uint256",
+      "exported": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "transfer",
+      "guard": "balances[from] \u003e= amount \u0026\u0026 to != address(0)"
+    },
+    {
+      "id": "approve"
+    },
+    {
+      "id": "transferFrom",
+      "guard": "balances[from] \u003e= amount \u0026\u0026 allowances[from][caller] \u003e= amount"
+    },
+    {
+      "id": "mint",
+      "guard": "to != address(0)"
+    },
+    {
+      "id": "burn",
+      "guard": "balances[from] \u003e= amount"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "balances",
+      "target": "transfer",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "transfer",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "approve",
+      "target": "allowances",
+      "keys": [
+        "owner",
+        "spender"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "transferFrom",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "allowances",
+      "target": "transferFrom",
+      "keys": [
+        "from",
+        "caller"
+      ]
+    },
+    {
+      "source": "transferFrom",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "totalSupply"
+    },
+    {
+      "source": "balances",
+      "target": "burn",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "totalSupply",
+      "target": "burn"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "conservation",
+      "expr": "sum(balances) == totalSupply"
+    },
+    {
+      "id": "non_negative",
+      "expr": "forall a: balances[a] \u003e= 0"
+    }
+  ]
+}

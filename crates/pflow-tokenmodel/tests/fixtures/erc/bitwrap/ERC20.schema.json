@@ -1,0 +1,228 @@
+{
+  "name": "ERC20",
+  "version": "ERC-020:1.0.0",
+  "states": [
+    {
+      "id": "totalSupply",
+      "type": "uint256"
+    },
+    {
+      "id": "balances",
+      "type": "map[address]uint256",
+      "exported": true,
+      "merkle_depth": 20
+    },
+    {
+      "id": "allowances",
+      "type": "map[address]map[address]uint256",
+      "exported": true,
+      "merkle_depth": 10
+    }
+  ],
+  "actions": [
+    {
+      "id": "transfer",
+      "guard": "balances[from] \u003e= amount \u0026\u0026 to != address(0)",
+      "event_id": "Transfer"
+    },
+    {
+      "id": "approve",
+      "event_id": "Approve",
+      "roles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "transferFrom",
+      "guard": "balances[from] \u003e= amount \u0026\u0026 allowances[from][caller] \u003e= amount"
+    },
+    {
+      "id": "mint",
+      "guard": "to != address(0)",
+      "event_id": "Mint",
+      "roles": [
+        "minter"
+      ]
+    },
+    {
+      "id": "burn",
+      "guard": "balances[from] \u003e= amount",
+      "event_id": "Burn"
+    }
+  ],
+  "arcs": [
+    {
+      "source": "balances",
+      "target": "transfer",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "transfer",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "approve",
+      "target": "allowances",
+      "keys": [
+        "owner",
+        "spender"
+      ]
+    },
+    {
+      "source": "balances",
+      "target": "transferFrom",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "allowances",
+      "target": "transferFrom",
+      "keys": [
+        "from",
+        "caller"
+      ]
+    },
+    {
+      "source": "transferFrom",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "balances",
+      "keys": [
+        "to"
+      ]
+    },
+    {
+      "source": "mint",
+      "target": "totalSupply"
+    },
+    {
+      "source": "balances",
+      "target": "burn",
+      "keys": [
+        "from"
+      ]
+    },
+    {
+      "source": "totalSupply",
+      "target": "burn"
+    }
+  ],
+  "events": [
+    {
+      "id": "Transfer",
+      "signature": "Transfer(uint256,uint256,address,address,uint256)",
+      "topic": "0x2241a25efee990cbf41182c5b8b2a9e8ff1fcf955ae348d3978a44e371396c36",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "amount",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "Mint",
+      "signature": "Mint(uint256,uint256,address,uint256)",
+      "topic": "0xd9ebada3362b7013882590dab065144bb426bd677acedeff7bfe565c01d104f8",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "amount",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "Burn",
+      "signature": "Burn(uint256,uint256,address,uint256)",
+      "topic": "0xf425743f03337ed26b75c5a7d67af831219519d5494ba86024fd56f8270a197f",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "amount",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "id": "Approve",
+      "signature": "Approve(uint256,uint256,address,address,uint256)",
+      "topic": "0x8564182643cdabb02bdf8c75c713ba3ebc123121157e7998f0681b5d20de89aa",
+      "parameters": [
+        {
+          "name": "epoch",
+          "type": "uint256"
+        },
+        {
+          "name": "seq",
+          "type": "uint256"
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "spender",
+          "type": "address"
+        },
+        {
+          "name": "amount",
+          "type": "uint256"
+        }
+      ]
+    }
+  ]
+}
