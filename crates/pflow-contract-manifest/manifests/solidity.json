@@ -135,13 +135,13 @@
           "text": "if (!(roles[role][account])) revert PflowGuardFalse(1);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/AccessControl#interface:IAccessControl",
           "symbol": "AccessControl.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/AccessControl#interface:IERC165",
           "symbol": "AccessControl.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
@@ -595,19 +595,19 @@
           "text": "if (!(roles[role][account])) revert PflowGuardFalse(1);\nif (!(index == roleMemberPositions[role][account])) revert PflowGuardFalse(2);\nif (!(count == roleMemberCount[role])) revert PflowGuardFalse(3);\nif (!(int256(uint256(shift)) == _pflowSub(int256(uint256(roleMemberCount[role])), int256(uint256(index))))) revert PflowGuardFalse(4);\nif (!(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))) revert PflowGuardFalse(5);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/AccessControlEnumerable#interface:IAccessControl",
           "symbol": "AccessControlEnumerable.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/AccessControlEnumerable#interface:IAccessControlEnumerable",
           "symbol": "AccessControlEnumerable.supportsInterface",
           "text": "interfaceId == 0x5a05180f /* IAccessControlEnumerable */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/AccessControlEnumerable#interface:IERC165",
           "symbol": "AccessControlEnumerable.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
@@ -2441,13 +2441,13 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(vestOwners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(vestOwners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, vestOwners[tokenId]);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/Combined#interface:IAccessControl",
           "symbol": "Combined.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/Combined#interface:IERC165",
           "symbol": "Combined.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
@@ -2777,19 +2777,19 @@
           "text": "function vestTransferFrom(address from, address to, uint256 tokenId) public"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/Combined#view:decimals",
           "symbol": "Combined.decimals",
           "text": "function decimals() public view returns (uint8)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/Combined#view:name",
           "symbol": "Combined.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/Combined#view:symbol",
           "symbol": "Combined.symbol",
           "text": "function symbol() public view returns (string memory)"
@@ -3889,25 +3889,25 @@
           "text": "if (!(operator != address(0))) revert ERC1155InvalidOperator(operator);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1155#interface:IAccessControl",
           "symbol": "ERC1155.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1155#interface:IERC1155",
           "symbol": "ERC1155.supportsInterface",
           "text": "interfaceId == 0xd9b67a26 /* IERC1155 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1155#interface:IERC1155MetadataURI",
           "symbol": "ERC1155.supportsInterface",
           "text": "interfaceId == 0x0e89341c /* IERC1155MetadataURI */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1155#interface:IERC165",
           "symbol": "ERC1155.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
@@ -4015,7 +4015,7 @@
           "text": "function setApprovalForAll(address operator, bool approved) public"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1155#view:uri",
           "symbol": "ERC1155.uri",
           "text": "function uri(uint256 id) public view returns (string memory)"
@@ -4773,19 +4773,19 @@
           "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);\nif (!(from != address(0))) revert ERC20InvalidApprover(from);\nif (!(to != address(0))) revert ERC20InvalidReceiver(to);\nif (!(balances[from] >= value)) revert ERC20InsufficientBalance(from, balances[from], value);\nif (!(receiverAccepted)) revert ERC1363InvalidReceiver(to);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1363#interface:IAccessControl",
           "symbol": "ERC1363.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1363#interface:IERC1363",
           "symbol": "ERC1363.supportsInterface",
           "text": "interfaceId == 0xb0202a11 /* IERC1363 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1363#interface:IERC165",
           "symbol": "ERC1363.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
@@ -4899,19 +4899,19 @@
           "text": "function transferFromAndCall(address from, address to, uint256 value, bytes memory data) public returns (bool)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1363#view:decimals",
           "symbol": "ERC1363.decimals",
           "text": "function decimals() public view returns (uint8)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1363#view:name",
           "symbol": "ERC1363.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC1363#view:symbol",
           "symbol": "ERC1363.symbol",
           "text": "function symbol() public view returns (string memory)"
@@ -5514,13 +5514,13 @@
           "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);\nif (!(from != address(0))) revert ERC20InvalidApprover(from);\nif (!(to != address(0))) revert ERC20InvalidReceiver(to);\nif (!(balances[from] >= value)) revert ERC20InsufficientBalance(from, balances[from], value);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC20#interface:IAccessControl",
           "symbol": "ERC20.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC20#interface:IERC165",
           "symbol": "ERC20.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
@@ -5616,19 +5616,19 @@
           "text": "function transferFrom(address from, address to, uint256 value) public returns (bool)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC20#view:decimals",
           "symbol": "ERC20.decimals",
           "text": "function decimals() public view returns (uint8)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC20#view:name",
           "symbol": "ERC20.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC20#view:symbol",
           "symbol": "ERC20.symbol",
           "text": "function symbol() public view returns (string memory)"
@@ -6228,13 +6228,13 @@
           "text": "if (!(allowances[from][caller] >= value)) revert ERC20InsufficientAllowance(caller, allowances[from][caller], value);\nif (!(from != address(0))) revert ERC20InvalidApprover(from);\nif (!(to != address(0))) revert ERC20InvalidReceiver(to);\nif (!(balances[from] >= value)) revert ERC20InsufficientBalance(from, balances[from], value);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC2612#interface:IAccessControl",
           "symbol": "ERC2612.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC2612#interface:IERC165",
           "symbol": "ERC2612.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
@@ -6342,19 +6342,19 @@
           "text": "function transferFrom(address from, address to, uint256 value) public returns (bool)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC2612#view:decimals",
           "symbol": "ERC2612.decimals",
           "text": "function decimals() public view returns (uint8)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC2612#view:name",
           "symbol": "ERC2612.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC2612#view:symbol",
           "symbol": "ERC2612.symbol",
           "text": "function symbol() public view returns (string memory)"
@@ -7265,19 +7265,19 @@
           "text": "function withdraw(uint256 assets, address receiver, address shareOwner) public returns (uint256)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4626#view:decimals",
           "symbol": "ERC4626.decimals",
           "text": "function decimals() public view returns (uint8)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4626#view:name",
           "symbol": "ERC4626.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4626#view:symbol",
           "symbol": "ERC4626.symbol",
           "text": "function symbol() public view returns (string memory)"
@@ -8168,31 +8168,31 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(owners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(owners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, owners[tokenId]);\nif (!(currentExpires == userExpires[tokenId])) revert PflowGuardFalse(5);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#interface:IAccessControl",
           "symbol": "ERC4907.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#interface:IERC165",
           "symbol": "ERC4907.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#interface:IERC4907",
           "symbol": "ERC4907.supportsInterface",
           "text": "interfaceId == 0xad092b5c /* IERC4907 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#interface:IERC721",
           "symbol": "ERC4907.supportsInterface",
           "text": "interfaceId == 0x80ac58cd /* IERC721 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#interface:IERC721Metadata",
           "symbol": "ERC4907.supportsInterface",
           "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
@@ -8318,19 +8318,19 @@
           "text": "function transferFrom(address from, address to, uint256 tokenId) public"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#view:name",
           "symbol": "ERC4907.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#view:symbol",
           "symbol": "ERC4907.symbol",
           "text": "function symbol() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC4907#view:tokenURI",
           "symbol": "ERC4907.tokenURI",
           "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
@@ -9061,31 +9061,31 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(owners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(owners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, owners[tokenId]);\nif (!(!locked[tokenId])) revert PflowGuardFalse(5);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#interface:IAccessControl",
           "symbol": "ERC5192.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#interface:IERC165",
           "symbol": "ERC5192.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#interface:IERC5192",
           "symbol": "ERC5192.supportsInterface",
           "text": "interfaceId == 0xb45a3c0e /* IERC5192 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#interface:IERC721",
           "symbol": "ERC5192.supportsInterface",
           "text": "interfaceId == 0x80ac58cd /* IERC721 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#interface:IERC721Metadata",
           "symbol": "ERC5192.supportsInterface",
           "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
@@ -9199,19 +9199,19 @@
           "text": "function transferFrom(address from, address to, uint256 tokenId) public"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#view:name",
           "symbol": "ERC5192.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#view:symbol",
           "symbol": "ERC5192.symbol",
           "text": "function symbol() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5192#view:tokenURI",
           "symbol": "ERC5192.tokenURI",
           "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
@@ -10165,19 +10165,19 @@
           "text": "if (!(newOwner != address(0))) revert OwnableInvalidOwner(address(0));"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5725#interface:IERC165",
           "symbol": "ERC5725.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5725#interface:IERC721",
           "symbol": "ERC5725.supportsInterface",
           "text": "interfaceId == 0x80ac58cd /* IERC721 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5725#interface:IERC721Metadata",
           "symbol": "ERC5725.supportsInterface",
           "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
@@ -10321,19 +10321,19 @@
           "text": "function transferOwnership(address newOwner) public"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5725#view:name",
           "symbol": "ERC5725.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5725#view:symbol",
           "symbol": "ERC5725.symbol",
           "text": "function symbol() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC5725#view:tokenURI",
           "symbol": "ERC5725.tokenURI",
           "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
@@ -11062,25 +11062,25 @@
           "text": "if (!(to != address(0))) revert ERC721InvalidReceiver(to);\nif (!(owners[tokenId] != address(0))) revert ERC721NonexistentToken(tokenId);\nif (!(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])) revert ERC721InsufficientApproval(caller, tokenId);\nif (!(owners[tokenId] == from)) revert ERC721IncorrectOwner(from, tokenId, owners[tokenId]);"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC721#interface:IAccessControl",
           "symbol": "ERC721.supportsInterface",
           "text": "interfaceId == 0x7965db0b /* IAccessControl */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC721#interface:IERC165",
           "symbol": "ERC721.supportsInterface",
           "text": "interfaceId == 0x01ffc9a7 /* IERC165 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC721#interface:IERC721",
           "symbol": "ERC721.supportsInterface",
           "text": "interfaceId == 0x80ac58cd /* IERC721 */"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC721#interface:IERC721Metadata",
           "symbol": "ERC721.supportsInterface",
           "text": "interfaceId == 0x5b5e139f /* IERC721Metadata */"
@@ -11188,19 +11188,19 @@
           "text": "function transferFrom(address from, address to, uint256 tokenId) public"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC721#view:name",
           "symbol": "ERC721.name",
           "text": "function name() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC721#view:symbol",
           "symbol": "ERC721.symbol",
           "text": "function symbol() public view returns (string memory)"
         },
         {
-          "artifact_kind": "solidity.function",
+          "artifact_kind": "solidity.view",
           "element": "pflow/ERC721#view:tokenURI",
           "symbol": "ERC721.tokenURI",
           "text": "function tokenURI(uint256 tokenId) public view returns (string memory)"
@@ -12187,5 +12187,5 @@
     "source_repo": "pflow-xyz/pflow-rs"
   },
   "standards_sha256": "7bf2026829de1da4687435e9bedebd10fd7cfb27bff661a5420c382d44154c1f",
-  "version": 1.1
+  "version": 1.2
 }

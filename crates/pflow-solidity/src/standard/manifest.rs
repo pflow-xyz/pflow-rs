@@ -1,5 +1,5 @@
 //! pflow-solidity's realization manifest for the canonical standards, in
-//! the ontology's `pflow-contract-manifest` format, version 1.1
+//! the ontology's `pflow-contract-manifest` format, version 1.2
 //! (stackdump/ontology-pflow-xyz `docs/contract-manifest.md`): for every
 //! net element (`<net-id>#<kind>:<local>`, `standards::element_ids`) what
 //! the generated source realizes it with, read off the emitter as it emits
@@ -19,11 +19,18 @@ use super::Contract;
 /// The manifest format (ontology-pflow-xyz `docs/contract-manifest.md`).
 pub const FORMAT: &str = "pflow-contract-manifest";
 
-/// The format version these manifests are written in: 1.1, a JSON number,
-/// as the format spells it (`"version": 1.1`). It carries the 1.1 keys:
-/// views, interfaces, clause errors, `checked_by`, `contract`, the 1.1
-/// artifact kinds and vector results.
-pub const VERSION: f64 = 1.1;
+/// The format version the realization manifests are written in: 1.2, a
+/// JSON number, as the format spells it (`"version": 1.2`). It carries the
+/// 1.1 keys (`checked_by`, `contract`), the 1.1 artifact kinds and vector
+/// results, and the 1.2 artifact kind `solidity.view` (a view function: a
+/// declared view, or `supportsInterface` for an interface).
+pub const VERSION: f64 = 1.2;
+
+/// The format version of the standards dump: 1.1 (views, interfaces and
+/// clause errors). Format 1.2 adds artifact kinds only, which a standards
+/// dump has none of, so the dump stays 1.1 and its bytes (and the
+/// `standards_sha256` every backend's manifest names) do not move.
+pub const STANDARDS_VERSION: f64 = 1.1;
 
 /// The suite label of the vectors: [`vectors::suite`], read off the pinned
 /// conformance file (shared with the CEL manifest).

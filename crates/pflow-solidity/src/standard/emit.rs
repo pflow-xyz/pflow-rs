@@ -1460,7 +1460,7 @@ impl<'a> Gen<'a> {
             let _ = writeln!(b, "    {head} {{");
             self.real(
                 el(self.net, "view", &v.name),
-                "solidity.function",
+                "solidity.view",
                 format!("{name}.{}", v.name),
                 Some(head),
             );
@@ -1516,7 +1516,7 @@ impl<'a> Gen<'a> {
             for (i, line) in s.interfaces.iter().zip(&ids) {
                 self.real(
                     el(self.net, "interface", &i.name),
-                    "solidity.function",
+                    "solidity.view",
                     format!("{name}.supportsInterface"),
                     Some(line.clone()),
                 );

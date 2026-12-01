@@ -2,7 +2,8 @@
 //! contract graph (`ontology.pflow.xyz`, `generated/contracts.ttl`).
 //!
 //! The format is specified in the ontology repo's `docs/contract-manifest.md`
-//! (format `pflow-contract-manifest`, version 1.1). Two kinds of document:
+//! (format `pflow-contract-manifest`, version 1.2; the standards dump is
+//! still 1.1, since 1.2 adds only artifact kinds). Two kinds of document:
 //!
 //! - [`standards`]: every standard in the canonical list as a Petri net, cut
 //!   into elements (places, transitions, arcs, guards, guard clauses with
@@ -33,9 +34,10 @@ use pflow_tokenmodel::{acl, ArcType, Kind, Schema};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-/// The format and its version, shared with pflow-solidity's manifest:
-/// 1.1, written as the JSON number `1.1`.
-pub use pflow_solidity::standard::manifest::{FORMAT, VERSION};
+/// The format and its versions, shared with pflow-solidity's manifest: the
+/// realization manifests are 1.2 and the standards dump 1.1, written as JSON
+/// numbers.
+pub use pflow_solidity::standard::manifest::{FORMAT, STANDARDS_VERSION, VERSION};
 
 /// pflow-cel's conformance vectors, the file pflow-solidity pins.
 pub use pflow_solidity::standard::vectors::CONFORMANCE_JSON;
@@ -139,7 +141,7 @@ pub fn standards() -> Value {
     let standards: Vec<Value> = catalog().iter().map(standard).collect();
     json!({
         "format": FORMAT,
-        "version": VERSION,
+        "version": STANDARDS_VERSION,
         "kind": "standards",
         "provenance": {
             "builder": format!("pflow-contract-manifest {}", env!("CARGO_PKG_VERSION")),

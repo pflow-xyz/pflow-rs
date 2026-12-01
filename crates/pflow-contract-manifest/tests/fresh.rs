@@ -120,7 +120,10 @@ fn both_realization_manifests_name_one_suite_and_version() {
     let all = pflow_contract_manifest::all();
     for (name, body) in &all {
         let m: serde_json::Value = serde_json::from_str(body).unwrap();
-        assert_eq!(m["version"], serde_json::json!(1.1), "{name}");
+        // The standards dump is 1.1; format 1.2 adds artifact kinds only, so
+        // the realization manifests are 1.2.
+        let want = if name == &"standards.json" { 1.1 } else { 1.2 };
+        assert_eq!(m["version"], serde_json::json!(want), "{name}");
         assert_eq!(m["format"], "pflow-contract-manifest", "{name}");
         if name == &"standards.json" {
             continue;
