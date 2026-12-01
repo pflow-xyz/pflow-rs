@@ -1369,9 +1369,11 @@ dependencies = [
 name = "pflow-solidity"
 version = "0.3.0"
 dependencies = [
+ "hex",
  "pflow-metamodel",
  "pflow-tokenmodel",
  "serde_json",
+ "sha2",
  "thiserror",
 ]
 
