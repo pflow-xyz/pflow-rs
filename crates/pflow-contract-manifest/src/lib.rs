@@ -471,7 +471,9 @@ pub fn cel(standards_sha256: &str) -> Value {
             let pass = match (&got, e["valid"].as_bool().unwrap()) {
                 (Ok(()), true) => true,
                 (Err(v), false) => {
-                    v.kind.as_str() == e["violation"] && v.at == e["at"].as_str().unwrap_or("")
+                    v.kind.as_str() == e["violation"]
+                        && v.at == e["at"].as_str().unwrap_or("")
+                        && v.error == e["error"].as_str().unwrap_or("")
                 }
                 _ => false,
             };

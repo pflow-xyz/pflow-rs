@@ -264,17 +264,17 @@ Behaviour kept from Go that a model author should know about:
 | 1 | `pflow/Ownable` | 2/2 · 10/10 | pending | pending | 2/2 · 10/10 |
 | 2 | `pflow/AccessControl` | 3/3 · 10/10 | pending | pending | 3/3 · 10/10 |
 | 3 | `pflow/AccessControlEnumerable` | 3/3 · 10/10 | pending | pending | 3/3 · 10/10 |
-| 4 | `pflow/ERC20` | 8/8 · 20/20 | pending | pending | 8/8 · 20/20 |
-| 5 | `pflow/ERC721` | 9/9 · 21/23 (2 n/a) | pending | pending | 9/9 · 23/23 |
-| 6 | `pflow/ERC1155` | 10/10 · 26/30 (4 n/a) | pending | pending | 10/10 · 30/30 |
-| 7 | `pflow/ERC2612` | 9/9 · 20/22 (2 n/a) | pending | pending | 9/9 · 22/22 |
-| 8 | `pflow/ERC1363` | 11/11 · 23/26 (3 n/a) | pending | pending | 11/11 · 26/26 |
-| 9 | `pflow/ERC4626` | 11/11 · 26/28 (2 n/a) | pending | pending | 11/11 · 28/28 |
-| 10 | `pflow/ERC4907` | 10/10 · 21/23 (2 n/a) | pending | pending | 10/10 · 23/23 |
-| 11 | `pflow/ERC5192` | 9/9 · 21/23 (2 n/a) | pending | pending | 9/9 · 23/23 |
-| 12 | `pflow/ERC5725` | 11/11 · 23/28 (1 known, 4 n/a) | pending | pending | 11/11 · 28/28 |
-| 13 | `pflow/ZKPoll` | 6/6 · 24/25 (1 n/a) | pending | pending | 6/6 · 25/25 |
-| 14 | `pflow/Combined` | 31/31 · 52/63 (1 known, 10 n/a) | pending | pending | 31/31 · 63/63 |
+| 4 | `pflow/ERC20` | 8/8 · 25/25 | pending | pending | 8/8 · 25/25 |
+| 5 | `pflow/ERC721` | 9/9 · 27/29 (2 n/a) | pending | pending | 9/9 · 29/29 |
+| 6 | `pflow/ERC1155` | 10/10 · 31/35 (4 n/a) | pending | pending | 10/10 · 35/35 |
+| 7 | `pflow/ERC2612` | 9/9 · 26/28 (2 n/a) | pending | pending | 9/9 · 28/28 |
+| 8 | `pflow/ERC1363` | 11/11 · 30/33 (3 n/a) | pending | pending | 11/11 · 33/33 |
+| 9 | `pflow/ERC4626` | 11/11 · 33/35 (2 n/a) | pending | pending | 11/11 · 35/35 |
+| 10 | `pflow/ERC4907` | 10/10 · 27/29 (2 n/a) | pending | pending | 10/10 · 29/29 |
+| 11 | `pflow/ERC5192` | 9/9 · 26/28 (2 n/a) | pending | pending | 9/9 · 28/28 |
+| 12 | `pflow/ERC5725` | 11/11 · 29/33 (4 n/a) | pending | pending | 11/11 · 33/33 |
+| 13 | `pflow/ZKPoll` | 6/6 · 25/26 (1 n/a) | pending | pending | 6/6 · 26/26 |
+| 14 | `pflow/Combined` | 31/31 · 70/80 (10 n/a) | pending | pending | 31/31 · 80/80 |
 
 <!-- end parity table -->
 

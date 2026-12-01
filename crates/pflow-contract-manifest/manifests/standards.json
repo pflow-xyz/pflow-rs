@@ -480,7 +480,7 @@
       "title": "AccessControl: role-based access control"
     },
     {
-      "cid": "cid:551043773c538d906256fc1db52a105c710e520aef86d2433716213c4376934d",
+      "cid": "cid:1d048eb300df111c880064f022ee3277f7504b23447046f7faa54703016dbb8b",
       "elements": [
         {
           "clause": null,
@@ -521,6 +521,22 @@
           "source": "pflow/AccessControlEnumerable#transition:grantRole",
           "target": "pflow/AccessControlEnumerable#place:roleMemberCount",
           "value": "1",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "batch": false,
+          "id": "pflow/AccessControlEnumerable#arc:grantRole->roleMemberPositions",
+          "keys": [
+            "role",
+            "account"
+          ],
+          "kind": "arc",
+          "name": "grantRole->roleMemberPositions",
+          "refs": [],
+          "source": "pflow/AccessControlEnumerable#transition:grantRole",
+          "target": "pflow/AccessControlEnumerable#place:roleMemberPositions",
+          "value": "index",
           "weight": 1
         },
         {
@@ -615,6 +631,70 @@
           "source": "pflow/AccessControlEnumerable#place:roleMemberCount",
           "target": "pflow/AccessControlEnumerable#transition:revokeRole",
           "value": "1",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "batch": false,
+          "id": "pflow/AccessControlEnumerable#arc:roleMemberPositions->renounceRole",
+          "keys": [
+            "role",
+            "callerConfirmation"
+          ],
+          "kind": "arc",
+          "name": "roleMemberPositions->renounceRole",
+          "refs": [],
+          "source": "pflow/AccessControlEnumerable#place:roleMemberPositions",
+          "target": "pflow/AccessControlEnumerable#transition:renounceRole",
+          "value": "index",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "batch": false,
+          "id": "pflow/AccessControlEnumerable#arc:roleMemberPositions->renounceRole~2",
+          "keys": [
+            "role",
+            "moved"
+          ],
+          "kind": "arc",
+          "name": "roleMemberPositions->renounceRole~2",
+          "refs": [],
+          "source": "pflow/AccessControlEnumerable#place:roleMemberPositions",
+          "target": "pflow/AccessControlEnumerable#transition:renounceRole",
+          "value": "shift",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "batch": false,
+          "id": "pflow/AccessControlEnumerable#arc:roleMemberPositions->revokeRole",
+          "keys": [
+            "role",
+            "account"
+          ],
+          "kind": "arc",
+          "name": "roleMemberPositions->revokeRole",
+          "refs": [],
+          "source": "pflow/AccessControlEnumerable#place:roleMemberPositions",
+          "target": "pflow/AccessControlEnumerable#transition:revokeRole",
+          "value": "index",
+          "weight": 1
+        },
+        {
+          "arc_type": "normal",
+          "batch": false,
+          "id": "pflow/AccessControlEnumerable#arc:roleMemberPositions->revokeRole~2",
+          "keys": [
+            "role",
+            "moved"
+          ],
+          "kind": "arc",
+          "name": "roleMemberPositions->revokeRole~2",
+          "refs": [],
+          "source": "pflow/AccessControlEnumerable#place:roleMemberPositions",
+          "target": "pflow/AccessControlEnumerable#transition:revokeRole",
+          "value": "shift",
           "weight": 1
         },
         {
@@ -720,7 +800,7 @@
           "refs": []
         },
         {
-          "expr": "(roleMembers[role][index] == callerConfirmation)",
+          "expr": "(index == roleMemberPositions[role][callerConfirmation])",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/3",
           "index": 3,
@@ -738,12 +818,21 @@
           "refs": []
         },
         {
-          "expr": "(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))",
+          "expr": "(shift == (roleMemberCount[role] - index))",
           "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
           "id": "pflow/AccessControlEnumerable#clause:renounceRole/5",
           "index": 5,
           "kind": "clause",
           "name": "renounceRole/5",
+          "refs": []
+        },
+        {
+          "expr": "(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))",
+          "guard": "pflow/AccessControlEnumerable#guard:renounceRole",
+          "id": "pflow/AccessControlEnumerable#clause:renounceRole/6",
+          "index": 6,
+          "kind": "clause",
+          "name": "renounceRole/6",
           "refs": []
         },
         {
@@ -756,7 +845,7 @@
           "refs": []
         },
         {
-          "expr": "(roleMembers[role][index] == account)",
+          "expr": "(index == roleMemberPositions[role][account])",
           "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
           "id": "pflow/AccessControlEnumerable#clause:revokeRole/2",
           "index": 2,
@@ -774,12 +863,21 @@
           "refs": []
         },
         {
-          "expr": "(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))",
+          "expr": "(shift == (roleMemberCount[role] - index))",
           "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
           "id": "pflow/AccessControlEnumerable#clause:revokeRole/4",
           "index": 4,
           "kind": "clause",
           "name": "revokeRole/4",
+          "refs": []
+        },
+        {
+          "expr": "(((index == count) && (moved == address(0))) || ((index != count) && (moved == roleMembers[role][count])))",
+          "guard": "pflow/AccessControlEnumerable#guard:revokeRole",
+          "id": "pflow/AccessControlEnumerable#clause:revokeRole/5",
+          "index": 5,
+          "kind": "clause",
+          "name": "revokeRole/5",
           "refs": []
         },
         {
@@ -881,9 +979,10 @@
             "pflow/AccessControlEnumerable#clause:renounceRole/2",
             "pflow/AccessControlEnumerable#clause:renounceRole/3",
             "pflow/AccessControlEnumerable#clause:renounceRole/4",
-            "pflow/AccessControlEnumerable#clause:renounceRole/5"
+            "pflow/AccessControlEnumerable#clause:renounceRole/5",
+            "pflow/AccessControlEnumerable#clause:renounceRole/6"
           ],
-          "expr": "callerConfirmation == caller && hasRole(role, callerConfirmation) && roleMembers[role][index] == callerConfirmation && count == roleMemberCount[role] && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))",
+          "expr": "callerConfirmation == caller && hasRole(role, callerConfirmation) && index == roleMemberPositions[role][callerConfirmation] && count == roleMemberCount[role] && shift == roleMemberCount[role] - index && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))",
           "id": "pflow/AccessControlEnumerable#guard:renounceRole",
           "kind": "guard",
           "name": "renounceRole",
@@ -895,9 +994,10 @@
             "pflow/AccessControlEnumerable#clause:revokeRole/1",
             "pflow/AccessControlEnumerable#clause:revokeRole/2",
             "pflow/AccessControlEnumerable#clause:revokeRole/3",
-            "pflow/AccessControlEnumerable#clause:revokeRole/4"
+            "pflow/AccessControlEnumerable#clause:revokeRole/4",
+            "pflow/AccessControlEnumerable#clause:revokeRole/5"
           ],
-          "expr": "hasRole(role, account) && roleMembers[role][index] == account && count == roleMemberCount[role] && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))",
+          "expr": "hasRole(role, account) && index == roleMemberPositions[role][account] && count == roleMemberCount[role] && shift == roleMemberCount[role] - index && ((index == count && moved == address(0)) || (index != count && moved == roleMembers[role][count]))",
           "id": "pflow/AccessControlEnumerable#guard:revokeRole",
           "kind": "guard",
           "name": "revokeRole",
@@ -931,6 +1031,24 @@
           ],
           "state_kind": "data",
           "type": "map[bytes32]uint256"
+        },
+        {
+          "acl": false,
+          "exported": true,
+          "id": "pflow/AccessControlEnumerable#place:roleMemberPositions",
+          "initial": {
+            "0x0000000000000000000000000000000000000000000000000000000000000000": {
+              "$defaultAdmin": 1
+            }
+          },
+          "kind": "place",
+          "name": "roleMemberPositions",
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/access#AccessControlEnumerable-_roleMembers",
+            "https://docs.openzeppelin.com/contracts/5.x/api/utils#EnumerableSet-_positions"
+          ],
+          "state_kind": "data",
+          "type": "map[bytes32]map[address]uint256"
         },
         {
           "acl": true,
@@ -1027,7 +1145,7 @@
       "title": "AccessControlEnumerable: role-based access control with member enumeration"
     },
     {
-      "cid": "cid:184636d4c12f209133a0c552dda70ec02c9f98e9c059aa05a830af1238014fe1",
+      "cid": "cid:8792444c70493260ca0ee4dc61aac00f4dd2d134c1cc53f240fa22d8a3ac6214",
       "elements": [
         {
           "clause": null,
@@ -1383,32 +1501,36 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC20#guard:transferFrom",
           "id": "pflow/ERC20#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(from != address(0))",
           "guard": "pflow/ERC20#guard:transferFrom",
           "id": "pflow/ERC20#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
-          "expr": "(allowances[from][caller] >= value)",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC20#guard:transferFrom",
           "id": "pflow/ERC20#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
           ]
         },
         {
@@ -1418,7 +1540,9 @@
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientBalance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "sum(balances) == totalSupply",
@@ -1656,7 +1780,7 @@
             "pflow/ERC20#clause:transferFrom/3",
             "pflow/ERC20#clause:transferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value",
+          "expr": "allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value",
           "id": "pflow/ERC20#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -1880,7 +2004,7 @@
       "title": "ERC-20: Token Standard (OpenZeppelin ERC20 + ERC20Burnable, minting by MINTER_ROLE)"
     },
     {
-      "cid": "cid:c36d4fb601bc8de36d05043a8968e239a6fe9060c35258c56f204b1b5be85458",
+      "cid": "cid:db66138be37cd8cd0cb15f7096a30425074d3ed2b9ddcbc2c1213823952aee57",
       "elements": [
         {
           "clause": null,
@@ -2279,25 +2403,29 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC721#guard:burn",
           "id": "pflow/ERC721#clause:burn/1",
           "index": 1,
           "kind": "clause",
           "name": "burn/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
+          ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC721#guard:burn",
           "id": "pflow/ERC721#clause:burn/2",
           "index": 2,
           "kind": "clause",
           "name": "burn/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+          ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC721#guard:burn",
           "id": "pflow/ERC721#clause:burn/3",
           "index": 3,
@@ -2350,7 +2478,9 @@
           "index": 1,
           "kind": "clause",
           "name": "safeMint/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(owners[tokenId] == address(0))",
@@ -2370,50 +2500,52 @@
           "index": 3,
           "kind": "clause",
           "name": "safeMint/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "safeTransferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "safeTransferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "safeTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC721#guard:safeTransferFrom",
           "id": "pflow/ERC721#clause:safeTransferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "safeTransferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -2423,7 +2555,9 @@
           "index": 5,
           "kind": "clause",
           "name": "safeTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(operator != address(0))",
@@ -2437,47 +2571,47 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC721#guard:transferFrom",
           "id": "pflow/ERC721#clause:transferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -2674,7 +2808,7 @@
             "pflow/ERC721#clause:burn/2",
             "pflow/ERC721#clause:burn/3"
           ],
-          "expr": "from != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller])",
+          "expr": "owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from",
           "id": "pflow/ERC721#guard:burn",
           "kind": "guard",
           "name": "burn",
@@ -2736,7 +2870,7 @@
             "pflow/ERC721#clause:safeTransferFrom/4",
             "pflow/ERC721#clause:safeTransferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && receiverAccepted",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && receiverAccepted",
           "id": "pflow/ERC721#guard:safeTransferFrom",
           "kind": "guard",
           "name": "safeTransferFrom",
@@ -2761,7 +2895,7 @@
             "pflow/ERC721#clause:transferFrom/3",
             "pflow/ERC721#clause:transferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller])",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from",
           "id": "pflow/ERC721#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -3010,7 +3144,7 @@
       "title": "ERC-721: Non-Fungible Token Standard"
     },
     {
-      "cid": "cid:d9677a0f555b587ec04a6a18e808084d7e5ce52f43a90473e953dfbc221f9f24",
+      "cid": "cid:8c9a36c9774283aef2a9da29913c0d866c44bed933bf9d03285a93efe33b774d",
       "elements": [
         {
           "clause": null,
@@ -3333,22 +3467,26 @@
           "weight": 1
         },
         {
-          "expr": "(account != address(0))",
+          "expr": "((caller == account) || operatorApprovals[account][caller])",
           "guard": "pflow/ERC1155#guard:burn",
           "id": "pflow/ERC1155#clause:burn/1",
           "index": 1,
           "kind": "clause",
           "name": "burn/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
-          "expr": "((caller == account) || operatorApprovals[account][caller])",
+          "expr": "(account != address(0))",
           "guard": "pflow/ERC1155#guard:burn",
           "id": "pflow/ERC1155#clause:burn/2",
           "index": 2,
           "kind": "clause",
           "name": "burn/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
+          ]
         },
         {
           "expr": "(balances[id][account] >= value)",
@@ -3357,25 +3495,31 @@
           "index": 3,
           "kind": "clause",
           "name": "burn/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InsufficientBalance-address-uint256-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(account != address(0))",
+          "expr": "((caller == account) || operatorApprovals[account][caller])",
           "guard": "pflow/ERC1155#guard:burnBatch",
           "id": "pflow/ERC1155#clause:burnBatch/1",
           "index": 1,
           "kind": "clause",
           "name": "burnBatch/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
-          "expr": "((caller == account) || operatorApprovals[account][caller])",
+          "expr": "(account != address(0))",
           "guard": "pflow/ERC1155#guard:burnBatch",
           "id": "pflow/ERC1155#clause:burnBatch/2",
           "index": 2,
           "kind": "clause",
           "name": "burnBatch/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
+          ]
         },
         {
           "expr": "(len(ids) == len(values))",
@@ -3384,7 +3528,9 @@
           "index": 3,
           "kind": "clause",
           "name": "burnBatch/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidArrayLength-uint256-uint256-"
+          ]
         },
         {
           "expr": "(!hasRole(role, account))",
@@ -3402,7 +3548,9 @@
           "index": 1,
           "kind": "clause",
           "name": "mint/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "receiverAccepted",
@@ -3411,7 +3559,9 @@
           "index": 2,
           "kind": "clause",
           "name": "mint/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -3420,7 +3570,9 @@
           "index": 1,
           "kind": "clause",
           "name": "mintBatch/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(len(ids) == len(values))",
@@ -3429,7 +3581,9 @@
           "index": 2,
           "kind": "clause",
           "name": "mintBatch/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidArrayLength-uint256-uint256-"
+          ]
         },
         {
           "expr": "receiverAccepted",
@@ -3438,7 +3592,9 @@
           "index": 3,
           "kind": "clause",
           "name": "mintBatch/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(callerConfirmation == caller)",
@@ -3470,13 +3626,15 @@
           "refs": []
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "((caller == from) || operatorApprovals[from][caller])",
           "guard": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "id": "pflow/ERC1155#clause:safeBatchTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "safeBatchTransferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -3485,16 +3643,20 @@
           "index": 2,
           "kind": "clause",
           "name": "safeBatchTransferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "((caller == from) || operatorApprovals[from][caller])",
+          "expr": "(from != address(0))",
           "guard": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "id": "pflow/ERC1155#clause:safeBatchTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "safeBatchTransferFrom/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
+          ]
         },
         {
           "expr": "(len(ids) == len(values))",
@@ -3514,16 +3676,20 @@
           "index": 5,
           "kind": "clause",
           "name": "safeBatchTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "((caller == from) || operatorApprovals[from][caller])",
           "guard": "pflow/ERC1155#guard:safeTransferFrom",
           "id": "pflow/ERC1155#clause:safeTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "safeTransferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -3532,17 +3698,19 @@
           "index": 2,
           "kind": "clause",
           "name": "safeTransferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "((caller == from) || operatorApprovals[from][caller])",
+          "expr": "(from != address(0))",
           "guard": "pflow/ERC1155#guard:safeTransferFrom",
           "id": "pflow/ERC1155#clause:safeTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "safeTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
           ]
         },
         {
@@ -3563,7 +3731,9 @@
           "index": 5,
           "kind": "clause",
           "name": "safeTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(operator != address(0))",
@@ -3771,7 +3941,7 @@
             "pflow/ERC1155#clause:burn/2",
             "pflow/ERC1155#clause:burn/3"
           ],
-          "expr": "account != address(0) && (caller == account || operatorApprovals[account][caller]) && balances[id][account] >= value",
+          "expr": "(caller == account || operatorApprovals[account][caller]) && account != address(0) && balances[id][account] >= value",
           "id": "pflow/ERC1155#guard:burn",
           "kind": "guard",
           "name": "burn",
@@ -3784,7 +3954,7 @@
             "pflow/ERC1155#clause:burnBatch/2",
             "pflow/ERC1155#clause:burnBatch/3"
           ],
-          "expr": "account != address(0) && (caller == account || operatorApprovals[account][caller]) && len(ids) == len(values)",
+          "expr": "(caller == account || operatorApprovals[account][caller]) && account != address(0) && len(ids) == len(values)",
           "id": "pflow/ERC1155#guard:burnBatch",
           "kind": "guard",
           "name": "burnBatch",
@@ -3858,7 +4028,7 @@
             "pflow/ERC1155#clause:safeBatchTransferFrom/4",
             "pflow/ERC1155#clause:safeBatchTransferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && (caller == from || operatorApprovals[from][caller]) && len(ids) == len(values) && receiverAccepted",
+          "expr": "(caller == from || operatorApprovals[from][caller]) && to != address(0) && from != address(0) && len(ids) == len(values) && receiverAccepted",
           "id": "pflow/ERC1155#guard:safeBatchTransferFrom",
           "kind": "guard",
           "name": "safeBatchTransferFrom",
@@ -3873,7 +4043,7 @@
             "pflow/ERC1155#clause:safeTransferFrom/4",
             "pflow/ERC1155#clause:safeTransferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && (caller == from || operatorApprovals[from][caller]) && balances[id][from] >= value && receiverAccepted",
+          "expr": "(caller == from || operatorApprovals[from][caller]) && to != address(0) && from != address(0) && balances[id][from] >= value && receiverAccepted",
           "id": "pflow/ERC1155#guard:safeTransferFrom",
           "kind": "guard",
           "name": "safeTransferFrom",
@@ -4132,7 +4302,7 @@
       "title": "ERC-1155: Multi Token Standard"
     },
     {
-      "cid": "cid:0393a381367d4c4c118bcc73be70deca49d67b79c606709c4fd58e14a974b0cf",
+      "cid": "cid:ef2a4825b5c51c7fad23311d220ffdf18d28dc830f32cd9a7f348139e62891fa",
       "elements": [
         {
           "clause": null,
@@ -4495,7 +4665,7 @@
           ]
         },
         {
-          "expr": "signatureValid",
+          "expr": "(signer == owner)",
           "guard": "pflow/ERC2612#guard:permit",
           "id": "pflow/ERC2612#clause:permit/2",
           "index": 2,
@@ -4512,7 +4682,9 @@
           "index": 3,
           "kind": "clause",
           "name": "permit/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
           "expr": "(spender != address(0))",
@@ -4521,7 +4693,9 @@
           "index": 4,
           "kind": "clause",
           "name": "permit/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidSpender-address-"
+          ]
         },
         {
           "expr": "(current == allowances[owner][spender])",
@@ -4584,32 +4758,36 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC2612#guard:transferFrom",
           "id": "pflow/ERC2612#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(from != address(0))",
           "guard": "pflow/ERC2612#guard:transferFrom",
           "id": "pflow/ERC2612#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
-          "expr": "(allowances[from][caller] >= value)",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC2612#guard:transferFrom",
           "id": "pflow/ERC2612#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
           ]
         },
         {
@@ -4619,7 +4797,9 @@
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientBalance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "sum(balances) == totalSupply",
@@ -4823,7 +5003,7 @@
             "pflow/ERC2612#clause:permit/4",
             "pflow/ERC2612#clause:permit/5"
           ],
-          "expr": "now <= deadline && signatureValid && owner != address(0) && spender != address(0) && current == allowances[owner][spender]",
+          "expr": "now <= deadline && signer == owner && owner != address(0) && spender != address(0) && current == allowances[owner][spender]",
           "id": "pflow/ERC2612#guard:permit",
           "kind": "guard",
           "name": "permit",
@@ -4872,7 +5052,7 @@
             "pflow/ERC2612#clause:transferFrom/3",
             "pflow/ERC2612#clause:transferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value",
+          "expr": "allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value",
           "id": "pflow/ERC2612#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -5125,7 +5305,7 @@
       "title": "ERC-2612: Permit Extension for EIP-20 Signed Approvals"
     },
     {
-      "cid": "cid:587617645ad4c8faf2a8eee81420e6f419162aea9a1d9d3a9bf26504eaa99349",
+      "cid": "cid:f39702d9f2ebdb63c43ccac9b12a774c799598acb4c4f1959c616194e36a38ea",
       "elements": [
         {
           "clause": null,
@@ -5649,32 +5829,36 @@
           "refs": []
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC1363#guard:transferFrom",
           "id": "pflow/ERC1363#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(from != address(0))",
           "guard": "pflow/ERC1363#guard:transferFrom",
           "id": "pflow/ERC1363#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
-          "expr": "(allowances[from][caller] >= value)",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC1363#guard:transferFrom",
           "id": "pflow/ERC1363#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
           ]
         },
         {
@@ -5684,35 +5868,41 @@
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientBalance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFromAndCall/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(from != address(0))",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFromAndCall/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
-          "expr": "(allowances[from][caller] >= value)",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC1363#guard:transferFromAndCall",
           "id": "pflow/ERC1363#clause:transferFromAndCall/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFromAndCall/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
           ]
         },
         {
@@ -5722,7 +5912,9 @@
           "index": 4,
           "kind": "clause",
           "name": "transferFromAndCall/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientBalance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "receiverAccepted",
@@ -5995,7 +6187,7 @@
             "pflow/ERC1363#clause:transferFrom/3",
             "pflow/ERC1363#clause:transferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value",
+          "expr": "allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value",
           "id": "pflow/ERC1363#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -6010,7 +6202,7 @@
             "pflow/ERC1363#clause:transferFromAndCall/4",
             "pflow/ERC1363#clause:transferFromAndCall/5"
           ],
-          "expr": "from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value && receiverAccepted",
+          "expr": "allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value && receiverAccepted",
           "id": "pflow/ERC1363#guard:transferFromAndCall",
           "kind": "guard",
           "name": "transferFromAndCall",
@@ -6267,7 +6459,7 @@
       "title": "ERC-1363: Payable Token"
     },
     {
-      "cid": "cid:35d0e30c0749c93501ca6c47536dc09720d9d4b6a9db65788e90c6eb0a5aac73",
+      "cid": "cid:152803069f899f300e7d167af110ae4de0caa0940de9f81ad994c261d18e3080",
       "elements": [
         {
           "clause": null,
@@ -6805,7 +6997,9 @@
           "index": 1,
           "kind": "clause",
           "name": "deposit/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(shares == ((assets * (totalSupply + 1)) / (totalAssets + 1)))",
@@ -6832,7 +7026,9 @@
           "index": 1,
           "kind": "clause",
           "name": "mint/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(assets == (((shares * (totalAssets + 1)) + totalSupply) / (totalSupply + 1)))",
@@ -6844,21 +7040,12 @@
           "refs": []
         },
         {
-          "expr": "(receiver != address(0))",
+          "expr": "(shares <= maxRedeem)",
           "guard": "pflow/ERC4626#guard:redeem",
           "id": "pflow/ERC4626#clause:redeem/1",
           "index": 1,
           "kind": "clause",
           "name": "redeem/1",
-          "refs": []
-        },
-        {
-          "expr": "(shares <= maxRedeem)",
-          "guard": "pflow/ERC4626#guard:redeem",
-          "id": "pflow/ERC4626#clause:redeem/2",
-          "index": 2,
-          "kind": "clause",
-          "name": "redeem/2",
           "refs": [
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC4626-ERC4626ExceededMaxRedeem-address-uint256-uint256-"
           ]
@@ -6866,11 +7053,22 @@
         {
           "expr": "(assets == ((shares * (totalAssets + 1)) / (totalSupply + 1)))",
           "guard": "pflow/ERC4626#guard:redeem",
+          "id": "pflow/ERC4626#clause:redeem/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "redeem/2",
+          "refs": []
+        },
+        {
+          "expr": "((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))",
+          "guard": "pflow/ERC4626#guard:redeem",
           "id": "pflow/ERC4626#clause:redeem/3",
           "index": 3,
           "kind": "clause",
           "name": "redeem/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
@@ -6880,6 +7078,17 @@
           "kind": "clause",
           "name": "redeem/4",
           "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "pflow/ERC4626#guard:redeem",
+          "id": "pflow/ERC4626#clause:redeem/5",
+          "index": 5,
+          "kind": "clause",
+          "name": "redeem/5",
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -6904,32 +7113,36 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/ERC4626#guard:transferFrom",
           "id": "pflow/ERC4626#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(from != address(0))",
           "guard": "pflow/ERC4626#guard:transferFrom",
           "id": "pflow/ERC4626#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
-          "expr": "(allowances[from][caller] >= value)",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC4626#guard:transferFrom",
           "id": "pflow/ERC4626#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
           ]
         },
         {
@@ -6939,7 +7152,9 @@
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientBalance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "(newOwner != address(0))",
@@ -6953,21 +7168,12 @@
           ]
         },
         {
-          "expr": "(receiver != address(0))",
+          "expr": "(assets <= maxWithdraw)",
           "guard": "pflow/ERC4626#guard:withdraw",
           "id": "pflow/ERC4626#clause:withdraw/1",
           "index": 1,
           "kind": "clause",
           "name": "withdraw/1",
-          "refs": []
-        },
-        {
-          "expr": "(assets <= maxWithdraw)",
-          "guard": "pflow/ERC4626#guard:withdraw",
-          "id": "pflow/ERC4626#clause:withdraw/2",
-          "index": 2,
-          "kind": "clause",
-          "name": "withdraw/2",
           "refs": [
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC4626-ERC4626ExceededMaxWithdraw-address-uint256-uint256-"
           ]
@@ -6975,11 +7181,22 @@
         {
           "expr": "(shares == (((assets * (totalSupply + 1)) + totalAssets) / (totalAssets + 1)))",
           "guard": "pflow/ERC4626#guard:withdraw",
+          "id": "pflow/ERC4626#clause:withdraw/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "withdraw/2",
+          "refs": []
+        },
+        {
+          "expr": "((caller == shareOwner) || (allowances[shareOwner][caller] >= shares))",
+          "guard": "pflow/ERC4626#guard:withdraw",
           "id": "pflow/ERC4626#clause:withdraw/3",
           "index": 3,
           "kind": "clause",
           "name": "withdraw/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
@@ -6989,6 +7206,17 @@
           "kind": "clause",
           "name": "withdraw/4",
           "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "pflow/ERC4626#guard:withdraw",
+          "id": "pflow/ERC4626#clause:withdraw/5",
+          "index": 5,
+          "kind": "clause",
+          "name": "withdraw/5",
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "sum(assetBalances) + totalAssets == assetSupply",
@@ -7201,9 +7429,10 @@
             "pflow/ERC4626#clause:redeem/1",
             "pflow/ERC4626#clause:redeem/2",
             "pflow/ERC4626#clause:redeem/3",
-            "pflow/ERC4626#clause:redeem/4"
+            "pflow/ERC4626#clause:redeem/4",
+            "pflow/ERC4626#clause:redeem/5"
           ],
-          "expr": "receiver != address(0) && shares <= maxRedeem && assets == shares * (totalAssets + 1) / (totalSupply + 1) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares))",
+          "expr": "shares <= maxRedeem && assets == shares * (totalAssets + 1) / (totalSupply + 1) && (caller == shareOwner || allowances[shareOwner][caller] >= shares) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares)) && receiver != address(0)",
           "id": "pflow/ERC4626#guard:redeem",
           "kind": "guard",
           "name": "redeem",
@@ -7229,7 +7458,7 @@
             "pflow/ERC4626#clause:transferFrom/3",
             "pflow/ERC4626#clause:transferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value",
+          "expr": "allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value",
           "id": "pflow/ERC4626#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -7252,9 +7481,10 @@
             "pflow/ERC4626#clause:withdraw/1",
             "pflow/ERC4626#clause:withdraw/2",
             "pflow/ERC4626#clause:withdraw/3",
-            "pflow/ERC4626#clause:withdraw/4"
+            "pflow/ERC4626#clause:withdraw/4",
+            "pflow/ERC4626#clause:withdraw/5"
           ],
-          "expr": "receiver != address(0) && assets <= maxWithdraw && shares == (assets * (totalSupply + 1) + totalAssets) / (totalAssets + 1) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares))",
+          "expr": "assets <= maxWithdraw && shares == (assets * (totalSupply + 1) + totalAssets) / (totalAssets + 1) && (caller == shareOwner || allowances[shareOwner][caller] >= shares) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares)) && receiver != address(0)",
           "id": "pflow/ERC4626#guard:withdraw",
           "kind": "guard",
           "name": "withdraw",
@@ -7516,7 +7746,7 @@
       "title": "ERC-4626: Tokenized Vaults"
     },
     {
-      "cid": "cid:14577dafd0a0e0e068414831c272440a1992ba02cca60a0f3c004953742a1d73",
+      "cid": "cid:f0a10a6fbbad39d05c6dbdf6190676b52171b845f574eebfea77c438f8af8cb8",
       "elements": [
         {
           "clause": null,
@@ -8065,25 +8295,29 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:burn",
           "id": "pflow/ERC4907#clause:burn/1",
           "index": 1,
           "kind": "clause",
           "name": "burn/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
+          ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:burn",
           "id": "pflow/ERC4907#clause:burn/2",
           "index": 2,
           "kind": "clause",
           "name": "burn/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+          ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC4907#guard:burn",
           "id": "pflow/ERC4907#clause:burn/3",
           "index": 3,
@@ -8145,7 +8379,9 @@
           "index": 1,
           "kind": "clause",
           "name": "safeMint/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(owners[tokenId] == address(0))",
@@ -8165,50 +8401,52 @@
           "index": 3,
           "kind": "clause",
           "name": "safeMint/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "safeTransferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "safeTransferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "safeTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC4907#guard:safeTransferFrom",
           "id": "pflow/ERC4907#clause:safeTransferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "safeTransferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -8218,7 +8456,9 @@
           "index": 5,
           "kind": "clause",
           "name": "safeTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(currentExpires == userExpires[tokenId])",
@@ -8268,47 +8508,47 @@
           "refs": []
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC4907#guard:transferFrom",
           "id": "pflow/ERC4907#clause:transferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -8549,7 +8789,7 @@
             "pflow/ERC4907#clause:burn/3",
             "pflow/ERC4907#clause:burn/4"
           ],
-          "expr": "from != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && currentExpires == userExpires[tokenId]",
+          "expr": "owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && currentExpires == userExpires[tokenId]",
           "id": "pflow/ERC4907#guard:burn",
           "kind": "guard",
           "name": "burn",
@@ -8612,7 +8852,7 @@
             "pflow/ERC4907#clause:safeTransferFrom/5",
             "pflow/ERC4907#clause:safeTransferFrom/6"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && receiverAccepted && currentExpires == userExpires[tokenId]",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && receiverAccepted && currentExpires == userExpires[tokenId]",
           "id": "pflow/ERC4907#guard:safeTransferFrom",
           "kind": "guard",
           "name": "safeTransferFrom",
@@ -8651,7 +8891,7 @@
             "pflow/ERC4907#clause:transferFrom/4",
             "pflow/ERC4907#clause:transferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && currentExpires == userExpires[tokenId]",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && currentExpires == userExpires[tokenId]",
           "id": "pflow/ERC4907#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -8939,7 +9179,7 @@
       "title": "ERC-4907: Rental NFT, an Extension of EIP-721"
     },
     {
-      "cid": "cid:7c968429f47616b131f820e3459299106928d63f1062bac7dab322e87c4583c6",
+      "cid": "cid:92ba9d854e79a4713faad8ea8beddc3fe81ebe0fd2516fcf257200692d9bcfa2",
       "elements": [
         {
           "clause": null,
@@ -9368,25 +9608,29 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5192#guard:burn",
           "id": "pflow/ERC5192#clause:burn/1",
           "index": 1,
           "kind": "clause",
           "name": "burn/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
+          ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5192#guard:burn",
           "id": "pflow/ERC5192#clause:burn/2",
           "index": 2,
           "kind": "clause",
           "name": "burn/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+          ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5192#guard:burn",
           "id": "pflow/ERC5192#clause:burn/3",
           "index": 3,
@@ -9439,7 +9683,9 @@
           "index": 1,
           "kind": "clause",
           "name": "safeMint/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(owners[tokenId] == address(0))",
@@ -9459,50 +9705,52 @@
           "index": 3,
           "kind": "clause",
           "name": "safeMint/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "safeTransferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "safeTransferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "safeTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5192#guard:safeTransferFrom",
           "id": "pflow/ERC5192#clause:safeTransferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "safeTransferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -9512,7 +9760,9 @@
           "index": 5,
           "kind": "clause",
           "name": "safeTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(!locked[tokenId])",
@@ -9537,47 +9787,47 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5192#guard:transferFrom",
           "id": "pflow/ERC5192#clause:transferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -9792,23 +10042,6 @@
           "topic": ""
         },
         {
-          "id": "pflow/ERC5192#event:Unlocked",
-          "kind": "event",
-          "name": "Unlocked",
-          "params": [
-            {
-              "indexed": false,
-              "name": "tokenId",
-              "type": "uint256"
-            }
-          ],
-          "refs": [
-            "https://eips.ethereum.org/EIPS/eip-5192#specification"
-          ],
-          "signature": "Unlocked(uint256)",
-          "topic": ""
-        },
-        {
           "clauses": [
             "pflow/ERC5192#clause:approve/1",
             "pflow/ERC5192#clause:approve/2"
@@ -9826,7 +10059,7 @@
             "pflow/ERC5192#clause:burn/2",
             "pflow/ERC5192#clause:burn/3"
           ],
-          "expr": "from != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller])",
+          "expr": "owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from",
           "id": "pflow/ERC5192#guard:burn",
           "kind": "guard",
           "name": "burn",
@@ -9889,7 +10122,7 @@
             "pflow/ERC5192#clause:safeTransferFrom/5",
             "pflow/ERC5192#clause:safeTransferFrom/6"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && receiverAccepted && !locked[tokenId]",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && receiverAccepted && !locked[tokenId]",
           "id": "pflow/ERC5192#guard:safeTransferFrom",
           "kind": "guard",
           "name": "safeTransferFrom",
@@ -9915,7 +10148,7 @@
             "pflow/ERC5192#clause:transferFrom/4",
             "pflow/ERC5192#clause:transferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && !locked[tokenId]",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && !locked[tokenId]",
           "id": "pflow/ERC5192#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -10180,7 +10413,7 @@
       "title": "ERC-5192: Minimal Soulbound NFTs"
     },
     {
-      "cid": "cid:7cd43037f5142c774a552783e5d436376b392ff8e682a4fd018f54a8e38f1831",
+      "cid": "cid:9ad3baf0ce7a6ec2549672a0e8a5b95267590c7a08a1f356ea1e4a5e02c96c97",
       "elements": [
         {
           "clause": null,
@@ -10970,7 +11203,7 @@
           "refs": []
         },
         {
-          "expr": "(!revoked.revocable)",
+          "expr": "(revoked.end == schedules[tokenId].end)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/10",
           "index": 10,
@@ -10979,12 +11212,21 @@
           "refs": []
         },
         {
-          "expr": "(revoked.revokedAt == now)",
+          "expr": "(!revoked.revocable)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/11",
           "index": 11,
           "kind": "clause",
           "name": "revoke/11",
+          "refs": []
+        },
+        {
+          "expr": "(revoked.revokedAt == now)",
+          "guard": "pflow/ERC5725#guard:revoke",
+          "id": "pflow/ERC5725#clause:revoke/12",
+          "index": 12,
+          "kind": "clause",
+          "name": "revoke/12",
           "refs": []
         },
         {
@@ -11024,7 +11266,7 @@
           "refs": []
         },
         {
-          "expr": "(unvestedAmount == (schedules[tokenId].total - vestedAmount))",
+          "expr": "(vestedAmount >= claimed[tokenId])",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/6",
           "index": 6,
@@ -11033,7 +11275,7 @@
           "refs": []
         },
         {
-          "expr": "(revoked.total == vestedAmount)",
+          "expr": "(unvestedAmount == (schedules[tokenId].total - vestedAmount))",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/7",
           "index": 7,
@@ -11042,7 +11284,7 @@
           "refs": []
         },
         {
-          "expr": "(revoked.start == schedules[tokenId].start)",
+          "expr": "(revoked.total == vestedAmount)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/8",
           "index": 8,
@@ -11051,7 +11293,7 @@
           "refs": []
         },
         {
-          "expr": "(revoked.end == schedules[tokenId].end)",
+          "expr": "(revoked.start == schedules[tokenId].start)",
           "guard": "pflow/ERC5725#guard:revoke",
           "id": "pflow/ERC5725#clause:revoke/9",
           "index": 9,
@@ -11060,47 +11302,47 @@
           "refs": []
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "safeTransferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "safeTransferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "safeTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5725#guard:safeTransferFrom",
           "id": "pflow/ERC5725#clause:safeTransferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "safeTransferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -11110,7 +11352,9 @@
           "index": 5,
           "kind": "clause",
           "name": "safeTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(operator != address(0))",
@@ -11124,47 +11368,47 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(owners[tokenId] != address(0))",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(owners[tokenId] == from)",
+          "expr": "(((caller == owners[tokenId]) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[owners[tokenId]][caller])",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (tokenApprovals[tokenId] == caller)) || operatorApprovals[from][caller])",
+          "expr": "(owners[tokenId] == from)",
           "guard": "pflow/ERC5725#guard:transferFrom",
           "id": "pflow/ERC5725#clause:transferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -11416,9 +11660,10 @@
             "pflow/ERC5725#clause:revoke/8",
             "pflow/ERC5725#clause:revoke/9",
             "pflow/ERC5725#clause:revoke/10",
-            "pflow/ERC5725#clause:revoke/11"
+            "pflow/ERC5725#clause:revoke/11",
+            "pflow/ERC5725#clause:revoke/12"
           ],
-          "expr": "creators[tokenId] == caller && schedules[tokenId].revocable && schedules[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= schedules[tokenId].total && unvestedAmount == schedules[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == schedules[tokenId].start && revoked.end == schedules[tokenId].end && !revoked.revocable && revoked.revokedAt == now",
+          "expr": "creators[tokenId] == caller && schedules[tokenId].revocable && schedules[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= schedules[tokenId].total && vestedAmount >= claimed[tokenId] && unvestedAmount == schedules[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == schedules[tokenId].start && revoked.end == schedules[tokenId].end && !revoked.revocable && revoked.revokedAt == now",
           "id": "pflow/ERC5725#guard:revoke",
           "kind": "guard",
           "name": "revoke",
@@ -11433,7 +11678,7 @@
             "pflow/ERC5725#clause:safeTransferFrom/4",
             "pflow/ERC5725#clause:safeTransferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller]) && receiverAccepted",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from && receiverAccepted",
           "id": "pflow/ERC5725#guard:safeTransferFrom",
           "kind": "guard",
           "name": "safeTransferFrom",
@@ -11458,7 +11703,7 @@
             "pflow/ERC5725#clause:transferFrom/3",
             "pflow/ERC5725#clause:transferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && owners[tokenId] == from && (caller == from || tokenApprovals[tokenId] == caller || operatorApprovals[from][caller])",
+          "expr": "to != address(0) && owners[tokenId] != address(0) && (caller == owners[tokenId] || tokenApprovals[tokenId] == caller || operatorApprovals[owners[tokenId]][caller]) && owners[tokenId] == from",
           "id": "pflow/ERC5725#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -12386,7 +12631,7 @@
       "title": "ZKPoll: secret-ballot poll with Groth16-verified votes"
     },
     {
-      "cid": "cid:31e54768db8061b6f4011f2d9368d81804102cddae43735c375ab8ecac4fa882",
+      "cid": "cid:9b034fcd6a140a457acc6cddd91858581d9a432625e0a04c51fdeea7b0b198b5",
       "elements": [
         {
           "clause": null,
@@ -13873,22 +14118,26 @@
           "refs": []
         },
         {
-          "expr": "(account != address(0))",
+          "expr": "((caller == account) || tokenOperatorApprovals[account][caller])",
           "guard": "pflow/Combined#guard:tokenBurn",
           "id": "pflow/Combined#clause:tokenBurn/1",
           "index": 1,
           "kind": "clause",
           "name": "tokenBurn/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
-          "expr": "((caller == account) || tokenOperatorApprovals[account][caller])",
+          "expr": "(account != address(0))",
           "guard": "pflow/Combined#guard:tokenBurn",
           "id": "pflow/Combined#clause:tokenBurn/2",
           "index": 2,
           "kind": "clause",
           "name": "tokenBurn/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
+          ]
         },
         {
           "expr": "(tokenBalances[id][account] >= value)",
@@ -13897,25 +14146,31 @@
           "index": 3,
           "kind": "clause",
           "name": "tokenBurn/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InsufficientBalance-address-uint256-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(account != address(0))",
+          "expr": "((caller == account) || tokenOperatorApprovals[account][caller])",
           "guard": "pflow/Combined#guard:tokenBurnBatch",
           "id": "pflow/Combined#clause:tokenBurnBatch/1",
           "index": 1,
           "kind": "clause",
           "name": "tokenBurnBatch/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
-          "expr": "((caller == account) || tokenOperatorApprovals[account][caller])",
+          "expr": "(account != address(0))",
           "guard": "pflow/Combined#guard:tokenBurnBatch",
           "id": "pflow/Combined#clause:tokenBurnBatch/2",
           "index": 2,
           "kind": "clause",
           "name": "tokenBurnBatch/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
+          ]
         },
         {
           "expr": "(len(ids) == len(values))",
@@ -13924,7 +14179,9 @@
           "index": 3,
           "kind": "clause",
           "name": "tokenBurnBatch/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidArrayLength-uint256-uint256-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -13933,7 +14190,9 @@
           "index": 1,
           "kind": "clause",
           "name": "tokenMint/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "receiverAccepted",
@@ -13942,7 +14201,9 @@
           "index": 2,
           "kind": "clause",
           "name": "tokenMint/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -13951,7 +14212,9 @@
           "index": 1,
           "kind": "clause",
           "name": "tokenMintBatch/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(len(ids) == len(values))",
@@ -13960,7 +14223,9 @@
           "index": 2,
           "kind": "clause",
           "name": "tokenMintBatch/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidArrayLength-uint256-uint256-"
+          ]
         },
         {
           "expr": "receiverAccepted",
@@ -13969,16 +14234,20 @@
           "index": 3,
           "kind": "clause",
           "name": "tokenMintBatch/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "((caller == from) || tokenOperatorApprovals[from][caller])",
           "guard": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeBatchTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "tokenSafeBatchTransferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -13987,16 +14256,20 @@
           "index": 2,
           "kind": "clause",
           "name": "tokenSafeBatchTransferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "((caller == from) || tokenOperatorApprovals[from][caller])",
+          "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeBatchTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "tokenSafeBatchTransferFrom/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
+          ]
         },
         {
           "expr": "(len(ids) == len(values))",
@@ -14016,16 +14289,20 @@
           "index": 5,
           "kind": "clause",
           "name": "tokenSafeBatchTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "((caller == from) || tokenOperatorApprovals[from][caller])",
           "guard": "pflow/Combined#guard:tokenSafeTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "tokenSafeTransferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -14034,17 +14311,19 @@
           "index": 2,
           "kind": "clause",
           "name": "tokenSafeTransferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
-          "expr": "((caller == from) || tokenOperatorApprovals[from][caller])",
+          "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:tokenSafeTransferFrom",
           "id": "pflow/Combined#clause:tokenSafeTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "tokenSafeTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155MissingApprovalForAll-address-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidSender-address-"
           ]
         },
         {
@@ -14065,7 +14344,9 @@
           "index": 5,
           "kind": "clause",
           "name": "tokenSafeTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC1155#ERC1155-ERC1155InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(operator != address(0))",
@@ -14101,32 +14382,36 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(allowances[from][caller] >= value)",
           "guard": "pflow/Combined#guard:transferFrom",
           "id": "pflow/Combined#clause:transferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "transferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:transferFrom",
           "id": "pflow/Combined#clause:transferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "transferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
-          "expr": "(allowances[from][caller] >= value)",
+          "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:transferFrom",
           "id": "pflow/Combined#clause:transferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "transferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
           ]
         },
         {
@@ -14136,7 +14421,9 @@
           "index": 4,
           "kind": "clause",
           "name": "transferFrom/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientBalance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "(spender != address(0))",
@@ -14165,7 +14452,9 @@
           "index": 1,
           "kind": "clause",
           "name": "vaultDeposit/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(shares == ((assets * (vaultTotalSupply + 1)) / (vaultTotalAssets + 1)))",
@@ -14183,7 +14472,9 @@
           "index": 1,
           "kind": "clause",
           "name": "vaultMint/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(assets == (((shares * (vaultTotalAssets + 1)) + vaultTotalSupply) / (vaultTotalSupply + 1)))",
@@ -14195,21 +14486,12 @@
           "refs": []
         },
         {
-          "expr": "(receiver != address(0))",
+          "expr": "(shares <= maxRedeem)",
           "guard": "pflow/Combined#guard:vaultRedeem",
           "id": "pflow/Combined#clause:vaultRedeem/1",
           "index": 1,
           "kind": "clause",
           "name": "vaultRedeem/1",
-          "refs": []
-        },
-        {
-          "expr": "(shares <= maxRedeem)",
-          "guard": "pflow/Combined#guard:vaultRedeem",
-          "id": "pflow/Combined#clause:vaultRedeem/2",
-          "index": 2,
-          "kind": "clause",
-          "name": "vaultRedeem/2",
           "refs": [
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC4626-ERC4626ExceededMaxRedeem-address-uint256-uint256-"
           ]
@@ -14217,11 +14499,22 @@
         {
           "expr": "(assets == ((shares * (vaultTotalAssets + 1)) / (vaultTotalSupply + 1)))",
           "guard": "pflow/Combined#guard:vaultRedeem",
+          "id": "pflow/Combined#clause:vaultRedeem/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "vaultRedeem/2",
+          "refs": []
+        },
+        {
+          "expr": "((caller == shareOwner) || (vaultAllowances[shareOwner][caller] >= shares))",
+          "guard": "pflow/Combined#guard:vaultRedeem",
           "id": "pflow/Combined#clause:vaultRedeem/3",
           "index": 3,
           "kind": "clause",
           "name": "vaultRedeem/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
@@ -14231,6 +14524,17 @@
           "kind": "clause",
           "name": "vaultRedeem/4",
           "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "pflow/Combined#guard:vaultRedeem",
+          "id": "pflow/Combined#clause:vaultRedeem/5",
+          "index": 5,
+          "kind": "clause",
+          "name": "vaultRedeem/5",
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(to != address(0))",
@@ -14255,32 +14559,36 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(vaultAllowances[from][caller] >= value)",
           "guard": "pflow/Combined#guard:vaultTransferFrom",
           "id": "pflow/Combined#clause:vaultTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "vaultTransferFrom/1",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(from != address(0))",
           "guard": "pflow/Combined#guard:vaultTransferFrom",
           "id": "pflow/Combined#clause:vaultTransferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "vaultTransferFrom/2",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidApprover-address-"
+          ]
         },
         {
-          "expr": "(vaultAllowances[from][caller] >= value)",
+          "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:vaultTransferFrom",
           "id": "pflow/Combined#clause:vaultTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "vaultTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
           ]
         },
         {
@@ -14290,24 +14598,17 @@
           "index": 4,
           "kind": "clause",
           "name": "vaultTransferFrom/4",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientBalance-address-uint256-uint256-"
+          ]
         },
         {
-          "expr": "(receiver != address(0))",
+          "expr": "(assets <= maxWithdraw)",
           "guard": "pflow/Combined#guard:vaultWithdraw",
           "id": "pflow/Combined#clause:vaultWithdraw/1",
           "index": 1,
           "kind": "clause",
           "name": "vaultWithdraw/1",
-          "refs": []
-        },
-        {
-          "expr": "(assets <= maxWithdraw)",
-          "guard": "pflow/Combined#guard:vaultWithdraw",
-          "id": "pflow/Combined#clause:vaultWithdraw/2",
-          "index": 2,
-          "kind": "clause",
-          "name": "vaultWithdraw/2",
           "refs": [
             "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC4626-ERC4626ExceededMaxWithdraw-address-uint256-uint256-"
           ]
@@ -14315,11 +14616,22 @@
         {
           "expr": "(shares == (((assets * (vaultTotalSupply + 1)) + vaultTotalAssets) / (vaultTotalAssets + 1)))",
           "guard": "pflow/Combined#guard:vaultWithdraw",
+          "id": "pflow/Combined#clause:vaultWithdraw/2",
+          "index": 2,
+          "kind": "clause",
+          "name": "vaultWithdraw/2",
+          "refs": []
+        },
+        {
+          "expr": "((caller == shareOwner) || (vaultAllowances[shareOwner][caller] >= shares))",
+          "guard": "pflow/Combined#guard:vaultWithdraw",
           "id": "pflow/Combined#clause:vaultWithdraw/3",
           "index": 3,
           "kind": "clause",
           "name": "vaultWithdraw/3",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InsufficientAllowance-address-uint256-uint256-"
+          ]
         },
         {
           "expr": "(((caller == shareOwner) && (allowanceSpent == 0)) || ((caller != shareOwner) && (allowanceSpent == shares)))",
@@ -14329,6 +14641,17 @@
           "kind": "clause",
           "name": "vaultWithdraw/4",
           "refs": []
+        },
+        {
+          "expr": "(receiver != address(0))",
+          "guard": "pflow/Combined#guard:vaultWithdraw",
+          "id": "pflow/Combined#clause:vaultWithdraw/5",
+          "index": 5,
+          "kind": "clause",
+          "name": "vaultWithdraw/5",
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC20#ERC20-ERC20InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(vestOwners[tokenId] != address(0))",
@@ -14499,7 +14822,7 @@
           "refs": []
         },
         {
-          "expr": "(!revoked.revocable)",
+          "expr": "(revoked.end == vestSchedules[tokenId].end)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/10",
           "index": 10,
@@ -14508,12 +14831,21 @@
           "refs": []
         },
         {
-          "expr": "(revoked.revokedAt == now)",
+          "expr": "(!revoked.revocable)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/11",
           "index": 11,
           "kind": "clause",
           "name": "vestRevoke/11",
+          "refs": []
+        },
+        {
+          "expr": "(revoked.revokedAt == now)",
+          "guard": "pflow/Combined#guard:vestRevoke",
+          "id": "pflow/Combined#clause:vestRevoke/12",
+          "index": 12,
+          "kind": "clause",
+          "name": "vestRevoke/12",
           "refs": []
         },
         {
@@ -14553,7 +14885,7 @@
           "refs": []
         },
         {
-          "expr": "(unvestedAmount == (vestSchedules[tokenId].total - vestedAmount))",
+          "expr": "(vestedAmount >= vestClaimed[tokenId])",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/6",
           "index": 6,
@@ -14562,7 +14894,7 @@
           "refs": []
         },
         {
-          "expr": "(revoked.total == vestedAmount)",
+          "expr": "(unvestedAmount == (vestSchedules[tokenId].total - vestedAmount))",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/7",
           "index": 7,
@@ -14571,7 +14903,7 @@
           "refs": []
         },
         {
-          "expr": "(revoked.start == vestSchedules[tokenId].start)",
+          "expr": "(revoked.total == vestedAmount)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/8",
           "index": 8,
@@ -14580,7 +14912,7 @@
           "refs": []
         },
         {
-          "expr": "(revoked.end == vestSchedules[tokenId].end)",
+          "expr": "(revoked.start == vestSchedules[tokenId].start)",
           "guard": "pflow/Combined#guard:vestRevoke",
           "id": "pflow/Combined#clause:vestRevoke/9",
           "index": 9,
@@ -14589,47 +14921,47 @@
           "refs": []
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "vestSafeTransferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(vestOwners[tokenId] != address(0))",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "vestSafeTransferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(vestOwners[tokenId] == from)",
+          "expr": "(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "vestSafeTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[from][caller])",
+          "expr": "(vestOwners[tokenId] == from)",
           "guard": "pflow/Combined#guard:vestSafeTransferFrom",
           "id": "pflow/Combined#clause:vestSafeTransferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "vestSafeTransferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -14639,7 +14971,9 @@
           "index": 5,
           "kind": "clause",
           "name": "vestSafeTransferFrom/5",
-          "refs": []
+          "refs": [
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+          ]
         },
         {
           "expr": "(operator != address(0))",
@@ -14653,47 +14987,47 @@
           ]
         },
         {
-          "expr": "(from != address(0))",
+          "expr": "(to != address(0))",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/1",
           "index": 1,
           "kind": "clause",
           "name": "vestTransferFrom/1",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidSender-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
           ]
         },
         {
-          "expr": "(to != address(0))",
+          "expr": "(vestOwners[tokenId] != address(0))",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/2",
           "index": 2,
           "kind": "clause",
           "name": "vestTransferFrom/2",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InvalidReceiver-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721NonexistentToken-uint256-"
           ]
         },
         {
-          "expr": "(vestOwners[tokenId] == from)",
+          "expr": "(((caller == vestOwners[tokenId]) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[vestOwners[tokenId]][caller])",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/3",
           "index": 3,
           "kind": "clause",
           "name": "vestTransferFrom/3",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
           ]
         },
         {
-          "expr": "(((caller == from) || (vestTokenApprovals[tokenId] == caller)) || vestOperatorApprovals[from][caller])",
+          "expr": "(vestOwners[tokenId] == from)",
           "guard": "pflow/Combined#guard:vestTransferFrom",
           "id": "pflow/Combined#clause:vestTransferFrom/4",
           "index": 4,
           "kind": "clause",
           "name": "vestTransferFrom/4",
           "refs": [
-            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721InsufficientApproval-address-uint256-"
+            "https://docs.openzeppelin.com/contracts/5.x/api/token/ERC721#ERC721-ERC721IncorrectOwner-address-uint256-address-"
           ]
         },
         {
@@ -15279,7 +15613,7 @@
             "pflow/Combined#clause:tokenBurn/2",
             "pflow/Combined#clause:tokenBurn/3"
           ],
-          "expr": "account != address(0) && (caller == account || tokenOperatorApprovals[account][caller]) && tokenBalances[id][account] >= value",
+          "expr": "(caller == account || tokenOperatorApprovals[account][caller]) && account != address(0) && tokenBalances[id][account] >= value",
           "id": "pflow/Combined#guard:tokenBurn",
           "kind": "guard",
           "name": "tokenBurn",
@@ -15292,7 +15626,7 @@
             "pflow/Combined#clause:tokenBurnBatch/2",
             "pflow/Combined#clause:tokenBurnBatch/3"
           ],
-          "expr": "account != address(0) && (caller == account || tokenOperatorApprovals[account][caller]) && len(ids) == len(values)",
+          "expr": "(caller == account || tokenOperatorApprovals[account][caller]) && account != address(0) && len(ids) == len(values)",
           "id": "pflow/Combined#guard:tokenBurnBatch",
           "kind": "guard",
           "name": "tokenBurnBatch",
@@ -15332,7 +15666,7 @@
             "pflow/Combined#clause:tokenSafeBatchTransferFrom/4",
             "pflow/Combined#clause:tokenSafeBatchTransferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && (caller == from || tokenOperatorApprovals[from][caller]) && len(ids) == len(values) && receiverAccepted",
+          "expr": "(caller == from || tokenOperatorApprovals[from][caller]) && to != address(0) && from != address(0) && len(ids) == len(values) && receiverAccepted",
           "id": "pflow/Combined#guard:tokenSafeBatchTransferFrom",
           "kind": "guard",
           "name": "tokenSafeBatchTransferFrom",
@@ -15347,7 +15681,7 @@
             "pflow/Combined#clause:tokenSafeTransferFrom/4",
             "pflow/Combined#clause:tokenSafeTransferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && (caller == from || tokenOperatorApprovals[from][caller]) && tokenBalances[id][from] >= value && receiverAccepted",
+          "expr": "(caller == from || tokenOperatorApprovals[from][caller]) && to != address(0) && from != address(0) && tokenBalances[id][from] >= value && receiverAccepted",
           "id": "pflow/Combined#guard:tokenSafeTransferFrom",
           "kind": "guard",
           "name": "tokenSafeTransferFrom",
@@ -15384,7 +15718,7 @@
             "pflow/Combined#clause:transferFrom/3",
             "pflow/Combined#clause:transferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && allowances[from][caller] >= value && balances[from] >= value",
+          "expr": "allowances[from][caller] >= value && from != address(0) && to != address(0) && balances[from] >= value",
           "id": "pflow/Combined#guard:transferFrom",
           "kind": "guard",
           "name": "transferFrom",
@@ -15432,9 +15766,10 @@
             "pflow/Combined#clause:vaultRedeem/1",
             "pflow/Combined#clause:vaultRedeem/2",
             "pflow/Combined#clause:vaultRedeem/3",
-            "pflow/Combined#clause:vaultRedeem/4"
+            "pflow/Combined#clause:vaultRedeem/4",
+            "pflow/Combined#clause:vaultRedeem/5"
           ],
-          "expr": "receiver != address(0) && shares <= maxRedeem && assets == shares * (vaultTotalAssets + 1) / (vaultTotalSupply + 1) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares))",
+          "expr": "shares <= maxRedeem && assets == shares * (vaultTotalAssets + 1) / (vaultTotalSupply + 1) && (caller == shareOwner || vaultAllowances[shareOwner][caller] >= shares) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares)) && receiver != address(0)",
           "id": "pflow/Combined#guard:vaultRedeem",
           "kind": "guard",
           "name": "vaultRedeem",
@@ -15460,7 +15795,7 @@
             "pflow/Combined#clause:vaultTransferFrom/3",
             "pflow/Combined#clause:vaultTransferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && vaultAllowances[from][caller] >= value && vaultBalances[from] >= value",
+          "expr": "vaultAllowances[from][caller] >= value && from != address(0) && to != address(0) && vaultBalances[from] >= value",
           "id": "pflow/Combined#guard:vaultTransferFrom",
           "kind": "guard",
           "name": "vaultTransferFrom",
@@ -15472,9 +15807,10 @@
             "pflow/Combined#clause:vaultWithdraw/1",
             "pflow/Combined#clause:vaultWithdraw/2",
             "pflow/Combined#clause:vaultWithdraw/3",
-            "pflow/Combined#clause:vaultWithdraw/4"
+            "pflow/Combined#clause:vaultWithdraw/4",
+            "pflow/Combined#clause:vaultWithdraw/5"
           ],
-          "expr": "receiver != address(0) && assets <= maxWithdraw && shares == (assets * (vaultTotalSupply + 1) + vaultTotalAssets) / (vaultTotalAssets + 1) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares))",
+          "expr": "assets <= maxWithdraw && shares == (assets * (vaultTotalSupply + 1) + vaultTotalAssets) / (vaultTotalAssets + 1) && (caller == shareOwner || vaultAllowances[shareOwner][caller] >= shares) && ((caller == shareOwner && allowanceSpent == 0) || (caller != shareOwner && allowanceSpent == shares)) && receiver != address(0)",
           "id": "pflow/Combined#guard:vaultWithdraw",
           "kind": "guard",
           "name": "vaultWithdraw",
@@ -15550,9 +15886,10 @@
             "pflow/Combined#clause:vestRevoke/8",
             "pflow/Combined#clause:vestRevoke/9",
             "pflow/Combined#clause:vestRevoke/10",
-            "pflow/Combined#clause:vestRevoke/11"
+            "pflow/Combined#clause:vestRevoke/11",
+            "pflow/Combined#clause:vestRevoke/12"
           ],
-          "expr": "vestCreators[tokenId] == caller && vestSchedules[tokenId].revocable && vestSchedules[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= vestSchedules[tokenId].total && unvestedAmount == vestSchedules[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == vestSchedules[tokenId].start && revoked.end == vestSchedules[tokenId].end && !revoked.revocable && revoked.revokedAt == now",
+          "expr": "vestCreators[tokenId] == caller && vestSchedules[tokenId].revocable && vestSchedules[tokenId].revokedAt == 0 && now > 0 && vestedAmount <= vestSchedules[tokenId].total && vestedAmount >= vestClaimed[tokenId] && unvestedAmount == vestSchedules[tokenId].total - vestedAmount && revoked.total == vestedAmount && revoked.start == vestSchedules[tokenId].start && revoked.end == vestSchedules[tokenId].end && !revoked.revocable && revoked.revokedAt == now",
           "id": "pflow/Combined#guard:vestRevoke",
           "kind": "guard",
           "name": "vestRevoke",
@@ -15567,7 +15904,7 @@
             "pflow/Combined#clause:vestSafeTransferFrom/4",
             "pflow/Combined#clause:vestSafeTransferFrom/5"
           ],
-          "expr": "from != address(0) && to != address(0) && vestOwners[tokenId] == from && (caller == from || vestTokenApprovals[tokenId] == caller || vestOperatorApprovals[from][caller]) && receiverAccepted",
+          "expr": "to != address(0) && vestOwners[tokenId] != address(0) && (caller == vestOwners[tokenId] || vestTokenApprovals[tokenId] == caller || vestOperatorApprovals[vestOwners[tokenId]][caller]) && vestOwners[tokenId] == from && receiverAccepted",
           "id": "pflow/Combined#guard:vestSafeTransferFrom",
           "kind": "guard",
           "name": "vestSafeTransferFrom",
@@ -15592,7 +15929,7 @@
             "pflow/Combined#clause:vestTransferFrom/3",
             "pflow/Combined#clause:vestTransferFrom/4"
           ],
-          "expr": "from != address(0) && to != address(0) && vestOwners[tokenId] == from && (caller == from || vestTokenApprovals[tokenId] == caller || vestOperatorApprovals[from][caller])",
+          "expr": "to != address(0) && vestOwners[tokenId] != address(0) && (caller == vestOwners[tokenId] || vestTokenApprovals[tokenId] == caller || vestOperatorApprovals[vestOwners[tokenId]][caller]) && vestOwners[tokenId] == from",
           "id": "pflow/Combined#guard:vestTransferFrom",
           "kind": "guard",
           "name": "vestTransferFrom",

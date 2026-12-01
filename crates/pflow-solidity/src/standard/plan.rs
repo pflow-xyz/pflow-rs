@@ -110,8 +110,13 @@ pub struct Clause {
     /// Reads a callback binding: checked after the effect, when the hook
     /// has answered (OZ calls receiver hooks after the state change).
     pub deferred: bool,
-    /// The revert, as Solidity (`PflowGuardFalse(2)`).
+    /// The revert when no custom error is mapped, as Solidity
+    /// (`PflowGuardFalse(2)`).
     pub error: String,
+    /// The custom error the net maps the clause to
+    /// ([`pflow_tokenmodel::schema::Action::errors`]): OpenZeppelin's, with
+    /// its arguments as guard expressions.
+    pub oz: Option<pflow_tokenmodel::schema::ClauseError>,
 }
 
 #[derive(Debug, Clone)]
@@ -792,7 +797,6 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
 
     // Clauses.
     let cb_names: BTreeSet<&str> = callbacks.iter().map(|c| c.var.net.as_str()).collect();
-    let has_error = |name: &str| schema.errors.iter().any(|e| e.id == name);
     let mut clauses = Vec::new();
     if let Some(g) = &guard_ast {
         for (i, c) in g.conjuncts().into_iter().enumerate() {
@@ -804,25 +808,22 @@ pub fn plan(ctx: &Ctx, action: &Action) -> Result<ActionPlan, EmitError> {
                     i + 1
                 )));
             }
-            let text = c.to_string();
-            let error = if base == "transferOwnership"
-                && text == "(newOwner != address(0))"
-                && has_error("OwnableInvalidOwner")
-            {
-                "OwnableInvalidOwner(address(0))".to_string()
-            } else if base == "renounceRole"
-                && text == "(callerConfirmation == caller)"
-                && has_error("AccessControlBadConfirmation")
-            {
-                "AccessControlBadConfirmation()".to_string()
-            } else {
-                format!("PflowGuardFalse({})", i + 1)
-            };
+            let oz = action.errors.iter().find(|e| e.clause == i + 1).cloned();
+            if let Some(e) = &oz {
+                if !schema.errors.iter().any(|d| d.id == e.error) {
+                    return Err(err(format!(
+                        "clause {} maps undeclared error {}",
+                        i + 1,
+                        e.error
+                    )));
+                }
+            }
             clauses.push(Clause {
                 index: i + 1,
                 node: c.clone(),
                 deferred,
-                error,
+                error: format!("PflowGuardFalse({})", i + 1),
+                oz,
             });
         }
     }

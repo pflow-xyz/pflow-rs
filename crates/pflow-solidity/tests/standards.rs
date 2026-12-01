@@ -65,11 +65,12 @@ fn every_standard_emits() {
 }
 
 #[test]
-fn the_vectors_are_conformance_v2() {
+fn the_vectors_are_conformance_v3() {
     let got = hex::encode(Sha256::digest(vectors::CONFORMANCE_JSON.as_bytes()));
     assert_eq!(got, vectors::CONFORMANCE_SHA256);
     let doc: serde_json::Value = serde_json::from_str(vectors::CONFORMANCE_JSON).unwrap();
-    assert_eq!(doc["firings"].as_array().unwrap().len(), 415);
+    assert_eq!(doc["version"], 3);
+    assert_eq!(doc["firings"].as_array().unwrap().len(), 485);
 }
 
 #[test]
@@ -101,7 +102,9 @@ fn disagreements_are_exactly_the_known_ones() {
         disagree, known,
         "disagreements changed: update KNOWN_DISAGREEMENTS and say why"
     );
-    assert_eq!(total, 341, "every pflow/* vector is planned");
+    // Since v3 every view binding is the one the contract computes.
+    assert!(known.is_empty(), "v3 has no known disagreement");
+    assert_eq!(total, 411, "every pflow/* vector is planned");
     assert_eq!(inapplicable, 32);
 }
 
