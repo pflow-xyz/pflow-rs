@@ -590,10 +590,13 @@ impl<'a> Gen<'a> {
                 n("r"),
                 n("s")
             );
+            // OZ's ECDSA.recover also refuses an s in the upper half (a
+            // malleable signature).
             let _ = writeln!(
                 b,
-                "            {} = signer != address(0) && signer == {};",
+                "            {} = uint256({}) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0 && signer != address(0) && signer == {};",
                 sv.sol,
+                n("s"),
                 n("owner")
             );
             b.push_str("        }\n");

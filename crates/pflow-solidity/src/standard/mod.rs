@@ -162,5 +162,7 @@ pub fn write_project(dir: &std::path::Path) -> Result<String, Box<dyn std::error
     for (name, src) in differential::test_files()? {
         std::fs::write(dir.join("test").join(name), src)?;
     }
+    let (name, src) = differential::wrapper_tests();
+    std::fs::write(dir.join("test").join(name), src)?;
     Ok(report)
 }

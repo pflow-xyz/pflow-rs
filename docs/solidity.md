@@ -387,6 +387,15 @@ clause 2, before the effect would underflow) and `ERC5725/revoke/valid`
 `tests/standards.rs` fails if a listed vector agrees or an unlisted one
 disagrees.
 
+The harness bypasses the public functions, so `test/Wrappers.t.sol` checks
+them end to end. It signs a real EIP-712 permit with `vm.sign`, then checks
+that a replay, an expired deadline and a mirrored (high) `s` are refused,
+as OZ's `ECDSA` refuses one. It sends ERC-721 tokens to receivers that
+accept, answer wrongly and revert. It checks that an ERC-1363
+`transferAndCall` to an account without code is refused. And it runs
+ERC-4626 deposit, harvest and withdraw, and ERC-5725 create, claim and
+revoke, at the block time.
+
 ### OpenZeppelin differential
 
 `vendor/openzeppelin-contracts` is an unchanged subset of OpenZeppelin
