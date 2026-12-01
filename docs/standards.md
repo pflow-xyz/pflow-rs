@@ -455,3 +455,9 @@ ERC-1155 batch whose balance is short and whose receiver refuses, OZ's
 `_update` reverts `ERC1155InsufficientBalance` before it asks the receiver.
 That is the ruled divergence `receiver-before-balance` (solidity.md,
 *OpenZeppelin differential*).
+
+## Conformance v6: the net is the oracle
+
+The standards do not change; conformance version 6 adds bounded reachability
+traces with edge values, the net's derived P-invariants asserted after every
+step, and mutation kill attribution. See [conformance-v6.md](conformance-v6.md).
