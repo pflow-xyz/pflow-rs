@@ -167,6 +167,12 @@ What the gaps and findings mean:
   moves one token (bitwrap's rule, below). These models' `totalSupply`
   therefore counts `mint` calls, while balances move `amount`. The fix
   belongs in the model: `value: amount` on the `totalSupply` arcs.
+- **Constraints written with `forall` or `=>`** (go-pflow ERC-721's
+  `ownership`, ERC-1155's `conservation`) are outside the guard grammar, so
+  they are not checked here. pflow-cosmwasm reports that go-pflow's
+  ERC721Token breaks `ownership`: anyone can `setApprovalForAll` for
+  `address(0)` and then `transferFrom` an unminted token, and its value-less
+  balance arcs move `amount`, not 1.
 - **bitwrap's own `ERC721.sol`** (its Go output) fails the generated
   `test_burn_fires`: `owners[1]` is still set after `burn`. That is how
   difference 1 below was found.
@@ -259,4 +265,4 @@ These are separate repositories that compile the same schemas, sharing
 | `pflow-solidity` | EVM | this crate |
 | `pflow-cel` | CEL validation of proposed firings | `crates/pflow-cel` in this workspace |
 | `pflow-solana` | Solana (Anchor) | [pflow-xyz/pflow-solana](https://github.com/pflow-xyz/pflow-solana) |
-| `pflow-cosmwasm` | Cosmos (CosmWasm) | `pflow-xyz/pflow-cosmwasm` (in progress) |
+| `pflow-cosmwasm` | Cosmos (CosmWasm) | [pflow-xyz/pflow-cosmwasm](https://github.com/pflow-xyz/pflow-cosmwasm) |
