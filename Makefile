@@ -1,5 +1,5 @@
 # The npm package @pflow-xyz/pflow-wasm. Everything else here is plain cargo.
-.PHONY: engine-repro engine-repro-check engine-repro-hosts wasm-compose wasm-compose-test wasm-npm wasm-npm-test wasm-npm-publish wasm-mcp-engine wasm-mcp wasm-mcp-test wasm-mcp-crosscheck wasm-mcp-crosscheck-tools wasm-mcp-publish engine-npm engine-npm-test engine-npm-publish
+.PHONY: verify verify-solidity engine-repro engine-repro-check engine-repro-hosts wasm-compose wasm-compose-test wasm-npm wasm-npm-test wasm-npm-publish wasm-mcp-engine wasm-mcp wasm-mcp-test wasm-mcp-crosscheck wasm-mcp-crosscheck-tools wasm-mcp-publish engine-npm engine-npm-test engine-npm-publish
 
 # Must equal the wasm-bindgen dependency in crates/pflow-wasm/Cargo.toml.
 WASM_BINDGEN_VERSION := 0.2.129
@@ -160,8 +160,8 @@ engine-repro-hosts:
 GO_PFLOW ?= ../go-pflow
 CEL_VECTORS := crates/pflow-cel/testdata/conformance.json
 
-.PHONY: verify verify-cel cel-vectors
-verify: verify-cel
+.PHONY: verify verify-cel verify-solidity cel-vectors
+verify: verify-cel verify-solidity
 
 verify-cel:
 	cargo run -q -p pflow-cel --example gen_conformance | cmp - $(CEL_VECTORS)
@@ -176,3 +176,15 @@ verify-cel:
 cel-vectors:
 	cargo run -q -p pflow-cel --example gen_conformance > $(CEL_VECTORS)
 	sha256sum $(CEL_VECTORS)
+
+# pflow-solidity: generate every ERC example contract (and its production
+# variant) plus the Foundry tests the harness derives from each net, compile
+# them all with solc and run the tests. Needs Foundry (forge) on PATH; forge
+# downloads the pinned solc (0.8.28, foundry.toml) on first use.
+# crates/pflow-solidity/README.md and docs/solidity.md.
+SOLIDITY_VERIFY := target/solidity-verify
+verify-solidity:
+	rm -rf $(SOLIDITY_VERIFY)/src $(SOLIDITY_VERIFY)/test $(SOLIDITY_VERIFY)/production
+	cargo run -q --release -p pflow-solidity --example verify -- $(SOLIDITY_VERIFY)
+	forge build --root $(SOLIDITY_VERIFY) --contracts production
+	forge test --root $(SOLIDITY_VERIFY)

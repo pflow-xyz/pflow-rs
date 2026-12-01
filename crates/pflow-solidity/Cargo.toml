@@ -1,0 +1,20 @@
+[package]
+name = "pflow-solidity"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+description = "Solidity smart-contract codegen from pflow token-model schemas, with a Foundry harness that checks the contract against the net"
+keywords = ["petri-net", "solidity", "smart-contract", "codegen", "token-model"]
+categories = ["development-tools", "cryptography::cryptocurrencies"]
+
+[dependencies]
+pflow-tokenmodel = { path = "../pflow-tokenmodel", version = "0.3.0" }
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"
+pflow-metamodel = { path = "../pflow-metamodel", version = "0.3.0" }

@@ -78,6 +78,32 @@ jobs:
       - name: cel conformance vectors are generated
         run: cargo run -q -p pflow-cel --example gen_conformance | cmp - crates/pflow-cel/testdata/conformance.json
 
+  # pflow-solidity: every ERC example contract compiled with solc (pinned
+  # 0.8.28 in the generated foundry.toml) and the Foundry tests the harness
+  # derives from each net, through `make verify`; then the crate's own tests
+  # with forge required, so the forge test cannot silently skip.
+  solidity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
+
+      - name: make verify-solidity
+        run: make verify-solidity
+
+      - name: pflow-solidity tests (forge required)
+        run: PFLOW_SOLIDITY_REQUIRE_FORGE=1 cargo test -p pflow-solidity
+
+      - name: umbrella crate with the solidity feature
+        run: cargo check -p pflow --features solidity
+
   # The npm package @pflow-xyz/pflow-wasm: builds it, then holds what would be
   # published to its tests (no fetch from the default entry, the size budget, the
   # byte-exact SSA goldens through the optimized module, the README's snippet, a

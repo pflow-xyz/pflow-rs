@@ -1,0 +1,19 @@
++    uint256 public currentEpoch;
++    uint256 public count = 100;
+-    uint256 public count;
++    function increment() external {
++        count += 1;
+-    function increment(uint256 amount) external {
+-        count += amount;
++    function decrement() external {
+-    function decrement(uint256 amount, uint256 count) external {
++        count -= 1;
+-        count -= amount;
++    // WARNING: Remove these before deploying to mainnet.
+-    // WARNING: These functions are for local development/testing only.
+-    // NEVER deploy a contract with these functions to mainnet or any network with real value.
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the previous owner (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION
+-    /// @notice Restores the original owner from deployment (TESTING ONLY)
+-    /// @dev This is a backdoor for local Anvil testing - DO NOT USE IN PRODUCTION

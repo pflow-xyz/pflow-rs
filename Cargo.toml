@@ -7,6 +7,7 @@ members = [
     "crates/pflow-solver",
     "crates/pflow-learn",
     "crates/pflow-tokenmodel",
+    "crates/pflow-solidity",
     "crates/pflow-dsl",
     "crates/pflow-macros",
     "crates/pflow-zk",

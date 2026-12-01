@@ -21,6 +21,10 @@ pub use pflow_zk_arkworks as zk_arkworks;
 #[cfg(feature = "cel")]
 pub use pflow_cel as cel;
 
+// Solidity smart-contract codegen (behind a feature flag)
+#[cfg(feature = "solidity")]
+pub use pflow_solidity as solidity;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -47,7 +51,10 @@ mod tests {
 
         // At equilibrium: I near 0, R >> S
         assert!(final_state["I"] < 1.0, "I should be near 0");
-        assert!(final_state["R"] > 900.0, "Most population should be recovered");
+        assert!(
+            final_state["R"] > 900.0,
+            "Most population should be recovered"
+        );
     }
 
     #[test]
@@ -128,26 +135,14 @@ mod tests {
         let mut rt = tokenmodel::Runtime::new(schema);
 
         // Set up initial balance
-        rt.snapshot.set_data_map_value(
-            "balances",
-            "alice",
-            serde_json::Value::Number(1000.into()),
-        );
+        rt.snapshot
+            .set_data_map_value("balances", "alice", serde_json::Value::Number(1000.into()));
 
         // Execute a transfer
         let mut bindings = tokenmodel::Bindings::new();
-        bindings.insert(
-            "from".into(),
-            serde_json::Value::String("alice".into()),
-        );
-        bindings.insert(
-            "to".into(),
-            serde_json::Value::String("bob".into()),
-        );
-        bindings.insert(
-            "amount".into(),
-            serde_json::Value::Number(250.into()),
-        );
+        bindings.insert("from".into(), serde_json::Value::String("alice".into()));
+        bindings.insert("to".into(), serde_json::Value::String("bob".into()));
+        bindings.insert("amount".into(), serde_json::Value::Number(250.into()));
 
         rt.check_constraints = false; // No guard evaluator for this test
         rt.execute_with_bindings("transfer", &bindings).unwrap();
@@ -186,7 +181,11 @@ mod tests {
             .flow("p1", "t1")
             .must_schema();
 
-        assert_eq!(s1.cid(), s2.cid(), "CID should be deterministic regardless of insertion order");
+        assert_eq!(
+            s1.cid(),
+            s2.cid(),
+            "CID should be deterministic regardless of insertion order"
+        );
     }
 
     #[test]
@@ -232,7 +231,8 @@ mod tests {
 
     #[test]
     fn test_schema_macro_counter() {
-        let s = schema!(r#"(schema counter
+        let s = schema!(
+            r#"(schema counter
   (version v1.0.0)
   (states
     (state count :kind token :initial 5)
@@ -243,7 +243,8 @@ mod tests {
   (arcs
     (arc inc -> count)
   )
-)"#);
+)"#
+        );
 
         assert_eq!(s.name, "counter");
         assert_eq!(s.version, "v1.0.0");
@@ -260,7 +261,8 @@ mod tests {
 
     #[test]
     fn test_schema_macro_erc020() {
-        let s = schema!(r#"(schema ERC-020
+        let s = schema!(
+            r#"(schema ERC-020
   (version v1.0.0)
   (states
     (state balances :type map[address]uint256 :exported)
@@ -275,7 +277,8 @@ mod tests {
   (constraints
     (constraint conservation {sum(balances) == totalSupply})
   )
-)"#);
+)"#
+        );
 
         assert_eq!(s.name, "ERC-020");
         assert_eq!(s.version, "v1.0.0");
@@ -296,7 +299,8 @@ mod tests {
 
     #[test]
     fn test_schema_macro_runtime() {
-        let s = schema!(r#"(schema counter
+        let s = schema!(
+            r#"(schema counter
   (states
     (state ready :kind token :initial 3)
     (state done :kind token :initial 0)
@@ -308,7 +312,8 @@ mod tests {
     (arc ready -> process)
     (arc process -> done)
   )
-)"#);
+)"#
+        );
 
         let mut rt = tokenmodel::Runtime::new(s);
         assert_eq!(rt.tokens("ready"), 3);
@@ -336,9 +341,14 @@ mod tests {
 
         // Win patterns: 3 rows, 3 cols, 2 diags
         let win_patterns: [[usize; 3]; 8] = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8],
-            [0, 3, 6], [1, 4, 7], [2, 5, 8],
-            [0, 4, 8], [2, 4, 6],
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6],
         ];
 
         // Build analysis net (identical to zk_tictactoe example)
@@ -372,7 +382,10 @@ mod tests {
         let state = net.set_state(None);
         let rates = net.set_rates(None);
         let prob = Problem::new(net, state, [0.0, 200.0], rates).unwrap();
-        let opts = Options { dt: 0.5, ..Options::default_opts() };
+        let opts = Options {
+            dt: 0.5,
+            ..Options::default_opts()
+        };
         let eq_opts = EquilibriumOptions {
             tolerance: 1e-4,
             consecutive_steps: 3,
@@ -392,7 +405,11 @@ mod tests {
         }
         let mut values = [0.0f64; 9];
         for i in 0..9 {
-            assert!(raw[i] > 1e-10, "cell {} should have positive concentration", i);
+            assert!(
+                raw[i] > 1e-10,
+                "cell {} should have positive concentration",
+                i
+            );
             values[i] = 1.0 / raw[i];
         }
         let min_val = values.iter().copied().fold(f64::MAX, f64::min);
@@ -407,7 +424,9 @@ mod tests {
             assert!(
                 (values[i] - expected[i]).abs() < 0.1,
                 "cell {} value {:.2} != expected {:.1}",
-                i, values[i], expected[i]
+                i,
+                values[i],
+                expected[i]
             );
         }
 
@@ -416,15 +435,22 @@ mod tests {
         let center = values[4];
         let corner = values[0];
         let edge = values[1];
-        assert!(center > corner, "center ({:.2}) > corner ({:.2})", center, corner);
+        assert!(
+            center > corner,
+            "center ({:.2}) > corner ({:.2})",
+            center,
+            corner
+        );
         assert!(corner > edge, "corner ({:.2}) > edge ({:.2})", corner, edge);
         assert!(
             (center / edge - 2.0).abs() < 0.05,
-            "center:edge ratio should be 2:1 (got {:.3})", center / edge
+            "center:edge ratio should be 2:1 (got {:.3})",
+            center / edge
         );
         assert!(
             (corner / edge - 1.5).abs() < 0.05,
-            "corner:edge ratio should be 3:2 (got {:.3})", corner / edge
+            "corner:edge ratio should be 3:2 (got {:.3})",
+            corner / edge
         );
     }
 
@@ -435,7 +461,17 @@ mod tests {
         use pflow_solver::equilibrium::{solve_until_equilibrium, EquilibriumOptions};
         use pflow_solver::methods;
 
-        let hand_keys = ["hc", "pair", "twopair", "trips", "straight", "flush", "fullhouse", "quads", "stflush"];
+        let hand_keys = [
+            "hc",
+            "pair",
+            "twopair",
+            "trips",
+            "straight",
+            "flush",
+            "fullhouse",
+            "quads",
+            "stflush",
+        ];
         let drain_counts: [usize; 9] = [32, 24, 16, 12, 8, 5, 4, 2, 1];
 
         // Build hand analysis net (identical to zk_holdem example)
@@ -463,7 +499,10 @@ mod tests {
         let state = net.set_state(None);
         let rates = net.set_rates(None);
         let prob = Problem::new(net, state, [0.0, 200.0], rates).unwrap();
-        let opts = Options { dt: 0.5, ..Options::default_opts() };
+        let opts = Options {
+            dt: 0.5,
+            ..Options::default_opts()
+        };
         let eq_opts = EquilibriumOptions {
             tolerance: 1e-4,
             consecutive_steps: 3,
@@ -481,7 +520,11 @@ mod tests {
         }
 
         // Normalize by minimum
-        let min_val = values.iter().copied().filter(|&v| v > 1e-10).fold(f64::MAX, f64::min);
+        let min_val = values
+            .iter()
+            .copied()
+            .filter(|&v| v > 1e-10)
+            .fold(f64::MAX, f64::min);
         assert!(min_val > 1e-10, "all hand values should be positive");
         for v in &mut values {
             *v /= min_val;
@@ -489,14 +532,24 @@ mod tests {
 
         // Verify strict monotonic ordering: HC < Pair < 2P < 3K < Str < Flush < FH < 4K < SF
         let hand_names = [
-            "High Card", "One Pair", "Two Pair", "Three of a Kind",
-            "Straight", "Flush", "Full House", "Four of a Kind", "Straight Flush",
+            "High Card",
+            "One Pair",
+            "Two Pair",
+            "Three of a Kind",
+            "Straight",
+            "Flush",
+            "Full House",
+            "Four of a Kind",
+            "Straight Flush",
         ];
         for i in 0..8 {
             assert!(
                 values[i + 1] > values[i],
                 "{} ({:.2}) should be > {} ({:.2})",
-                hand_names[i + 1], values[i + 1], hand_names[i], values[i]
+                hand_names[i + 1],
+                values[i + 1],
+                hand_names[i],
+                values[i]
             );
         }
 
@@ -505,11 +558,13 @@ mod tests {
         // With HC=32 drains (min value=1.0) and SF=1 drain (max value=32.0)
         assert!(
             (values[8] - 32.0).abs() < 0.5,
-            "SF should be ~32.0 (got {:.2})", values[8]
+            "SF should be ~32.0 (got {:.2})",
+            values[8]
         );
         assert!(
             (values[0] - 1.0).abs() < 0.1,
-            "HC should be ~1.0 (got {:.2})", values[0]
+            "HC should be ~1.0 (got {:.2})",
+            values[0]
         );
     }
 
@@ -572,7 +627,10 @@ mod tests {
         let state = net.set_state(None);
         let rates = net.set_rates(None);
         let prob = Problem::new(net, state, [0.0, 200.0], rates).unwrap();
-        let opts = Options { dt: 0.5, ..Options::default_opts() };
+        let opts = Options {
+            dt: 0.5,
+            ..Options::default_opts()
+        };
         let eq_opts = EquilibriumOptions {
             tolerance: 1e-4,
             consecutive_steps: 3,
@@ -592,7 +650,11 @@ mod tests {
         }
         let mut values = [0.0f64; 25];
         for i in 0..25 {
-            assert!(raw[i] > 1e-10, "cell {} should have positive concentration", i);
+            assert!(
+                raw[i] > 1e-10,
+                "cell {} should have positive concentration",
+                i
+            );
             values[i] = 1.0 / raw[i];
         }
         let min_val = values.iter().copied().fold(f64::MAX, f64::min);
@@ -616,7 +678,9 @@ mod tests {
             assert!(
                 (values[i] - expected[i]).abs() < 0.1,
                 "cell {} value {:.2} != expected {:.1}",
-                i, values[i], expected[i]
+                i,
+                values[i],
+                expected[i]
             );
         }
 
@@ -624,15 +688,27 @@ mod tests {
         let center = values[12]; // (2,2)
         let diagonal = values[0]; // (0,0)
         let off_diag = values[1]; // (0,1)
-        assert!(center > diagonal, "center ({:.2}) > diagonal ({:.2})", center, diagonal);
-        assert!(diagonal > off_diag, "diagonal ({:.2}) > off-diagonal ({:.2})", diagonal, off_diag);
+        assert!(
+            center > diagonal,
+            "center ({:.2}) > diagonal ({:.2})",
+            center,
+            diagonal
+        );
+        assert!(
+            diagonal > off_diag,
+            "diagonal ({:.2}) > off-diagonal ({:.2})",
+            diagonal,
+            off_diag
+        );
         assert!(
             (center / off_diag - 2.0).abs() < 0.05,
-            "center:off-diag ratio should be 2:1 (got {:.3})", center / off_diag
+            "center:off-diag ratio should be 2:1 (got {:.3})",
+            center / off_diag
         );
         assert!(
             (diagonal / off_diag - 1.5).abs() < 0.05,
-            "diagonal:off-diag ratio should be 3:2 (got {:.3})", diagonal / off_diag
+            "diagonal:off-diag ratio should be 3:2 (got {:.3})",
+            diagonal / off_diag
         );
     }
 
@@ -649,12 +725,16 @@ mod tests {
         let mut win_patterns: Vec<[usize; 7]> = Vec::new();
         for r in 0..n {
             let mut row = [0usize; 7];
-            for c in 0..n { row[c] = r * n + c; }
+            for c in 0..n {
+                row[c] = r * n + c;
+            }
             win_patterns.push(row);
         }
         for c in 0..n {
             let mut col = [0usize; 7];
-            for r in 0..n { col[r] = r * n + c; }
+            for r in 0..n {
+                col[r] = r * n + c;
+            }
             win_patterns.push(col);
         }
         let mut diag1 = [0usize; 7];
@@ -698,7 +778,10 @@ mod tests {
         let state = net.set_state(None);
         let rates = net.set_rates(None);
         let prob = Problem::new(net, state, [0.0, 200.0], rates).unwrap();
-        let opts = Options { dt: 0.5, ..Options::default_opts() };
+        let opts = Options {
+            dt: 0.5,
+            ..Options::default_opts()
+        };
         let eq_opts = EquilibriumOptions {
             tolerance: 1e-4,
             consecutive_steps: 3,
@@ -718,7 +801,11 @@ mod tests {
         }
         let mut values = vec![0.0f64; n * n];
         for i in 0..n * n {
-            assert!(raw[i] > 1e-10, "cell {} should have positive concentration", i);
+            assert!(
+                raw[i] > 1e-10,
+                "cell {} should have positive concentration",
+                i
+            );
             values[i] = 1.0 / raw[i];
         }
         let min_val = values.iter().copied().fold(f64::MAX, f64::min);
@@ -729,8 +816,8 @@ mod tests {
         // Expected: center=2.0, 12 diagonal cells=1.5, 36 off-diagonal=1.0
         let mut expected = vec![1.0f64; n * n];
         for i in 0..n {
-            expected[i * n + i] = 1.5;             // main diagonal
-            expected[i * n + (n - 1 - i)] = 1.5;   // anti-diagonal
+            expected[i * n + i] = 1.5; // main diagonal
+            expected[i * n + (n - 1 - i)] = 1.5; // anti-diagonal
         }
         expected[3 * n + 3] = 2.0; // center on both diagonals
 
@@ -738,23 +825,37 @@ mod tests {
             assert!(
                 (values[i] - expected[i]).abs() < 0.1,
                 "cell {} value {:.2} != expected {:.1}",
-                i, values[i], expected[i]
+                i,
+                values[i],
+                expected[i]
             );
         }
 
         // Verify the strategic hierarchy
         let center = values[3 * n + 3];
-        let diagonal = values[0];       // (0,0)
-        let off_diag = values[1];       // (0,1)
-        assert!(center > diagonal, "center ({:.2}) > diagonal ({:.2})", center, diagonal);
-        assert!(diagonal > off_diag, "diagonal ({:.2}) > off-diagonal ({:.2})", diagonal, off_diag);
+        let diagonal = values[0]; // (0,0)
+        let off_diag = values[1]; // (0,1)
+        assert!(
+            center > diagonal,
+            "center ({:.2}) > diagonal ({:.2})",
+            center,
+            diagonal
+        );
+        assert!(
+            diagonal > off_diag,
+            "diagonal ({:.2}) > off-diagonal ({:.2})",
+            diagonal,
+            off_diag
+        );
         assert!(
             (center / off_diag - 2.0).abs() < 0.05,
-            "center:off-diag ratio should be 2:1 (got {:.3})", center / off_diag
+            "center:off-diag ratio should be 2:1 (got {:.3})",
+            center / off_diag
         );
         assert!(
             (diagonal / off_diag - 1.5).abs() < 0.05,
-            "diagonal:off-diag ratio should be 3:2 (got {:.3})", diagonal / off_diag
+            "diagonal:off-diag ratio should be 3:2 (got {:.3})",
+            diagonal / off_diag
         );
     }
 
@@ -827,7 +928,10 @@ mod tests {
         let state = net.set_state(None);
         let rates = net.set_rates(None);
         let prob = Problem::new(net, state, [0.0, 200.0], rates).unwrap();
-        let opts = Options { dt: 0.5, ..Options::default_opts() };
+        let opts = Options {
+            dt: 0.5,
+            ..Options::default_opts()
+        };
         let eq_opts = EquilibriumOptions {
             tolerance: 1e-4,
             consecutive_steps: 3,
@@ -848,11 +952,20 @@ mod tests {
         let mut values = vec![vec![0.0f64; cols]; rows];
         for r in 0..rows {
             for c in 0..cols {
-                assert!(raw[r][c] > 1e-10, "cell ({},{}) should have positive concentration", r, c);
+                assert!(
+                    raw[r][c] > 1e-10,
+                    "cell ({},{}) should have positive concentration",
+                    r,
+                    c
+                );
                 values[r][c] = 1.0 / raw[r][c];
             }
         }
-        let min_val = values.iter().flat_map(|row| row.iter()).copied().fold(f64::MAX, f64::min);
+        let min_val = values
+            .iter()
+            .flat_map(|row| row.iter())
+            .copied()
+            .fold(f64::MAX, f64::min);
         for r in 0..rows {
             for c in 0..cols {
                 values[r][c] /= min_val;
@@ -876,7 +989,11 @@ mod tests {
                 assert!(
                     (values[r][c] - expected).abs() < 0.15,
                     "cell ({},{}) value {:.3} != expected {:.3} (drain count {})",
-                    r, c, values[r][c], expected, expected_drains[r][c]
+                    r,
+                    c,
+                    values[r][c],
+                    expected,
+                    expected_drains[r][c]
                 );
             }
         }
@@ -897,17 +1014,27 @@ mod tests {
                     assert!(
                         values[r][3] >= values[r][c],
                         "center col ({},{}) {:.3} should >= ({},{}) {:.3}",
-                        r, 3, values[r][3], r, c, values[r][c]
+                        r,
+                        3,
+                        values[r][3],
+                        r,
+                        c,
+                        values[r][c]
                     );
                 }
             }
         }
 
         // Max:min ratio ≈ 13/3 ≈ 4.333
-        let max_val = values.iter().flat_map(|row| row.iter()).copied().fold(f64::MIN, f64::max);
+        let max_val = values
+            .iter()
+            .flat_map(|row| row.iter())
+            .copied()
+            .fold(f64::MIN, f64::max);
         assert!(
             (max_val - 13.0 / 3.0).abs() < 0.15,
-            "max:min ratio should be ~4.33 (got {:.3})", max_val
+            "max:min ratio should be ~4.33 (got {:.3})",
+            max_val
         );
     }
 
@@ -922,7 +1049,13 @@ mod tests {
 
         // Enumerate shortest top-to-bottom paths.
         // From (r, c), next step: (r+1, c-1) or (r+1, c), if column in bounds.
-        fn tb_paths(n: usize, r: usize, c: usize, path: &mut Vec<(usize, usize)>, all: &mut Vec<Vec<(usize, usize)>>) {
+        fn tb_paths(
+            n: usize,
+            r: usize,
+            c: usize,
+            path: &mut Vec<(usize, usize)>,
+            all: &mut Vec<Vec<(usize, usize)>>,
+        ) {
             path.push((r, c));
             if r == n - 1 {
                 all.push(path.clone());
@@ -937,7 +1070,13 @@ mod tests {
 
         // Enumerate shortest left-to-right paths.
         // From (r, c), next step: (r-1, c+1) or (r, c+1), if row in bounds.
-        fn lr_paths(n: usize, r: usize, c: usize, path: &mut Vec<(usize, usize)>, all: &mut Vec<Vec<(usize, usize)>>) {
+        fn lr_paths(
+            n: usize,
+            r: usize,
+            c: usize,
+            path: &mut Vec<(usize, usize)>,
+            all: &mut Vec<Vec<(usize, usize)>>,
+        ) {
             path.push((r, c));
             if c == n - 1 {
                 all.push(path.clone());
@@ -957,7 +1096,11 @@ mod tests {
         for r in 0..n {
             lr_paths(n, r, 0, &mut Vec::new(), &mut all_paths);
         }
-        assert_eq!(all_paths.len(), 96, "expected 48 TB + 48 LR = 96 shortest paths");
+        assert_eq!(
+            all_paths.len(),
+            96,
+            "expected 48 TB + 48 LR = 96 shortest paths"
+        );
 
         // Compute drain counts per cell from enumerated paths
         let mut drain_counts = vec![vec![0usize; n]; n];
@@ -980,7 +1123,8 @@ mod tests {
             for c in 0..n {
                 assert_eq!(
                     drain_counts[r][c], expected_drains[r][c],
-                    "drain count mismatch at ({},{})", r, c
+                    "drain count mismatch at ({},{})",
+                    r, c
                 );
             }
         }
@@ -1014,7 +1158,10 @@ mod tests {
         let state = net.set_state(None);
         let rates = net.set_rates(None);
         let prob = Problem::new(net, state, [0.0, 200.0], rates).unwrap();
-        let opts = Options { dt: 0.5, ..Options::default_opts() };
+        let opts = Options {
+            dt: 0.5,
+            ..Options::default_opts()
+        };
         let eq_opts = EquilibriumOptions {
             tolerance: 1e-4,
             consecutive_steps: 3,
@@ -1035,11 +1182,20 @@ mod tests {
         let mut values = vec![vec![0.0f64; n]; n];
         for r in 0..n {
             for c in 0..n {
-                assert!(raw[r][c] > 1e-10, "cell ({},{}) should have positive concentration", r, c);
+                assert!(
+                    raw[r][c] > 1e-10,
+                    "cell ({},{}) should have positive concentration",
+                    r,
+                    c
+                );
                 values[r][c] = 1.0 / raw[r][c];
             }
         }
-        let min_val = values.iter().flat_map(|row| row.iter()).copied().fold(f64::MAX, f64::min);
+        let min_val = values
+            .iter()
+            .flat_map(|row| row.iter())
+            .copied()
+            .fold(f64::MAX, f64::min);
         for r in 0..n {
             for c in 0..n {
                 values[r][c] /= min_val;
@@ -1054,14 +1210,28 @@ mod tests {
                 assert!(
                     (values[r][c] - expected).abs() < 0.1 * expected.max(1.0),
                     "cell ({},{}) value {:.3} != expected {:.3} (drain count {})",
-                    r, c, values[r][c], expected, expected_drains[r][c]
+                    r,
+                    c,
+                    values[r][c],
+                    expected,
+                    expected_drains[r][c]
                 );
             }
         }
 
         // Center cell (2,2) > near-corner (1,1) > corner (0,0)
-        assert!(values[2][2] > values[1][1], "center ({:.2}) > near-corner ({:.2})", values[2][2], values[1][1]);
-        assert!(values[1][1] > values[0][0], "near-corner ({:.2}) > corner ({:.2})", values[1][1], values[0][0]);
+        assert!(
+            values[2][2] > values[1][1],
+            "center ({:.2}) > near-corner ({:.2})",
+            values[2][2],
+            values[1][1]
+        );
+        assert!(
+            values[1][1] > values[0][0],
+            "near-corner ({:.2}) > corner ({:.2})",
+            values[1][1],
+            values[0][0]
+        );
 
         // 180° rotation symmetry: value[r][c] ≈ value[n-1-r][n-1-c]
         for r in 0..n {
@@ -1070,7 +1240,12 @@ mod tests {
                 assert!(
                     (values[r][c] - sym_val).abs() < 0.05 * values[r][c].max(1.0),
                     "symmetry: ({},{}) {:.3} != ({},{}) {:.3}",
-                    r, c, values[r][c], n - 1 - r, n - 1 - c, sym_val
+                    r,
+                    c,
+                    values[r][c],
+                    n - 1 - r,
+                    n - 1 - c,
+                    sym_val
                 );
             }
         }
@@ -1082,15 +1257,23 @@ mod tests {
             assert!(
                 (values[r][c] - center_val).abs() < 0.1 * center_val,
                 "anti-diagonal ({},{}) {:.3} should equal center {:.3}",
-                r, c, values[r][c], center_val
+                r,
+                c,
+                values[r][c],
+                center_val
             );
         }
 
         // Max:min ratio = 32/2 = 16
-        let max_val = values.iter().flat_map(|row| row.iter()).copied().fold(f64::MIN, f64::max);
+        let max_val = values
+            .iter()
+            .flat_map(|row| row.iter())
+            .copied()
+            .fold(f64::MIN, f64::max);
         assert!(
             (max_val - 16.0).abs() < 0.5,
-            "max:min ratio should be ~16.0 (got {:.3})", max_val
+            "max:min ratio should be ~16.0 (got {:.3})",
+            max_val
         );
     }
 
@@ -1109,7 +1292,8 @@ mod tests {
   )
 )"#;
 
-        let macro_schema = schema!(r#"(schema counter
+        let macro_schema = schema!(
+            r#"(schema counter
   (version v1.0.0)
   (states
     (state count :kind token :initial 5)
@@ -1120,7 +1304,8 @@ mod tests {
   (arcs
     (arc inc -> count)
   )
-)"#);
+)"#
+        );
         let runtime_schema = dsl::parse_schema(dsl_input).unwrap();
 
         assert_eq!(macro_schema.cid(), runtime_schema.cid());
