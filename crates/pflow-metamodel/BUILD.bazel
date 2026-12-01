@@ -1,0 +1,7 @@
+load("//bazel:rust.bzl", "workspace_crate")
+
+exports_files(["Cargo.toml"])
+
+# The library and its unit tests. Its integration tests (tests/search_*.rs)
+# need pflow-parser, which has no BUILD file yet: cargo runs them.
+workspace_crate(name = "pflow_metamodel")

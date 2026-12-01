@@ -1,0 +1,8 @@
+# Every backend's contract manifest for the ontology's contract graph
+# (ontology-pflow-xyz; docs/bazel.md, "Ontology regen as a target"):
+# @pflow_rs//manifests:all through the module dep.
+alias(
+    name = "all",
+    actual = "//crates/pflow-contract-manifest:manifests",
+    visibility = ["//visibility:public"],
+)

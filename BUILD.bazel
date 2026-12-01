@@ -1,0 +1,15 @@
+# The workspace's Cargo files, for crate_universe (MODULE.bazel), and the docs
+# pflow-contract-manifest's parity-table test reads. Crates without a
+# BUILD.bazel yet are listed in MODULE.bazel by path
+# (//:crates/<crate>/Cargo.toml); docs/bazel.md says which are covered.
+exports_files(
+    glob([
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/*/Cargo.toml",
+    ]) + [
+        "README.md",
+        "docs/solidity.md",
+    ],
+    visibility = ["//visibility:public"],
+)

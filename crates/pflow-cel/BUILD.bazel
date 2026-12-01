@@ -1,0 +1,80 @@
+load("//bazel:rust.bzl", "example_binary", "integration_test", "workspace_crate")
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "Cargo.toml",
+    "testdata/conformance.json",
+])
+
+workspace_crate(
+    name = "pflow_cel",
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+integration_test(
+    name = "api",
+    crate = ":pflow_cel",
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+# The whole file: its sha256 pin and that its nets are the shared schemas.
+integration_test(
+    name = "conformance",
+    crate = ":pflow_cel",
+    data = ["testdata/conformance.json"],
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+# The vectors themselves (guards, initial markings, firings), compiled once,
+# with no data: :conformance_vectors_all runs it on the whole file, and each
+# //backends/cel:<Name>_conformance on one net's slice
+# (CEL_CONFORMANCE_VECTORS). Carrying the whole file here would put it in
+# every per-net target's inputs, and one edit would re-run them all.
+integration_test(
+    name = "conformance_vectors",
+    crate = ":pflow_cel",
+    tags = ["manual"],
+)
+
+sh_test(
+    name = "conformance_vectors_all",
+    size = "small",
+    srcs = ["//bazel:run_with_env.sh"],
+    args = ["$(rootpath :conformance_vectors_test)"],
+    data = [
+        "testdata/conformance.json",
+        ":conformance_vectors_test",
+    ],
+    env = {"CEL_CONFORMANCE_VECTORS": "$(rootpath testdata/conformance.json)"},
+)
+
+# testdata/conformance.json, generated; :conformance_fresh holds the committed
+# file to it (cargo's CI step `gen_conformance | cmp`).
+example_binary(
+    name = "gen_conformance",
+    crate = ":pflow_cel",
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+genrule(
+    name = "conformance_generated",
+    outs = ["conformance.generated.json"],
+    cmd = "$(execpath :gen_conformance) > $@",
+    tools = [":gen_conformance"],
+)
+
+# Cuts conformance.json into per-net slices (//backends/cel:split).
+example_binary(
+    name = "conformance_split",
+    crate = ":pflow_cel",
+)
+
+diff_test(
+    name = "conformance_fresh",
+    failure_message = "testdata/conformance.json is stale: make cel-vectors, then update the sha256 pins",
+    file1 = "testdata/conformance.json",
+    file2 = ":conformance_generated",
+)

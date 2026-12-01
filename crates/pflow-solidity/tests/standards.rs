@@ -135,7 +135,12 @@ fn forge() -> Option<PathBuf> {
 #[test]
 fn foundry_project_passes() {
     let Some(forge) = forge() else { return };
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("solidity-standards");
+    // cargo sets CARGO_TARGET_TMPDIR for integration tests; Bazel does not
+    // (there, //backends/solidity runs these forge tests per standard).
+    let dir = option_env!("CARGO_TARGET_TMPDIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("solidity-standards");
     let _ = std::fs::remove_dir_all(&dir);
     standard::write_project(&dir).unwrap();
     let out = Command::new(&forge)

@@ -6,14 +6,12 @@ on:
   pull_request:
     branches: [main]
 
-# No Bazel here, and none planned (ROADMAP.md item 8): Cargo is the native
-# toolchain and nothing else in this ecosystem's Bazel investment
-# (go-pflow, sim-pflow-xyz, beats-bitwrap-io, bitwrap-io) targets Rust or
-# Julia. `cargo test --workspace` + `clippy` is the documented fallback
-# from go-pflow's own ROADMAP.md ("Honest costs") for a repo that isn't
-# getting the ecosystem-wide Bazel rollout. The 'goldens' job adds the lock
-# checks ROADMAP.md ground rule 2 requires (go-pflow.lock, pflow-xyz.lock,
-# docs.lock).
+# Cargo is the primary build: `cargo test --workspace` + clippy below. The
+# `bazel` job adds the hermetic per-target graph (docs/bazel.md): one target
+# per canonical standard x backend (CEL, Solidity with pinned solc and forge),
+# so a change to one standard re-verifies only what depends on it. The
+# 'goldens' job adds the lock checks ROADMAP.md ground rule 2 requires
+# (go-pflow.lock, pflow-xyz.lock, docs.lock).
 
 jobs:
   # ROADMAP.md ground rule 2 / Tracking: every vendored golden, input and
@@ -152,3 +150,49 @@ jobs:
       # touched code are visible in the job log either way.
       - name: clippy
         run: cargo clippy --workspace --all-targets || true
+
+  # The hermetic Bazel graph (docs/bazel.md): crate_universe from Cargo.lock,
+  # one target per standard x backend, solc 0.8.28 and Foundry v1.10.1
+  # sha256-pinned in MODULE.bazel (no foundry-toolchain or rust-toolchain
+  # step: Bazel downloads its own). Fails if MODULE.bazel.lock is stale.
+  bazel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Installs the Bazel version pinned in .bazelversion (via bazelisk) and
+      # caches bazelisk/repository/disk state across runs.
+      - uses: bazel-contrib/setup-bazel@0.19.0
+        with:
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+
+      # The shared bazel-remote cache, as go-pflow wires it. The .bazelrc
+      # default is read-only (--noremote_upload_local_results), so only a
+      # trusted push writes it; with no secret (fork PRs) it builds locally.
+      # --remote_local_fallback in .bazelrc means a cache outage never fails CI.
+      - name: Configure Bazel remote cache
+        env:
+          CACHE_USER: ${{ secrets.BAZEL_REMOTE_CACHE_USERNAME }}
+          CACHE_PASSWORD: ${{ secrets.BAZEL_REMOTE_CACHE_PASSWORD }}
+        run: |
+          if [ -z "$CACHE_PASSWORD" ]; then
+            echo "No remote-cache secret available: building without --config=remote."
+            echo "BAZEL_REMOTE=" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          umask 077
+          cat > "$HOME/.netrc" <<EOF
+          machine bazel.stackdump.com
+          login $CACHE_USER
+          password $CACHE_PASSWORD
+          EOF
+          FLAGS="--config=remote"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            FLAGS="$FLAGS --remote_upload_local_results"
+          fi
+          echo "BAZEL_REMOTE=$FLAGS" >> "$GITHUB_ENV"
+
+      - name: bazel test //...
+        run: bazel test --lockfile_mode=error $BAZEL_REMOTE //...

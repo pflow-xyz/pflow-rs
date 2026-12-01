@@ -1,0 +1,113 @@
+"""pflow-rs under Bazel (Bzlmod), alongside cargo.
+
+Cargo stays primary: Cargo.toml / Cargo.lock are the source of truth and
+`cargo test --workspace` keeps working untouched. Bazel adds hermetic
+per-target builds and tests over the canonical standards, one target per
+standard x backend (docs/bazel.md), so a change to one standard re-verifies
+only what depends on it.
+"""
+
+module(
+    name = "pflow_rs",
+    version = "0.3.0",
+)
+
+bazel_dep(name = "rules_rust", version = "0.75.0")
+bazel_dep(name = "bazel_skylib", version = "1.8.2")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+
+# The Rust toolchain. Pinned graph-wide (the same rules_rust and Rust in
+# pflow-rs, pflow-cosmwasm and pflow-solana) so actions share remote-cache
+# keys; 1.99.1 is pflow-cosmwasm's and pflow-solana's rust-toolchain.toml.
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.toolchain(
+    edition = "2021",
+    versions = ["1.99.1"],
+)
+use_repo(rust, "rust_toolchains")
+
+register_toolchains("@rust_toolchains//:all")
+
+# Third-party crates straight from Cargo.lock: crate_universe splices the
+# whole workspace (every member must be listed) and `@crates//:<name>` /
+# all_crate_deps() resolve to exactly the versions and features cargo uses.
+# Repin (after a Cargo.lock change) with `CARGO_BAZEL_REPIN=1 bazel mod tidy`;
+# MODULE.bazel.lock records the result, so CI fails on drift.
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
+crate.from_cargo(
+    name = "crates",
+    cargo_lockfile = "//:Cargo.lock",
+    manifests = [
+        "//:Cargo.toml",
+        "//crates/pflow-core:Cargo.toml",
+        "//crates/pflow-metamodel:Cargo.toml",
+        "//:crates/pflow-parser/Cargo.toml",
+        "//:crates/pflow-solver/Cargo.toml",
+        "//:crates/pflow-learn/Cargo.toml",
+        "//crates/pflow-tokenmodel:Cargo.toml",
+        "//crates/pflow-solidity:Cargo.toml",
+        "//:crates/pflow-dsl/Cargo.toml",
+        "//:crates/pflow-macros/Cargo.toml",
+        "//:crates/pflow-zk/Cargo.toml",
+        "//:crates/pflow-zk-arkworks/Cargo.toml",
+        "//:crates/pflow/Cargo.toml",
+        "//:crates/pflow-cli/Cargo.toml",
+        "//:crates/pflow-mcp/Cargo.toml",
+        "//:crates/pflow-tropical/Cargo.toml",
+        "//:crates/pflow-reachability/Cargo.toml",
+        "//:crates/pflow-validation/Cargo.toml",
+        "//:crates/pflow-verify/Cargo.toml",
+        "//:crates/pflow-compose/Cargo.toml",
+        "//:crates/pflow-eventlog/Cargo.toml",
+        "//:crates/pflow-mining/Cargo.toml",
+        "//:crates/pflow-results/Cargo.toml",
+        "//:crates/pflow-visualization/Cargo.toml",
+        "//:crates/pflow-wasm/Cargo.toml",
+        "//:crates/pflow-hosted/Cargo.toml",
+        "//:crates/pflow-artifact-engine/Cargo.toml",
+        "//:crates/pflow-engine/Cargo.toml",
+        "//crates/pflow-cel:Cargo.toml",
+        "//crates/pflow-contract-manifest:Cargo.toml",
+    ],
+)
+use_repo(crate, "crates")
+
+# ---- Solidity: solc and Foundry, sha256-pinned (//backends/solidity) ----
+http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+# solc 0.8.28, the version every generated foundry.toml pins. The linux sha256
+# is the one CI and go-pflow already pin; both are binaries.soliditylang.org's
+# list.json entries for 0.8.28.
+http_file(
+    name = "solc_linux_amd64",
+    downloaded_file_path = "solc",
+    executable = True,
+    sha256 = "9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25",
+    urls = ["https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.28+commit.7893614a"],
+)
+
+http_file(
+    name = "solc_macos",
+    downloaded_file_path = "solc",
+    executable = True,
+    sha256 = "81515b0e53deaa266d549545ccaac0a5a96e6d4e8201c77f673b2c710976d9ea",
+    urls = ["https://binaries.soliditylang.org/macosx-amd64/solc-macosx-amd64-v0.8.28+commit.7893614a"],
+)
+
+# Foundry v1.10.1 (CI's foundry-toolchain version). Run offline with the solc
+# above (bazel/forge_test.sh), so it never downloads a compiler.
+http_archive(
+    name = "foundry_linux_amd64",
+    build_file_content = 'exports_files(["forge"])',
+    sha256 = "577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc",
+    urls = ["https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_linux_amd64.tar.gz"],
+)
+
+http_archive(
+    name = "foundry_darwin_arm64",
+    build_file_content = 'exports_files(["forge"])',
+    sha256 = "c9b7a341c64bc707d61b020f22370060640a904c6e84324881b3f9fb434b9f88",
+    urls = ["https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_darwin_arm64.tar.gz"],
+)

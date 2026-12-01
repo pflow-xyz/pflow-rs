@@ -1,0 +1,36 @@
+# Bzlmod only (no legacy WORKSPACE), as in go-pflow.
+common --enable_bzlmod
+common --noenable_workspace
+
+# Quieter, more useful output.
+build --show_timestamps
+test --test_output=errors
+test --test_summary=terse
+
+# Keep building independent targets after a failure so we see the full picture.
+build --keep_going
+test --keep_going
+
+# Local cache so repeated builds are fast (one per repo).
+build --disk_cache=~/.cache/bazel-disk/pflow-rs
+
+# Actions see a fixed PATH, not the caller's.
+build --incompatible_strict_action_env
+
+# A shared laptop (gir: 8 cores, 31 GB, other builds beside this one): cap
+# Bazel's share. Opt in with --config=gir, or `build --config=gir` in
+# user.bazelrc (ignored by git).
+build:gir --jobs=6
+build:gir --local_resources=memory=HOST_RAM*.4
+build:gir --local_resources=cpu=HOST_CPUS*.5
+
+# Shared remote cache (opt-in: `bazel test --config=remote //...`), as in
+# go-pflow. Auth is read from ~/.netrc (machine bazel.stackdump.com); NEVER
+# commit credentials. Read-only by default so a non-sandboxed local result can
+# never poison the shared cache; only trusted CI pushes add
+# --remote_upload_local_results.
+build:remote --remote_cache=https://bazel.stackdump.com
+build:remote --remote_local_fallback
+build:remote --noremote_upload_local_results
+
+try-import %workspace%/user.bazelrc

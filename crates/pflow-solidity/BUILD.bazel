@@ -1,0 +1,79 @@
+load("//bazel:rust.bzl", "example_binary", "integration_test", "workspace_crate")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "Cargo.toml",
+    "README.md",
+])
+
+# vectors.rs include_str!s pflow-cel's conformance.json.
+workspace_crate(
+    name = "pflow_solidity",
+    compile_data = ["//crates/pflow-cel:testdata/conformance.json"],
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+integration_test(
+    name = "codegen",
+    crate = ":pflow_solidity",
+    data = ["//crates/pflow-tokenmodel:erc_fixtures"],
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+integration_test(
+    name = "harness",
+    crate = ":pflow_solidity",
+    data = ["//crates/pflow-tokenmodel:erc_fixtures"],
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+integration_test(
+    name = "parity",
+    crate = ":pflow_solidity",
+    data = glob([
+        "tests/fixtures/**",
+        "tests/parity/**",
+    ]) + ["//crates/pflow-tokenmodel:erc_fixtures"],
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+integration_test(
+    name = "standards",
+    crate = ":pflow_solidity",
+    deps = [
+        "//crates/pflow-metamodel:pflow_metamodel",
+        "//crates/pflow-tokenmodel:pflow_tokenmodel",
+    ],
+)
+
+# tests/forge.rs is not a Bazel target: it is the ERC examples' Foundry run,
+# which //backends/solidity:erc_examples_test does with the pinned forge and
+# solc (it reads CARGO_TARGET_TMPDIR and forge from PATH, both cargo's).
+
+# The OpenZeppelin 5.1.0 subset the differential tests import.
+filegroup(
+    name = "openzeppelin",
+    srcs = glob(["vendor/openzeppelin-contracts/**"]),
+)
+
+# The Foundry project of the ERC example contracts (make verify-solidity's
+# first half), written into the directory given.
+example_binary(
+    name = "verify",
+    crate = ":pflow_solidity",
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+# One canonical standard's .sol, harness and tests (//backends/solidity).
+example_binary(
+    name = "emit_standard",
+    crate = ":pflow_solidity",
+    deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
+)
+
+# foundry.toml and the cross-standard OpenZeppelin tests.
+example_binary(
+    name = "emit_shared",
+    crate = ":pflow_solidity",
+)

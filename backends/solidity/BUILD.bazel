@@ -1,0 +1,176 @@
+# The Solidity backend (pflow-solidity) over the canonical standards
+# (docs/bazel.md):
+#
+#   //backends/solidity:<Name>_codegen       src/<Name>.sol, its test harness and
+#                                            its conformance test, from
+#                                            //standards:<Name> and its vectors
+#   //backends/solidity:<Name>_conformance   forge test: that contract against
+#                                            its conformance vectors
+#   //backends/solidity:<Name>_test          forge test: the OpenZeppelin 5.1.0
+#                                            differential (Ownable,
+#                                            AccessControl, AccessControlEnumerable,
+#                                            ERC20)
+#   :views_test, :wrappers_test              the cross-standard OpenZeppelin
+#                                            tests (declared views; permit,
+#                                            receiver hooks, ERC-4626, ERC-5725)
+#   :erc_examples_test                       the ERC example contracts and their
+#                                            harness tests (make verify-solidity's
+#                                            first half)
+#
+# forge (Foundry v1.10.1) and solc 0.8.28 are sha256-pinned downloads
+# (MODULE.bazel), run offline with a clean HOME (//bazel:forge_test.sh):
+# hermetic. Each test lays out its own Foundry project from only the files it
+# needs, so one standard's change re-runs only its own targets.
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load(":solidity.bzl", "solidity_files")
+load("//standards:standards.bzl", "DIFFERENTIAL", "STANDARDS", "standard_id", "std_tags")
+
+package(default_visibility = ["//visibility:public"])
+
+_FORGE_ARGS = [
+    "$(rootpath //bazel:forge)",
+    "$(rootpath //bazel:solc)",
+]
+
+_FORGE_DATA = [
+    "//bazel:forge",
+    "//bazel:solc",
+]
+
+_OZ = "lib/openzeppelin-contracts=crates/pflow-solidity/vendor/openzeppelin-contracts"
+
+genrule(
+    name = "shared",
+    outs = [
+        "foundry.toml",
+        "Views.differential.t.sol",
+        "Wrappers.t.sol",
+    ],
+    cmd = "$(execpath //crates/pflow-solidity:emit_shared)" +
+          " --foundry-toml $(location foundry.toml)" +
+          " --views $(location Views.differential.t.sol)" +
+          " --wrappers $(location Wrappers.t.sol)",
+    tools = ["//crates/pflow-solidity:emit_shared"],
+)
+
+[
+    genrule(
+        name = s + "_codegen",
+        srcs = [
+            "//standards:" + s,
+            "//backends/cel:vectors/%s.json" % s,
+        ],
+        outs = solidity_files(s).values(),
+        cmd = "$(execpath //crates/pflow-solidity:emit_standard) %s" % standard_id(s) +
+              " --standard $(location //standards:%s)" % s +
+              " --vectors $(location //backends/cel:vectors/%s.json)" % s +
+              "".join([" --%s $(location %s)" % (k, v) for k, v in solidity_files(s).items()]),
+        tags = std_tags(s, "solidity"),
+        tools = ["//crates/pflow-solidity:emit_standard"],
+    )
+    for s in STANDARDS
+]
+
+[
+    sh_test(
+        name = s + "_conformance",
+        size = "medium",
+        srcs = ["//bazel:forge_test.sh"],
+        args = _FORGE_ARGS + [
+            "foundry.toml=$(rootpath :foundry.toml)",
+            "src/%s.sol=$(rootpath %s)" % (s, solidity_files(s)["sol"]),
+            "test/%sHarness.sol=$(rootpath %s)" % (s, solidity_files(s)["harness"]),
+            "test/%s.conformance.t.sol=$(rootpath %s)" % (s, solidity_files(s)["conformance"]),
+        ],
+        data = _FORGE_DATA + [
+            ":foundry.toml",
+            solidity_files(s)["sol"],
+            solidity_files(s)["harness"],
+            solidity_files(s)["conformance"],
+        ],
+        tags = ["conformance"] + std_tags(s, "solidity"),
+    )
+    for s in STANDARDS
+]
+
+[
+    sh_test(
+        name = s + "_test",
+        size = "medium",
+        srcs = ["//bazel:forge_test.sh"],
+        args = _FORGE_ARGS + [
+            "foundry.toml=$(rootpath :foundry.toml)",
+            _OZ,
+            "src/%s.sol=$(rootpath %s)" % (s, solidity_files(s)["sol"]),
+            "test/%s.differential.t.sol=$(rootpath %s)" % (s, solidity_files(s)["differential"]),
+        ],
+        data = _FORGE_DATA + [
+            ":foundry.toml",
+            "//crates/pflow-solidity:openzeppelin",
+            solidity_files(s)["sol"],
+            solidity_files(s)["differential"],
+        ],
+        tags = ["differential"] + std_tags(s, "solidity"),
+    )
+    for s in DIFFERENTIAL
+]
+
+# The standards each cross-standard test imports (from ../src/<Name>.sol).
+_VIEWS = ["AccessControl", "AccessControlEnumerable", "ERC20", "ERC721", "ERC1155", "ERC1363", "ERC4907", "ERC5192"]
+
+_WRAPPERS = ["ERC721", "ERC2612", "ERC1363", "ERC4626", "ERC5725"]
+
+sh_test(
+    name = "views_test",
+    size = "medium",
+    srcs = ["//bazel:forge_test.sh"],
+    args = _FORGE_ARGS + [
+        "foundry.toml=$(rootpath :foundry.toml)",
+        _OZ,
+        "test/Views.differential.t.sol=$(rootpath :Views.differential.t.sol)",
+    ] + ["src/%s.sol=$(rootpath %s)" % (s, solidity_files(s)["sol"]) for s in _VIEWS],
+    data = _FORGE_DATA + [
+        ":foundry.toml",
+        ":Views.differential.t.sol",
+        "//crates/pflow-solidity:openzeppelin",
+    ] + [solidity_files(s)["sol"] for s in _VIEWS],
+    tags = ["differential", "backend:solidity"] + ["std:" + s for s in _VIEWS],
+)
+
+sh_test(
+    name = "wrappers_test",
+    size = "medium",
+    srcs = ["//bazel:forge_test.sh"],
+    args = _FORGE_ARGS + [
+        "foundry.toml=$(rootpath :foundry.toml)",
+        "test/Wrappers.t.sol=$(rootpath :Wrappers.t.sol)",
+    ] + ["src/%s.sol=$(rootpath %s)" % (s, solidity_files(s)["sol"]) for s in _WRAPPERS],
+    data = _FORGE_DATA + [
+        ":foundry.toml",
+        ":Wrappers.t.sol",
+    ] + [solidity_files(s)["sol"] for s in _WRAPPERS],
+    tags = ["backend:solidity"] + ["std:" + s for s in _WRAPPERS],
+)
+
+# The ERC example contracts (pflow_tokenmodel::erc, not the canonical
+# standards): the `verify` example writes their Foundry project, the
+# production variants are compiled, and the harness's tests run.
+sh_test(
+    name = "erc_examples_test",
+    size = "medium",
+    srcs = ["//bazel:forge_test.sh"],
+    args = _FORGE_ARGS + [
+        "--generate",
+        "$(rootpath //crates/pflow-solidity:verify)",
+        "--build-contracts",
+        "production",
+    ],
+    data = _FORGE_DATA + ["//crates/pflow-solidity:verify"],
+    tags = ["backend:solidity"],
+)
+
+test_suite(
+    name = "conformance",
+    tests = ["%s_conformance" % s for s in STANDARDS],
+)
