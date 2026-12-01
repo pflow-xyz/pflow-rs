@@ -28,6 +28,7 @@ pub fn interpret(node: &SchemaNode) -> Result<Schema, String> {
             typ: s.typ.clone(),
             initial,
             exported: s.exported,
+            ..Default::default()
         });
     }
 

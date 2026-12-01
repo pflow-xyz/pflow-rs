@@ -28,6 +28,7 @@ fn state(id: &str, kind: Kind, typ: &str, exported: bool, initial: Option<i64>) 
         initial: initial.map(serde_json::Value::from),
         typ: typ.into(),
         exported,
+        ..Default::default()
     }
 }
 

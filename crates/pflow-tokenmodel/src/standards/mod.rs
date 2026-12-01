@@ -37,6 +37,7 @@ mod build;
 mod composite;
 mod defi;
 mod tokens;
+pub mod walk;
 
 use std::collections::{BTreeMap, BTreeSet};
 

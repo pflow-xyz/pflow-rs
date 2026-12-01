@@ -63,9 +63,8 @@ pub type Marking = BTreeMap<String, Value>;
 /// reads and the arc keys and amounts a firing moves.
 pub type Bindings = BTreeMap<String, Value>;
 
-/// A schema and the capacities of its token places (the schema has no
-/// field for them). A capacity of zero, or a place absent from `capacity`,
-/// is unbounded.
+/// A schema and capacities for its token places. A place's capacity is the
+/// one given here, else its [`State::capacity`]; zero is unbounded.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Net {
     pub schema: Schema,
@@ -370,7 +369,7 @@ pub fn propose(
     }
     for st in s.states.iter().filter(|st| st.is_token()) {
         let after = tokens(&st.id) + delta.get(st.id.as_str()).copied().unwrap_or(0);
-        let cap = capacity.get(&st.id).copied().unwrap_or(0);
+        let cap = capacity.get(&st.id).copied().unwrap_or(st.capacity);
         if cap > 0 && after > cap {
             return Err(Violation::new(
                 Kind::CapacityExceeded,

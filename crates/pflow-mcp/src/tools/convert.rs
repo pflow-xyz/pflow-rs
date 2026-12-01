@@ -118,6 +118,7 @@ pub fn model_to_schema(model: &Model) -> Schema {
             initial: Some(serde_json::json!(p.initial)),
             typ: String::new(),
             exported: p.exported,
+            ..Default::default()
         });
     }
 

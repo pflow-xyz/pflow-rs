@@ -469,6 +469,7 @@ mod tests {
             initial: Some(Value::Number(1.into())),
             typ: "int".into(),
             exported: false,
+            ..Default::default()
         });
         s.add_state(State {
             id: "done".into(),
@@ -476,6 +477,7 @@ mod tests {
             initial: Some(Value::Number(0.into())),
             typ: "int".into(),
             exported: false,
+            ..Default::default()
         });
         s.add_action(Action {
             id: "process".into(),

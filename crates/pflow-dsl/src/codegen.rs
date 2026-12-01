@@ -61,6 +61,7 @@ pub fn generate_rust(node: &SchemaNode, module_name: &str, fn_name: &str) -> Res
                 }
             }
             b.push_str(&format!("        exported: {},\n", s.exported));
+            b.push_str("        ..Default::default()\n");
             b.push_str("    });\n");
         }
         b.push('\n');

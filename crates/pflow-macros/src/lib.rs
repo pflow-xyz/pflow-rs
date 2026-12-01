@@ -120,6 +120,7 @@ fn emit_state(s: &StateNode) -> proc_macro2::TokenStream {
             typ: #typ,
             initial: #initial,
             exported: #exported,
+            ..Default::default()
         }
     }
 }

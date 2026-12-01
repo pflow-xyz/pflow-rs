@@ -84,6 +84,7 @@ mod tests {
             initial: None,
             typ: String::new(),
             exported: false,
+            ..Default::default()
         });
         assert!(s.validate().is_err());
     }

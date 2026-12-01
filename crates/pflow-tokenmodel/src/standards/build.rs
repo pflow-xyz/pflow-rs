@@ -104,6 +104,7 @@ impl B {
             typ: typ.into(),
             exported,
             initial,
+            ..Default::default()
         });
     }
 

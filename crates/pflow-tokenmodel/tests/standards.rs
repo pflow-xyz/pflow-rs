@@ -7,35 +7,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use pflow_tokenmodel::acl;
-use pflow_tokenmodel::firing::{self, constraint, eval, value, Bindings, Kind, Marking};
+use pflow_tokenmodel::firing::{self, constraint, eval, value, Bindings, Kind};
 use pflow_tokenmodel::guard::Node;
-use pflow_tokenmodel::schema::{BindingSource, Schema};
-use pflow_tokenmodel::standards::{self, Standard, MINTER_ROLE_ID};
+use pflow_tokenmodel::standards::walk::{self, deploy, genesis_args, ADMIN, B, C, MINTER, ZERO};
+use pflow_tokenmodel::standards::{self, MINTER_ROLE_ID};
 use pflow_tokenmodel::Runtime;
 use serde_json::{json, Value};
 
-const ADMIN: &str = "0x00000000000000000000000000000000000000a1";
-const MINTER: &str = "0x00000000000000000000000000000000000000a2";
-const B: &str = "0x00000000000000000000000000000000000000b0";
-const C: &str = "0x00000000000000000000000000000000000000c3";
-const ZERO: &str = "0x0000000000000000000000000000000000000000";
 const ADMIN_ROLE: &str = acl::DEFAULT_ADMIN_ROLE_ID;
-
-fn genesis_args() -> BTreeMap<String, Value> {
-    [
-        ("initialOwner", ADMIN),
-        ("defaultAdmin", ADMIN),
-        ("minter", MINTER),
-    ]
-    .into_iter()
-    .map(|(k, v)| (k.to_string(), json!(v)))
-    .collect()
-}
-
-fn deployed(s: &Standard) -> Runtime {
-    let schema = s.schema.instantiate(&genesis_args()).expect("instantiate");
-    Runtime::new(schema)
-}
 
 #[test]
 fn the_list_is_fixed() {
@@ -202,321 +181,44 @@ fn dump_is_committed() {
     );
 }
 
-// ---- random walks ----
-
-struct Rng(u64);
-
-impl Rng {
-    fn next(&mut self) -> u64 {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 7;
-        self.0 ^= self.0 << 17;
-        self.0
-    }
-    fn below(&mut self, n: usize) -> usize {
-        (self.next() % n as u64) as usize
-    }
-    fn pick<'a, T>(&mut self, xs: &'a [T]) -> &'a T {
-        &xs[self.below(xs.len())]
-    }
-    fn chance(&mut self, pct: u64) -> bool {
-        self.next() % 100 < pct
-    }
-}
-
-/// What a free variable of an action is, inferred from the arcs that use
-/// it (a map key or a leaf of a place) and, failing that, its name.
-#[derive(Debug, Clone, PartialEq)]
-enum Ty {
-    Address,
-    Int,
-    Bool,
-    Bytes32,
-    Struct(String),
-    Array,
-}
-
-fn scalar_ty(sch: &Schema, name: &str) -> Ty {
-    match value::class_of(sch, name) {
-        value::LeafClass::Address => Ty::Address,
-        value::LeafClass::Bool => Ty::Bool,
-        value::LeafClass::Bytes32 => Ty::Bytes32,
-        value::LeafClass::Struct => Ty::Struct(name.to_string()),
-        _ => Ty::Int,
-    }
-}
-
-fn free_vars(sch: &Schema, action: &str) -> BTreeMap<String, Ty> {
-    let a = sch.action_by_id(action).unwrap();
-    let mut out: BTreeMap<String, Ty> = BTreeMap::new();
-    for arc in sch
-        .arcs
-        .iter()
-        .filter(|x| x.source == action || x.target == action)
-    {
-        let place = sch
-            .state_by_id(&arc.source)
-            .or_else(|| sch.state_by_id(&arc.target))
-            .unwrap();
-        let mut t = value::state_type(place);
-        for k in &arc.keys {
-            let value::ValueType::Map { key, elem } = t.clone() else {
-                break;
-            };
-            if k != "caller" {
-                let ty = if arc.batch && k.ends_with('s') {
-                    Ty::Array
-                } else {
-                    scalar_ty(sch, &key)
-                };
-                out.entry(k.clone()).or_insert(ty);
-            }
-            t = *elem;
-        }
-        let v = firing::arc_value_name(arc);
-        if firing::arc_literal(v).is_none() && v != "caller" && !place.is_token() {
-            let ty = if arc.batch {
-                Ty::Array
-            } else {
-                scalar_ty(sch, t.leaf())
-            };
-            out.entry(v.to_string()).or_insert(ty);
-        }
-    }
-    if let Ok(Some(g)) = acl::effective_guard(sch, a) {
-        for i in identifiers(&g) {
-            if sch.state_by_id(&i).is_some()
-                || i == "caller"
-                || a.bindings.iter().any(|b| b.name == i)
-            {
-                continue;
-            }
-            let ty = match i.as_str() {
-                "role" => Ty::Bytes32,
-                n if [
-                    "to",
-                    "from",
-                    "owner",
-                    "spender",
-                    "account",
-                    "operator",
-                    "receiver",
-                    "beneficiary",
-                    "user",
-                    "newOwner",
-                    "shareOwner",
-                    "moved",
-                    "callerConfirmation",
-                ]
-                .contains(&n) =>
-                {
-                    Ty::Address
-                }
-                _ => Ty::Int,
-            };
-            out.entry(i).or_insert(ty);
-        }
-    }
-    out
-}
-
-fn ints_in(v: &Value, out: &mut BTreeSet<i64>) {
-    match v {
-        Value::Number(n) => {
-            out.insert(n.as_i64().unwrap_or(0));
-        }
-        Value::Object(m) => {
-            for (k, e) in m {
-                if let Ok(i) = k.parse::<i64>() {
-                    out.insert(i);
-                }
-                ints_in(e, out);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn random_value(rng: &mut Rng, sch: &Schema, ty: &Ty, ints: &[i64]) -> Value {
-    let addrs = [ADMIN, MINTER, B, C, ZERO];
-    match ty {
-        Ty::Address => json!(rng.pick(&addrs)),
-        Ty::Int => json!(rng.pick(ints)),
-        Ty::Bool => json!(rng.chance(60)),
-        Ty::Bytes32 => {
-            let mut ids: Vec<String> = sch.roles.iter().map(|r| r.id.clone()).collect();
-            ids.push(format!("0x{}", "11".repeat(32)));
-            json!(rng.pick(&ids))
-        }
-        Ty::Array => {
-            let n = rng.below(3);
-            json!((0..n).map(|_| *rng.pick(ints)).collect::<Vec<_>>())
-        }
-        Ty::Struct(name) => {
-            let st = sch.struct_type(name).unwrap();
-            let mut m = serde_json::Map::new();
-            for f in &st.fields {
-                m.insert(
-                    f.name.clone(),
-                    random_value(rng, sch, &scalar_ty(sch, &f.typ), ints),
-                );
-            }
-            Value::Object(m)
-        }
-    }
-}
-
-/// Pins the bindings the guard defines by equality (`current ==
-/// allowances[caller][spender]`, `shares == …`, `s.total == total`), as a
-/// client builds a transaction; in a disjunction, the first branch that
-/// then holds.
-fn pin(sch: &Schema, g: &Node, m: &Marking, b: &mut Bindings, free: &BTreeMap<String, Ty>) {
-    for c in g.conjuncts() {
-        match c {
-            Node::Binary { op, left, right } if op == "==" => {
-                // `expr == x` pins x as `x == expr` does.
-                let (left, right) = match (left.as_ref(), right.as_ref()) {
-                    (l, Node::Identifier(x))
-                        if free.contains_key(x)
-                            && !matches!(l, Node::Identifier(y) if free.contains_key(y)) =>
-                    {
-                        (right, left)
-                    }
-                    _ => (left, right),
-                };
-                let target = match left.as_ref() {
-                    Node::Identifier(x) if free.contains_key(x) => Some((x.clone(), None)),
-                    Node::Field { object, field } => match object.as_ref() {
-                        Node::Identifier(x) if free.contains_key(x) => {
-                            Some((x.clone(), Some(field.clone())))
-                        }
-                        _ => None,
-                    },
-                    _ => None,
-                };
-                if let Some((x, field)) = target {
-                    if let Ok(v) = eval::eval_value(right, sch, m, b) {
-                        match field {
-                            None => {
-                                b.insert(x, v);
-                            }
-                            Some(f) => {
-                                if let Some(Value::Object(o)) = b.get_mut(&x) {
-                                    o.insert(f, v);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            Node::Binary { op, left, right } if op == "||" => {
-                for branch in [left, right] {
-                    let mut trial = b.clone();
-                    pin(sch, branch, m, &mut trial, free);
-                    if eval::eval_guard(branch, sch, m, &trial) == Ok(true) {
-                        *b = trial;
-                        break;
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
-}
-
-fn propose_bindings(rng: &mut Rng, rt: &Runtime, action: &str) -> Bindings {
-    let sch = &rt.schema;
-    let a = sch.action_by_id(action).unwrap();
-    let m = rt.marking_json();
-    let mut ints: BTreeSet<i64> = [0, 1, 2, 3, 5, 10, 100].into_iter().collect();
-    for v in m.values() {
-        ints_in(v, &mut ints);
-    }
-    let ints: Vec<i64> = ints
-        .into_iter()
-        .filter(|i| (0..=1_000_000).contains(i))
-        .collect();
-    let free = free_vars(sch, action);
-    let mut b = Bindings::new();
-    b.insert("caller".into(), json!(rng.pick(&[ADMIN, MINTER, B, C])));
-    for (name, ty) in &free {
-        b.insert(name.clone(), random_value(rng, sch, ty, &ints));
-    }
-    for d in &a.bindings {
-        let v = match (d.source, d.typ.as_str()) {
-            (_, "bool") => json!(rng.chance(85)),
-            (BindingSource::Clock, _) => json!(rng.pick(&[1, 5, 50, 1000])),
-            _ => json!(rng.pick(&ints)),
-        };
-        b.insert(d.name.clone(), v);
-    }
-    if let Ok(Some(g)) = acl::effective_guard(sch, a) {
-        // Half the time the transaction comes from whoever the guard asks
-        // for (the owner of the token, the role holder): caller is pinned
-        // like any other binding.
-        let mut pinnable = free.clone();
-        if rng.chance(50) {
-            pinnable.insert("caller".into(), Ty::Address);
-        }
-        pin(sch, &g, &m, &mut b, &pinnable);
-        pin(sch, &g, &m, &mut b, &pinnable);
-    }
-    b
-}
-
 #[test]
 fn constraints_hold_on_random_walks_and_every_action_fires() {
     for s in standards::all() {
         let mut fired: BTreeMap<String, usize> = BTreeMap::new();
         for seed in 1..=40u64 {
-            let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-            let mut rt = deployed(&s);
+            let rt = deploy(&s);
             assert!(
                 constraint::violations(&rt.schema, &rt.marking_json()).is_empty(),
                 "{} genesis",
                 s.id
             );
-            let actions: Vec<String> = rt.schema.actions.iter().map(|a| a.id.clone()).collect();
-            for _ in 0..(25 * actions.len()).max(250) {
-                let mut t = rng.pick(&actions).clone();
-                // Giving up ownership or a role ends most of a walk early:
-                // try it a tenth as often as the rest.
-                if t.starts_with("renounce") && !rng.chance(10) {
-                    t = rng.pick(&actions).clone();
+            walk::walk(&s, seed, walk::steps_for(&s), &mut |rt, st| match st.result {
+                Ok(()) => {
+                    *fired.entry(st.action.to_string()).or_default() += 1;
+                    let v = constraint::violations(&rt.schema, st.after);
+                    assert!(
+                        v.is_empty(),
+                        "{} seed {seed}: {} {:?} broke {v:?}\nbefore {:?}\nafter {:?}",
+                        s.id,
+                        st.action,
+                        st.bindings,
+                        st.before,
+                        st.after
+                    );
                 }
-                let b = propose_bindings(&mut rng, &rt, &t);
-                let before = rt.marking_json();
-                match rt.fire(&t, &b) {
-                    Ok(()) => {
-                        *fired.entry(t.clone()).or_default() += 1;
-                        let v = constraint::violations(&rt.schema, &rt.marking_json());
-                        assert!(
-                            v.is_empty(),
-                            "{} seed {seed}: {t} {b:?} broke {v:?}\nbefore {before:?}\nafter {:?}",
-                            s.id,
-                            rt.marking_json()
-                        );
-                    }
-                    Err(e) => {
-                        assert_eq!(
-                            rt.marking_json(),
-                            before,
-                            "{}: a refused {t} changed the marking",
-                            s.id
-                        );
-                        assert!(
-                            !matches!(
-                                e.kind,
-                                Kind::MalformedMarking
-                                    | Kind::UnsupportedArc
-                                    | Kind::GuardUntranslatable
-                            ),
-                            "{} {t}: {e}",
-                            s.id
-                        );
-                    }
+                Err(e) => {
+                    assert_eq!(st.after, st.before, "{}: a refused {} changed the marking", s.id, st.action);
+                    assert!(
+                        !matches!(
+                            e.kind,
+                            Kind::MalformedMarking | Kind::UnsupportedArc | Kind::GuardUntranslatable
+                        ),
+                        "{} {}: {e}",
+                        s.id,
+                        st.action
+                    );
                 }
-            }
+            });
         }
         let dead: Vec<&String> = s
             .schema
@@ -549,7 +251,7 @@ fn kind_of(r: Result<(), firing::Violation>) -> Option<&'static str> {
 #[test]
 fn ownable_vectors() {
     let s = standards::get("ERC4626").unwrap();
-    let mut rt = deployed(&s);
+    let mut rt = deploy(&s);
     let fund = |who: &str| {
         bind(&[
             ("caller", json!(who)),
@@ -597,7 +299,7 @@ fn ownable_vectors() {
 #[test]
 fn access_control_vectors() {
     let s = standards::get("ERC20").unwrap();
-    let mut rt = deployed(&s);
+    let mut rt = deploy(&s);
     let mint = |who: &str| {
         bind(&[
             ("caller", json!(who)),
@@ -666,7 +368,7 @@ fn access_control_vectors() {
 #[test]
 fn enumerable_vectors() {
     let s = standards::get("AccessControlEnumerable").unwrap();
-    let mut rt = deployed(&s);
+    let mut rt = deploy(&s);
     let members = |rt: &Runtime| rt.marking_json()["roleMembers"][ADMIN_ROLE].clone();
     let grant = |acct: &str, index: i64| {
         bind(&[
@@ -712,7 +414,7 @@ fn enumerable_vectors() {
 #[test]
 fn integers_stop_at_int64() {
     let s = standards::get("ERC20").unwrap();
-    let mut rt = deployed(&s);
+    let mut rt = deploy(&s);
     let mint = |amount: i64| {
         bind(&[
             ("caller", json!(MINTER)),
@@ -729,29 +431,19 @@ fn integers_stop_at_int64() {
 #[test]
 #[ignore]
 fn debug_walk() {
-    let name = std::env::var("STD").unwrap();
+    let s = standards::get(&std::env::var("STD").unwrap()).unwrap();
     let act = std::env::var("ACT").unwrap();
-    let s = standards::get(&name).unwrap();
     let mut kinds: BTreeMap<String, usize> = BTreeMap::new();
     for seed in 1..=40u64 {
-        let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
-        let mut rt = deployed(&s);
-        let actions: Vec<String> = rt.schema.actions.iter().map(|a| a.id.clone()).collect();
-        for _ in 0..250 {
-            let t = rng.pick(&actions).clone();
-            let b = propose_bindings(&mut rng, &rt, &t);
-            let r = rt.fire(&t, &b);
-            if t == act {
-                let k = match &r {
+        walk::walk(&s, seed, walk::steps_for(&s), &mut |_, st| {
+            if st.action == act {
+                let k = match st.result {
                     Ok(()) => "ok".to_string(),
                     Err(e) => format!("{} {}", e.kind, e.at),
                 };
-                if kinds.len() < 3 && r.is_err() {
-                    eprintln!("{b:?} -> {k}");
-                }
                 *kinds.entry(k).or_default() += 1;
             }
-        }
+        });
     }
     eprintln!("{kinds:?}");
 }

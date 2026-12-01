@@ -35,6 +35,12 @@ pub struct State {
 
     #[serde(default, skip_serializing_if = "is_false")]
     pub exported: bool,
+
+    /// A token place's capacity: no firing may leave it holding more.
+    /// Zero (absent from JSON) is unbounded, as in the metamodel firing
+    /// rule. [`crate::firing`] enforces it (`capacity_exceeded`).
+    #[serde(default, skip_serializing_if = "is_zero_i64")]
+    pub capacity: i64,
 }
 
 fn is_default_kind(k: &Kind) -> bool {
@@ -444,6 +450,7 @@ impl Schema {
             initial: Some(serde_json::Value::Number(initial.into())),
             typ: "int".into(),
             exported: false,
+            ..Default::default()
         });
         self
     }
@@ -461,6 +468,7 @@ impl Schema {
             typ: typ.into(),
             initial,
             exported,
+            ..Default::default()
         });
         self
     }

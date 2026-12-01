@@ -27,7 +27,7 @@ held to go-pflow's goldens, and runs in the browser as
 | `pflow-parser` | Shape A to Shape B converter (the pflow.xyz editor document to a `pflow-metamodel` model) |
 | `pflow-solver` | ODE solvers (Tsit5, RK45, RK4, Euler, Heun, Midpoint, BS32), implicit methods, equilibrium detection; portable Gillespie SSA, chemical Langevin SDE, and the scheduled/staged stochastic engine |
 | `pflow-learn` | Parameter fitting, sensitivities, gradient and derivative-free optimizers for Petri net ODEs |
-| `pflow-tokenmodel` | Token model schema, snapshot, runtime execution, validation, content-addressed identity |
+| `pflow-tokenmodel` | Token model schema, snapshot, runtime execution, validation, content-addressed identity; the canonical contract standards every backend implements (`standards::all()`, [docs/standards.md](docs/standards.md)) with access control in the net (`acl`) and one firing rule (`firing`) |
 | `pflow-dsl` | S-expression DSL: lexer, parser, interpreter, builder, codegen |
 | `pflow-macros` | `schema!` proc macro — compile-time DSL parsing with zero runtime overhead |
 | `pflow-reachability` | Reachability graph, coverability, Farkas P/T invariants, spectral analysis |
