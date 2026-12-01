@@ -1,0 +1,39 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["forge_test.sh", "run_with_env.sh"])
+
+# The pinned Foundry and solc (MODULE.bazel), for the host platform.
+# Linux x86_64 and macOS (forge: arm64; solc: the amd64 build, under Rosetta
+# on Apple silicon, as binaries.soliditylang.org ships no arm64 0.8.28).
+alias(
+    name = "forge",
+    actual = select({
+        "@platforms//os:macos": "@foundry_darwin_arm64//:forge",
+        "//conditions:default": "@foundry_linux_amd64//:forge",
+    }),
+)
+
+alias(
+    name = "solc",
+    actual = select({
+        "@platforms//os:macos": "@solc_macos//file",
+        "//conditions:default": "@solc_linux_amd64//file",
+    }),
+)
+
+# rust.bzl's WORKSPACE_VERSION is Cargo.toml's [workspace.package] version.
+sh_test(
+    name = "version_test",
+    size = "small",
+    srcs = ["version_test.sh"],
+    args = [
+        "$(rootpath //:Cargo.toml)",
+        "$(rootpath rust.bzl)",
+    ],
+    data = [
+        "rust.bzl",
+        "//:Cargo.toml",
+    ],
+)

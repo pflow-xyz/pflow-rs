@@ -1,0 +1,68 @@
+# The CEL backend (pflow-cel) over the conformance vectors, one target per net
+# (docs/bazel.md):
+#
+#   //backends/cel:<Name>_conformance     the 14 canonical standards
+#   //backends/cel:<slug>_conformance     the 12 frozen legacy nets
+#                                         (go_pflow_ERC20Token, bitwrap_ERC20...)
+#
+# :split cuts pflow-cel's testdata/conformance.json into one slice per net
+# (vectors/<prefix>.json); each target runs the one compiled
+# //crates/pflow-cel:conformance_vectors_test binary on its own slice, so
+# editing one net's vectors re-runs one target. The split fails when the
+# file's nets and standards.bzl differ.
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//standards:standards.bzl", "LEGACY_NETS", "STANDARDS", "net_slug", "standard_id", "std_tags")
+
+package(default_visibility = ["//visibility:public"])
+
+# (net id, target prefix): pflow/ERC20 -> ERC20, go-pflow/ERC20Token -> go_pflow_ERC20Token.
+_NETS = [(standard_id(s), s) for s in STANDARDS] + [(n, net_slug(n)) for n in LEGACY_NETS]
+
+genrule(
+    name = "split",
+    srcs = ["//crates/pflow-cel:testdata/conformance.json"],
+    outs = ["vectors/%s.json" % p for _, p in _NETS],
+    cmd = "$(execpath //crates/pflow-cel:conformance_split) $(location //crates/pflow-cel:testdata/conformance.json) " +
+          " ".join(["'%s=$(location vectors/%s.json)'" % (n, p) for n, p in _NETS]),
+    tools = ["//crates/pflow-cel:conformance_split"],
+)
+
+[
+    sh_test(
+        name = p + "_conformance",
+        size = "small",
+        srcs = ["//bazel:run_with_env.sh"],
+        args = ["$(rootpath //crates/pflow-cel:conformance_vectors_test)"],
+        data = [
+            "vectors/%s.json" % p,
+            "//crates/pflow-cel:conformance_vectors_test",
+        ],
+        env = {
+            "CEL_CONFORMANCE_VECTORS": "$(rootpath vectors/%s.json)" % p,
+            "CEL_CONFORMANCE_NET": n,
+        },
+        tags = ["conformance"] + (std_tags(p, "cel") if n == standard_id(p) else ["legacy", "backend:cel"]),
+    )
+    for n, p in _NETS
+]
+
+test_suite(
+    name = "conformance_standards",
+    tests = ["%s_conformance" % s for s in STANDARDS],
+)
+
+test_suite(
+    name = "conformance_legacy",
+    tests = ["%s_conformance" % net_slug(n) for n in LEGACY_NETS],
+)
+
+# Everything: every net, plus the whole file with its sha256 pin.
+test_suite(
+    name = "conformance",
+    tests = [
+        "//crates/pflow-cel:conformance_fresh",
+        "//crates/pflow-cel:conformance_test",
+        "//crates/pflow-cel:conformance_vectors_all",
+    ] + ["%s_conformance" % p for _, p in _NETS],
+)

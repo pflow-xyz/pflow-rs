@@ -1,0 +1,43 @@
+load("//bazel:rust.bzl", "example_binary", "integration_test", "workspace_crate")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["Cargo.toml"])
+
+DEPS = [
+    "//crates/pflow-cel:pflow_cel",
+    "//crates/pflow-solidity:pflow_solidity",
+    "//crates/pflow-tokenmodel:pflow_tokenmodel",
+]
+
+workspace_crate(
+    name = "pflow_contract_manifest",
+    deps = DEPS,
+)
+
+# The committed manifests (manifests/*.json), what the ontology's contract
+# graph reads (//manifests:all).
+filegroup(
+    name = "manifests",
+    srcs = glob(["manifests/*.json"]),
+)
+
+# The manifests and the parity tables in the docs are what the crate
+# generates now.
+integration_test(
+    name = "fresh",
+    crate = ":pflow_contract_manifest",
+    deps = DEPS,
+    data = [
+        ":manifests",
+        "//:README.md",
+        "//:docs/solidity.md",
+        "//crates/pflow-solidity:README.md",
+    ],
+)
+
+example_binary(
+    name = "dump",
+    crate = ":pflow_contract_manifest",
+    deps = DEPS,
+)

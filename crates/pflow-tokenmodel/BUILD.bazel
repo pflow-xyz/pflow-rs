@@ -1,0 +1,70 @@
+load("//bazel:rust.bzl", "example_binary", "integration_test", "workspace_crate")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "Cargo.toml",
+    "testdata/standards.json",
+])
+
+# Its path deps; integration tests and examples may use them too, as in cargo.
+DEPS = [
+    "//crates/pflow-core:pflow_core",
+    "//crates/pflow-metamodel:pflow_metamodel",
+]
+
+workspace_crate(
+    name = "pflow_tokenmodel",
+    data = glob(["tests/fixtures/cid/**"]),
+    deps = DEPS,
+)
+
+integration_test(
+    name = "standards",
+    crate = ":pflow_tokenmodel",
+    deps = DEPS,
+    data = ["testdata/standards.json"],
+)
+
+integration_test(
+    name = "shape_a",
+    crate = ":pflow_tokenmodel",
+    deps = DEPS,
+    data = glob(["tests/fixtures/cid/**"]),
+)
+
+# The frozen ERC example schemas (go-pflow's, bitwrap-io's), which
+# pflow-solidity's tests read too.
+filegroup(
+    name = "erc_fixtures",
+    srcs = glob(["tests/fixtures/erc/**"]),
+)
+
+integration_test(
+    name = "erc_schemas",
+    crate = ":pflow_tokenmodel",
+    deps = DEPS,
+    data = [":erc_fixtures"],
+)
+
+# The Runtime against the whole conformance file and its sha256 pin.
+integration_test(
+    name = "conformance_runtime",
+    crate = ":pflow_tokenmodel",
+    deps = DEPS,
+    data = ["//crates/pflow-cel:testdata/conformance.json"],
+)
+
+# testdata/standards.json, written: `bazel run :standards_dump > ...` or cargo.
+example_binary(
+    name = "standards_dump",
+    crate = ":pflow_tokenmodel",
+    deps = DEPS,
+)
+
+# Cuts standards.json into //standards:<Name> slices.
+example_binary(
+    name = "standards_split",
+    crate = ":pflow_tokenmodel",
+    deps = DEPS,
+)

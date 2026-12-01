@@ -106,10 +106,14 @@ load. Score: not 8/8.
 5. **Every phase lands with a row in the ecosystem scoreboard**
    (`~/Workspace/CAPABILITIES.md`) and in the Status table above. If it is not
    in the table it is not done.
-6. **Cargo, not Bazel** (item 8, resolved in `b615351`): nothing else in the
-   ecosystem's Bazel graph targets Rust, so `cargo test --workspace` plus
-   clippy is the gate. Revisit only if a Go consumer needs to build Rust
-   in-graph.
+6. **Cargo first, Bazel beside it** (item 8, resolved in `b615351`,
+   revisited 2026-12-01): `cargo test --workspace` plus clippy stays the gate
+   and Cargo.toml / Cargo.lock the source of truth. Bazel was approved across
+   the contract-codegen repos to seal off parts while iterating: hermetic
+   per-target builds and tests, one per canonical standard x backend, so a
+   change to one standard re-verifies only what depends on it
+   (`docs/bazel.md`). It is additive: crates.io deps come from Cargo.lock
+   through crate_universe, and nothing builds only under Bazel.
 
 ## Phases
 

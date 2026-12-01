@@ -162,8 +162,35 @@ engine-repro-hosts:
 GO_PFLOW ?= ../go-pflow
 CEL_VECTORS := crates/pflow-cel/testdata/conformance.json
 
-.PHONY: verify verify-cel verify-solidity cel-vectors
-verify: verify-cel verify-solidity
+# `make verify` is the cargo run (verify-cel, verify-solidity), then, when
+# bazelisk or bazel is on PATH, the same checks as hermetic Bazel targets,
+# one per standard x backend (docs/bazel.md): `bazel test //...`. Cargo stays
+# the primary build; BAZEL=none skips the Bazel half, and with no bazel binary
+# it is skipped with a note, never silently passed. Slices of the matrix:
+#   make verify-bazel STD=ERC20         every backend's targets for one standard
+#   make verify-bazel BACKEND=solidity  one backend's targets for every standard
+BAZEL ?= $(shell command -v bazelisk 2>/dev/null || command -v bazel 2>/dev/null || echo none)
+# STD filters by tag (std:<Name>), BACKEND by package (//backends/<b>/...):
+# Bazel ORs the tags of one --test_tag_filters, so both cannot be tags.
+BAZEL_TARGETS = $(if $(BACKEND),//backends/$(BACKEND)/...,//...) $(if $(STD),--test_tag_filters=std:$(STD))
+
+.PHONY: verify verify-cel verify-solidity verify-bazel bazel-test cel-vectors
+verify: verify-cel verify-solidity verify-bazel
+
+verify-bazel:
+	@if [ "$(BAZEL)" = none ]; then \
+		echo "no bazelisk/bazel on PATH: skipped bazel test //... (the cargo run above covered the same tests)"; \
+	else \
+		echo "$(BAZEL) test $(BAZEL_TARGETS)"; \
+		"$(BAZEL)" test $(BAZEL_TARGETS); \
+	fi
+
+# What CI's bazel job runs: every target, failing if MODULE.bazel.lock (which
+# records crate_universe's resolution of Cargo.lock) is stale. After a
+# Cargo.lock or MODULE.bazel change, any local bazel run rewrites it: commit it.
+bazel-test:
+	@if [ "$(BAZEL)" = none ]; then echo "bazel-test needs bazelisk or bazel on PATH" >&2; exit 1; fi
+	"$(BAZEL)" test --lockfile_mode=error //...
 
 verify-cel:
 	cargo run -q --release -p pflow-cel --example gen_conformance | cmp - $(CEL_VECTORS)

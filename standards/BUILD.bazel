@@ -1,0 +1,55 @@
+load(":standards.bzl", "DIFFERENTIAL", "STANDARDS", "standard_id")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["standards.bzl"])
+
+# The whole dump: pflow-tokenmodel's testdata/standards.json, which cargo's
+# `dump_is_committed` test (//crates/pflow-tokenmodel:standards_test) holds to
+# standards::all().
+alias(
+    name = "standards_json",
+    actual = "//crates/pflow-tokenmodel:testdata/standards.json",
+)
+
+# One slice per standard: its format, version and entry, nothing else, so a
+# change to one standard changes one slice and re-runs only what reads it.
+# Fails when STANDARDS and the file's standards differ.
+genrule(
+    name = "split",
+    srcs = [":standards_json"],
+    outs = ["%s.json" % s for s in STANDARDS],
+    cmd = "$(execpath //crates/pflow-tokenmodel:standards_split) $(location :standards_json) " +
+          " ".join(["'%s=$(location %s.json)'" % (standard_id(s), s) for s in STANDARDS]),
+    tools = ["//crates/pflow-tokenmodel:standards_split"],
+)
+
+# //standards:<Name>: that standard's net, its slice of standards.json.
+[
+    filegroup(
+        name = s,
+        srcs = ["%s.json" % s],
+        tags = ["std:" + s],
+    )
+    for s in STANDARDS
+]
+
+filegroup(
+    name = "all",
+    srcs = ["%s.json" % s for s in STANDARDS],
+)
+
+# //standards:<Name>_verify: every backend's targets for that standard in this
+# repo (cel conformance; solidity conformance, and the OpenZeppelin
+# differential where there is one).
+[
+    test_suite(
+        name = s + "_verify",
+        tags = ["std:" + s],
+        tests = [
+            "//backends/cel:%s_conformance" % s,
+            "//backends/solidity:%s_conformance" % s,
+        ] + (["//backends/solidity:%s_test" % s] if s in DIFFERENTIAL else []),
+    )
+    for s in STANDARDS
+]

@@ -1,0 +1,5 @@
+load("//bazel:rust.bzl", "workspace_crate")
+
+exports_files(["Cargo.toml"])
+
+workspace_crate(name = "pflow_core")
