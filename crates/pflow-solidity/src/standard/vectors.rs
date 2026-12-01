@@ -144,7 +144,17 @@ pub struct Test {
     pub agrees: bool,
     /// When it does not: what each says.
     pub disagreement: Option<String>,
+    /// A vector that withholds a binding the contract computes, or
+    /// supplies one unlike what the contract computes from the marking:
+    /// [`WITHHELD`] or [`DIFFERS`]. It runs with the computed value.
+    pub category: Option<&'static str>,
 }
+
+/// A computed binding (clock, view, callback) the vector leaves out.
+pub const WITHHELD: &str = "computed binding cannot be withheld";
+/// A computed binding (a view, or a value the guard pins) the vector
+/// supplies unlike what the contract computes from marking_in.
+pub const DIFFERS: &str = "computed binding differs from the marking";
 
 fn kind_of(v: &firing::Violation) -> (String, String) {
     (v.kind.as_str().to_string(), v.at.clone())
@@ -405,7 +415,7 @@ fn build(c: &Contract, net: &Net, v: &Vector, index: usize) -> Result<Test, Stri
             ctor_args(c),
             string_lit(&format!("{}()", v.transition))
         );
-        return Ok(Test { fn_name, body, outcome, agrees, disagreement: (!agrees).then(|| "the net has no such transition".into()) });
+        return Ok(Test { fn_name, body, outcome, agrees, disagreement: (!agrees).then(|| "the net has no such transition".into()), category: None });
     };
     let a = s.action_by_id(&p.transition).unwrap();
     if let Some((k, at)) = &v.expect {
@@ -456,24 +466,18 @@ fn build(c: &Contract, net: &Net, v: &Vector, index: usize) -> Result<Test, Stri
         };
         args.push(val);
     }
-    // The bindings as the contract sees them: the vector's, plus what it
-    // computes.
+    // The bindings as the contract sees them: the vector's, with every
+    // value the contract computes replaced by what it computes. A vector
+    // that withholds one, or supplies one the marking does not give, runs
+    // with the computed value and says so (`category`).
     let mut b = v.bindings.clone();
-    for d in &p.derived {
-        let got = derive_value(s, &mi, &b, &d.pin);
-        match (got, v.bindings.get(&d.name)) {
-            (Ok(val), Some(given)) => {
-                if !values_equal(&val, given) {
-                    return Err(format!("the contract computes {} = {val} from the marking; the vector supplies {given}", d.name));
-                }
-            }
-            (Ok(val), None) => {
-                b.insert(d.name.clone(), val);
-            }
-            (Err(_), _) => {} // the guard errs whatever the value
-        }
-        if !b.contains_key(&d.name) {
-            return Err(format!("{} is not supplied and cannot be computed", d.name));
+    let mut category: Option<&'static str> = None;
+    // Signature and proof evidence travels in the calldata: withheld, the
+    // call has no such argument and the ABI decoder refuses it.
+    let mut truncate: Option<String> = None;
+    for d in &p.declared {
+        if matches!(d.how, How::Permit { .. } | How::Verifier { .. }) && !matches!(v.bindings.get(&d.name), Some(Value::Bool(_))) {
+            truncate.get_or_insert(d.name.clone());
         }
     }
     // Time.
@@ -483,34 +487,37 @@ fn build(c: &Contract, net: &Net, v: &Vector, index: usize) -> Result<Test, Stri
             match v.bindings.get(&d.name).and_then(i64_of) {
                 Some(t) if t >= 0 => now = Some(t as i128),
                 Some(t) => return Err(format!("{} = {t}: block time is never negative", d.name)),
-                None => return Err(format!("{} is missing: the chain always has a clock", d.name)),
+                None => category = Some(WITHHELD),
             }
         }
     }
     for d in &p.declared {
         if let How::View(View::Vested { schedules, token }) = &d.how {
-            let Some(want) = v.bindings.get(&d.name).and_then(i64_of) else {
-                return Err(format!("{} is missing: the contract computes it", d.name));
-            };
             let tok = b.get(token).cloned().unwrap_or(Value::Null);
             let key = match &tok { Value::Number(n) => n.to_string(), Value::String(x) => x.clone(), _ => String::new() };
             let sch = get_path(&mi, schedules, &[key]).cloned().unwrap_or(json!({}));
+            let want = v.bindings.get(&d.name).and_then(i64_of);
             if now.is_none() {
-                now = solve_time(&sch, want as i128);
-                if now.is_none() {
-                    return Err(format!("no block time gives {} = {want} for {schedules}[{tok}]", d.name));
+                if let Some(w0) = want {
+                    now = solve_time(&sch, w0 as i128);
                 }
             }
-            let got = vested(&sch, now.unwrap());
-            if got != want as i128 {
-                return Err(format!("the contract computes {} = {got} at time {}; the vector supplies {want}", d.name, now.unwrap()));
+            let got = vested(&sch, now.unwrap_or(1));
+            match want {
+                None => category = Some(WITHHELD),
+                Some(w0) if w0 as i128 != got => category = Some(DIFFERS),
+                _ => {}
             }
+            b.insert(d.name.clone(), json!(got as i64));
         }
     }
     let now = now.unwrap_or(1);
     for d in &p.declared {
         let given = v.bindings.get(&d.name);
         match &d.how {
+            How::Clock => {
+                b.insert(d.name.clone(), json!(now as i64));
+            }
             How::View(view @ (View::MaxWithdraw { .. } | View::MaxRedeem { .. })) => {
                 let (balances, owner) = match view {
                     View::MaxWithdraw { balances, owner, .. } | View::MaxRedeem { balances, owner } => (balances, owner),
@@ -528,23 +535,49 @@ fn build(c: &Contract, net: &Net, v: &Vector, index: usize) -> Result<Test, Stri
                 };
                 match given.and_then(i64_of) {
                     Some(g) if g as i128 == got => {}
-                    Some(g) => return Err(format!("the contract computes {} = {got} from the marking; the vector supplies {g}", d.name)),
-                    None => return Err(format!("{} is missing: the contract computes it", d.name)),
+                    Some(_) => category = Some(DIFFERS),
+                    None => category = Some(WITHHELD),
                 }
+                b.insert(d.name.clone(), json!(got as i64));
             }
-            How::Permit { .. } | How::Verifier { .. } | How::Callback(_) => {
+            How::Callback(cb) => {
                 if !matches!(given, Some(Value::Bool(_))) {
-                    return Err(format!("{} is missing: the contract computes it ({:?})", d.name, d.source));
+                    // No receiver is set up: the callee is an account
+                    // with no code.
+                    category = Some(WITHHELD);
+                    b.insert(d.name.clone(), Value::Bool(cb.eoa_accepts));
                 }
             }
             _ => {}
         }
     }
 
+    // Then the values the guard pins, from those.
+    for d in &p.derived {
+        if let Ok(val) = derive_value(s, &mi, &b, &d.pin) {
+            if let Some(given) = v.bindings.get(&d.name) {
+                if !values_equal(&val, given) {
+                    category = Some(DIFFERS);
+                }
+            }
+            b.insert(d.name.clone(), val);
+        }
+    }
     // What the contract does.
-    let outcome = sol_outcome(c, net, p, &mi, &b, now)?;
+    let outcome = match &truncate {
+        Some(name) => Outcome::Reverts {
+            kind: "missing_binding".into(),
+            at: name.clone(),
+            data: RevertData::Empty,
+        },
+        None => sol_outcome(c, net, p, &mi, &b, now)?,
+    };
     // The vector's own expectation, and whether the contract agrees.
     let (agrees, disagreement) = agreement(v, &outcome);
+    let disagreement = disagreement.map(|d| match category {
+        Some(cat) => format!("{cat}: {d}"),
+        None => d,
+    });
 
     // The test body.
     let mut w = String::new();
@@ -570,7 +603,8 @@ fn build(c: &Contract, net: &Net, v: &Vector, index: usize) -> Result<Test, Stri
     let _ = writeln!(w, "        vm.warp({now});");
     // Callbacks and hooks.
     for d in &p.declared {
-        let Some(Value::Bool(want)) = v.bindings.get(&d.name) else { continue };
+        let Some(Value::Bool(want)) = b.get(&d.name) else { continue };
+        let want = *want;
         match &d.how {
             How::Callback(cb) => {
                 let target = b.get(&cb.target).and_then(Value::as_str).unwrap_or("");
@@ -595,11 +629,21 @@ fn build(c: &Contract, net: &Net, v: &Vector, index: usize) -> Result<Test, Stri
     for l in &pre {
         let _ = writeln!(w, "        {l}");
     }
-    let call = format!("abi.encodeCall({cn}.{}, ({}))", p.function, args.join(", "));
-    let call = if args.len() == 1 {
-        format!("abi.encodeCall({cn}.{}, ({},))", p.function, args[0])
-    } else {
-        call
+    let call = match &truncate {
+        // Without the evidence arguments (v, r, s; a proof).
+        Some(_) => {
+            let keep: Vec<String> = p
+                .params
+                .iter()
+                .zip(&args)
+                .filter(|(x, _)| !["v", "r", "s", "proof"].contains(&x.name.as_str()))
+                .map(|(_, a)| a.clone())
+                .collect();
+            let mut parts = vec![format!("{cn}.{}.selector", p.function)];
+            parts.extend(keep);
+            format!("abi.encodeWithSelector({})", parts.join(", "))
+        }
+        None => format!("abi.encodeCall({cn}.{}, ({}))", p.function, args.join(", ")),
     };
     let event = s.event_by_id(&a.event_id);
     if matches!(outcome, Outcome::Fires(_)) && event.is_some() {
@@ -645,6 +689,7 @@ fn build(c: &Contract, net: &Net, v: &Vector, index: usize) -> Result<Test, Stri
         outcome,
         agrees,
         disagreement,
+        category,
     })
 }
 

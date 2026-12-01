@@ -247,10 +247,34 @@ pub struct Plan {
     pub vars: BTreeMap<String, Var>,
 }
 
-/// The name an arc's value is read from: the arc's `value`, or the default
-/// for a value-less arc (`amount`), as `pflow_tokenmodel::firing` reads it.
-pub fn arc_value(_schema: &Schema, arc: &pflow_tokenmodel::Arc) -> String {
-    firing::arc_value_name(arc).to_string()
+/// The name an arc's value is read from, as `pflow_tokenmodel::firing`
+/// reads it: the arc's `value`, or for a value-less arc `to` into an
+/// address place, `isApproved` into a bool place when the transaction
+/// carries one (else `true`), `amount` otherwise. A contract's arguments
+/// are fixed, so "carries `isApproved`" is whether the transition names it
+/// anywhere else (its guard, its event, another arc).
+pub fn arc_value(schema: &Schema, arc: &pflow_tokenmodel::Arc) -> String {
+    let t = if schema.action_by_id(&arc.source).is_some() { &arc.source } else { &arc.target };
+    let mut binds = firing::Bindings::new();
+    if let Some(a) = schema.action_by_id(t) {
+        let named = |e: &str| {
+            guard::compile(e)
+                .ok()
+                .flatten()
+                .map(|n| idents(&n).iter().any(|i| i == "isApproved"))
+                .unwrap_or(false)
+        };
+        let reads = named(&a.guard)
+            || a.event_bindings.as_ref().map_or(false, |m| m.values().any(|e| named(e)))
+            || schema.arcs.iter().any(|x| {
+                (x.source == a.id || x.target == a.id)
+                    && (x.value == "isApproved" || x.keys.iter().any(|k| k == "isApproved"))
+            });
+        if reads {
+            binds.insert("isApproved".into(), serde_json::Value::Bool(true));
+        }
+    }
+    firing::arc_value_name(schema, arc, &binds).to_string()
 }
 
 fn idents(n: &Node) -> Vec<String> {
@@ -586,7 +610,49 @@ fn derive(
     types: &BTreeMap<String, Sol>,
 ) -> Vec<Derived> {
     let Some(g) = guard else { return Vec::new() };
+    // A name no conjunct could pin is a parameter: known from the start.
+    let mut pinnable: BTreeSet<String> = BTreeSet::new();
+    for c in g.conjuncts() {
+        for branch in disjuncts(c) {
+            for part in branch.conjuncts() {
+                if let Node::Binary { op, left, right } = part {
+                    if op == "==" {
+                        for side in [left, right] {
+                            match side.as_ref() {
+                                Node::Identifier(x) => {
+                                    pinnable.insert(x.clone());
+                                }
+                                Node::Field { object, .. } => {
+                                    if let Node::Identifier(x) = object.as_ref() {
+                                        pinnable.insert(x.clone());
+                                    }
+                                }
+                                // Only a member list (a map of maps) is read
+                                // backwards.
+                                Node::Index { object, index } if matches!(object.as_ref(), Node::Index { .. }) => {
+                                    if let Node::Identifier(x) = index.as_ref() {
+                                        pinnable.insert(x.clone());
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                }
+                let field = match part {
+                    Node::Unary { operand, .. } => operand.as_ref(),
+                    other => other,
+                };
+                if let Node::Field { object, .. } = field {
+                    if let Node::Identifier(x) = object.as_ref() {
+                        pinnable.insert(x.clone());
+                    }
+                }
+            }
+        }
+    }
     let mut known = known0.clone();
+    known.extend(candidates.iter().filter(|c| !pinnable.contains(*c)).cloned());
     let mut out: Vec<Derived> = Vec::new();
     let conj = g.conjuncts();
     let mk = |name: &str, pin: Pin, ty: Sol| Derived {
