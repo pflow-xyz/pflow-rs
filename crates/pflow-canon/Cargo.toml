@@ -10,4 +10,7 @@ description = "shape_cid: an isomorphism-class identity for pflow nets, by canon
 publish = false
 
 [dependencies]
-serde_json = "1"
+# Numbers are hashed as written back (shortest round-trip decimal), so they
+# must be read exactly: serde_json's default float parser can be off by one
+# ULP (pflow-solver's 0.47140452079103085), which would change shape_cid.
+serde_json = { version = "1", features = ["float_roundtrip"] }

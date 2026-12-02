@@ -97,3 +97,13 @@ impl ShapeNet {
         Canonical { shape, shape_cid }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn decimals_are_read_exactly() {
+        // serde_json without float_roundtrip reads this one ULP off.
+        let c = super::canonicalize_json(r#"{"places":{"p":{"initial":[0.47140452079103085]}}}"#).unwrap();
+        assert!(c.shape.contains("[[0.47140452079103085],[]]"), "{}", c.shape);
+    }
+}
