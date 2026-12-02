@@ -83,6 +83,7 @@ crate.from_cargo(
         "//:crates/pflow-engine/Cargo.toml",
         "//crates/pflow-cel:Cargo.toml",
         "//crates/pflow-contract-manifest:Cargo.toml",
+        "//:crates/pflow-canon/Cargo.toml",
     ],
 )
 use_repo(crate, "pflow_rs_crates")

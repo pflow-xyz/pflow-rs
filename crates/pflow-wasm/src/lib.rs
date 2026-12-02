@@ -636,6 +636,11 @@ const TS_TYPES: &'static str = r#"
 export type Marking = Record<string, number>;
 /** A net as JSON text or as the object itself: Shape A (pflow.xyz) or Shape B. */
 export type ModelInput = string | object;
+/** `shape(model)`: the canonical shape text that `shape_cid` hashes. */
+export interface ShapeResult {
+  shape_cid: string;
+  shape: string;
+}
 export interface SimulateOptions {
   /** End time; default 100. */
   tEnd?: number;
@@ -856,6 +861,24 @@ impl Net {
 #[wasm_bindgen]
 pub fn version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
+}
+
+/// The `shape_cid` of a Shape A net (pflow-xyz's editor JSON-LD): the CID of
+/// its canonical shape, names and layout left out, so isomorphic nets get the
+/// same one (`pflow_canon`, docs/shape-cid.md). Throws why a document has no
+/// shape (a composition, a plan, an arc to no node).
+#[cfg(feature = "bindings")]
+#[wasm_bindgen(js_name = shapeCid)]
+pub fn shape_cid(#[wasm_bindgen(unchecked_param_type = "ModelInput")] model: JsValue) -> Result<String, JsError> {
+    pflow_canon::shape_cid(&to_text(&model)?).map_err(|e| JsError::new(&e.0))
+}
+
+/// The canonical shape text and its `shape_cid` (see [`shape_cid`]).
+#[cfg(feature = "bindings")]
+#[wasm_bindgen(unchecked_return_type = "ShapeResult")]
+pub fn shape(#[wasm_bindgen(unchecked_param_type = "ModelInput")] model: JsValue) -> Result<JsValue, JsError> {
+    let c = pflow_canon::canonicalize_json(&to_text(&model)?).map_err(|e| JsError::new(&e.0))?;
+    to_js(&serde_json::json!({"shape_cid": c.shape_cid, "shape": c.shape}).to_string())
 }
 
 /// Runs one pflow.xyz/mcp tool locally (`pflow_hosted::call`): `tool` is the

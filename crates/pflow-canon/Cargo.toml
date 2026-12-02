@@ -1,0 +1,13 @@
+[package]
+name = "pflow-canon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "shape_cid: an isomorphism-class identity for pflow nets, by canonical labelling (colour refinement plus individualisation-refinement), names and layout excluded"
+# Not on crates.io; pflow-wasm exports it to the browser (shapeCid).
+publish = false
+
+[dependencies]
+serde_json = "1"

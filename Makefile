@@ -33,6 +33,7 @@ wasm-npm:
 # and a real browser under a sandbox's CSP (skipped if there is no Chrome).
 wasm-npm-test: wasm-npm
 	node crates/pflow-wasm/npm/test.mjs $(NPM_OUT)
+	node crates/pflow-wasm/npm/shape-test.mjs $(NPM_OUT)
 	node crates/pflow-wasm/npm/test-csp.mjs $(NPM_OUT)
 	cd $(NPM_OUT) && npm pack --dry-run
 

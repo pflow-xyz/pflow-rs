@@ -29,11 +29,14 @@ wasm-bindgen = { version = "=0.2.129", optional = true }
 # The pflow.xyz/mcp tools, for @pflow-xyz/pflow-mcp's build only (make
 # wasm-mcp); the browser package (make wasm-npm) leaves them out.
 pflow-hosted = { path = "../pflow-hosted", optional = true }
+# shapeCid/shape: the isomorphism-class identity (docs/shape-cid.md). Behind
+# `bindings`, so the CID-checked engine (pflow-engine) is unchanged.
+pflow-canon = { path = "../pflow-canon", optional = true }
 
 [features]
 # The JavaScript boundary (`Net`, `version`, `hosted`). On by default; the
 # CID-checked engine (crates/pflow-engine) turns it off and uses `Core`
 # directly, so its module exports one API, not two.
 default = ["bindings"]
-bindings = ["dep:wasm-bindgen"]
+bindings = ["dep:wasm-bindgen", "dep:pflow-canon"]
 hosted = ["dep:pflow-hosted"]
