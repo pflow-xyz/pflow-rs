@@ -1163,6 +1163,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pflow-canon"
+version = "0.3.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "pflow-cel"
 version = "0.3.0"
 dependencies = [
@@ -1441,6 +1448,7 @@ dependencies = [
 name = "pflow-wasm"
 version = "0.3.0"
 dependencies = [
+ "pflow-canon",
  "pflow-core",
  "pflow-hosted",
  "pflow-metamodel",

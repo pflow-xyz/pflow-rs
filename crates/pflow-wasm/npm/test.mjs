@@ -15,8 +15,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 // The inline entry's gzipped size is what a page downloads. Raise this only on
-// purpose: it exists to catch a dependency arriving unnoticed.
-const INLINE_GZIP_BUDGET = 200 * 1024;
+// purpose: it exists to catch a dependency arriving unnoticed. 200 KiB until
+// shapeCid (pflow-canon, docs/shape-cid.md) took it from 181,520 to 210,548
+// bytes on 2026-12-02; 216 KiB leaves the same small margin.
+const INLINE_GZIP_BUDGET = 216 * 1024;
 
 const pkgDir = resolve(process.argv[2] ?? 'target/npm/pflow-wasm');
 const here = dirname(fileURLToPath(import.meta.url));
