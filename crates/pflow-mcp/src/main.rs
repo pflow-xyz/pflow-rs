@@ -34,6 +34,30 @@ pub struct ModelMaxStates {
 }
 
 #[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
+pub struct LibpetriComposeParams {
+    #[schemars(description = "A pflow.xyz PetriNetBundle as JSON text (subnets with ports, token/data/event/guard links)")]
+    pub bundle: String,
+    #[schemars(description = "Optional libpetri timing as JSON: {part: {transition: {\"kind\": \"window\", \"earliest_ms\": 100, \"latest_ms\": 500}}}; kinds: immediate, deadline{by_ms}, delayed{after_ms}, window, exact{at_ms}")]
+    pub timing: Option<String>,
+    #[schemars(description = "Optional JSON choosing the verifier checks: {\"deadlock_free\": true, \"bounds\": {\"part/place\": n}, \"mutex\": [[\"p\",\"q\"]], \"timeout_ms\": n}. Default: deadlock freedom plus the bounds pflow_bundle_prove certified")]
+    pub checks: Option<String>,
+    #[schemars(description = "Skip the libpetri verifier witness (it needs the z3 executable)")]
+    pub no_witness: Option<bool>,
+}
+
+#[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
+pub struct LibpetriBridgeParams {
+    #[schemars(description = "A pflow.xyz net (editor JSON-LD, Shape A) as JSON text")]
+    pub net: String,
+    #[schemars(description = "Let a transition guard through as an approximation (libpetri has none); the answer then says exact:false")]
+    pub lenient: Option<bool>,
+    #[schemars(description = "Encode place capacities as complement places (exact unless a transition would need to return two tokens at once) instead of refusing them")]
+    pub encode_capacity: Option<bool>,
+    #[schemars(description = "Optional libpetri timing per transition as JSON: {transition: {\"kind\": \"delayed\", \"after_ms\": 50}}")]
+    pub timing: Option<String>,
+}
+
+#[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
 pub struct SimulateParams {
     #[schemars(description = "Petri net model as DSL S-expression or JSON schema")]
     pub model: String,
@@ -194,6 +218,34 @@ impl PflowServer {
         tokio::task::spawn_blocking(move || tools::validate::run(&model))
             .await
             .map_err(|e| format!("Task error: {e}"))?
+    }
+
+    #[tool(
+        description = "Compose a pflow PetriNetBundle through libpetri (Coloured Time Petri Net engine): subnets are instantiated, token/data links become libpetri fusion sets, event links become channel merges, guard links read/inhibitor arcs. Returns the composed pflow net, its cid and shape_cid, a cross-check against pflow's own flatten, and the libpetri verifier (z3) run as an extra witness next to pflow_bundle_prove. Refuses, naming it, what libpetri cannot say (output weights above 1, thresholds above 1, guards)"
+    )]
+    async fn pflow_libpetri_compose(
+        &self,
+        Parameters(params): Parameters<LibpetriComposeParams>,
+    ) -> Result<String, String> {
+        tokio::task::spawn_blocking(move || {
+            tools::libpetri::compose(&params.bundle, params.timing.as_deref(), params.no_witness.unwrap_or(false), params.checks.as_deref())
+        })
+        .await
+        .map_err(|e| format!("Task error: {e}"))?
+    }
+
+    #[tool(
+        description = "Hold a pflow net as a libpetri net, without loss: structure goes into the libpetri net, everything else (layout, labels, arc order, libpetri timing) into a residue, and the net is written back to prove the round trip (same document, same cid, same shape_cid). Refuses, naming it, what libpetri cannot say"
+    )]
+    async fn pflow_libpetri_bridge(
+        &self,
+        Parameters(params): Parameters<LibpetriBridgeParams>,
+    ) -> Result<String, String> {
+        tokio::task::spawn_blocking(move || {
+            tools::libpetri::bridge(&params.net, params.lenient.unwrap_or(false), params.encode_capacity.unwrap_or(false), params.timing.as_deref())
+        })
+        .await
+        .map_err(|e| format!("Task error: {e}"))?
     }
 
     #[tool(

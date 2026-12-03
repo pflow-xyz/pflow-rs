@@ -1,5 +1,5 @@
 {
-  "checksum": "1ddba98c1bcfb8fa2e409880c616bb50af7f2c6e09d88bbb32c135b93a4250f6",
+  "checksum": "2423427affeb72b7294c0bcc9f82cccf57fc4304bd518900c5608ddd940ce57a",
   "conditions": {
     "aarch64-apple-darwin": [
       "aarch64-apple-darwin"
@@ -4612,6 +4612,205 @@
       ],
       "version": "0.2.186"
     },
+    "libpetri-core 12.3.0": {
+      "common_attrs": {
+        "deps": [
+          {
+            "id": "libpetri-event 12.3.0",
+            "target": "libpetri_event"
+          }
+        ],
+        "edition": "2024"
+      },
+      "library_target_name": "libpetri_core",
+      "license": "Apache-2.0",
+      "license_ids": [
+        "Apache-2.0"
+      ],
+      "name": "libpetri-core",
+      "package_url": "https://github.com/debe/libpetri",
+      "repository": {
+        "Git": {
+          "commitish": {
+            "Rev": "f10abf77c82c0670eac64534c25937f230923340"
+          },
+          "remote": "https://github.com/pflow-xyz/libpetri",
+          "strip_prefix": "rust/libpetri-core"
+        }
+      },
+      "targets": [
+        {
+          "Library": {
+            "crate_name": "libpetri_core",
+            "crate_root": "src/lib.rs"
+          }
+        }
+      ],
+      "version": "12.3.0"
+    },
+    "libpetri-docgen 12.3.0": {
+      "common_attrs": {
+        "deps": [
+          {
+            "id": "libpetri-core 12.3.0",
+            "target": "libpetri_core"
+          },
+          {
+            "id": "libpetri-export 12.3.0",
+            "target": "libpetri_export"
+          }
+        ],
+        "edition": "2024"
+      },
+      "library_target_name": "libpetri_docgen",
+      "license": "Apache-2.0",
+      "license_ids": [
+        "Apache-2.0"
+      ],
+      "name": "libpetri-docgen",
+      "package_url": "https://github.com/debe/libpetri",
+      "repository": {
+        "Git": {
+          "commitish": {
+            "Rev": "f10abf77c82c0670eac64534c25937f230923340"
+          },
+          "remote": "https://github.com/pflow-xyz/libpetri",
+          "strip_prefix": "rust/libpetri-docgen"
+        }
+      },
+      "targets": [
+        {
+          "Library": {
+            "crate_name": "libpetri_docgen",
+            "crate_root": "src/lib.rs"
+          }
+        }
+      ],
+      "version": "12.3.0"
+    },
+    "libpetri-event 12.3.0": {
+      "common_attrs": {
+        "edition": "2024"
+      },
+      "library_target_name": "libpetri_event",
+      "license": "Apache-2.0",
+      "license_ids": [
+        "Apache-2.0"
+      ],
+      "name": "libpetri-event",
+      "package_url": "https://github.com/debe/libpetri",
+      "repository": {
+        "Git": {
+          "commitish": {
+            "Rev": "f10abf77c82c0670eac64534c25937f230923340"
+          },
+          "remote": "https://github.com/pflow-xyz/libpetri",
+          "strip_prefix": "rust/libpetri-event"
+        }
+      },
+      "targets": [
+        {
+          "Library": {
+            "crate_name": "libpetri_event",
+            "crate_root": "src/lib.rs"
+          }
+        }
+      ],
+      "version": "12.3.0"
+    },
+    "libpetri-export 12.3.0": {
+      "common_attrs": {
+        "deps": [
+          {
+            "id": "libpetri-core 12.3.0",
+            "target": "libpetri_core"
+          }
+        ],
+        "edition": "2024"
+      },
+      "library_target_name": "libpetri_export",
+      "license": "Apache-2.0",
+      "license_ids": [
+        "Apache-2.0"
+      ],
+      "name": "libpetri-export",
+      "package_url": "https://github.com/debe/libpetri",
+      "repository": {
+        "Git": {
+          "commitish": {
+            "Rev": "f10abf77c82c0670eac64534c25937f230923340"
+          },
+          "remote": "https://github.com/pflow-xyz/libpetri",
+          "strip_prefix": "rust/libpetri-export"
+        }
+      },
+      "targets": [
+        {
+          "Library": {
+            "crate_name": "libpetri_export",
+            "crate_root": "src/lib.rs"
+          }
+        }
+      ],
+      "version": "12.3.0"
+    },
+    "libpetri-verification 12.3.0": {
+      "build_script_attrs": {
+        "deps": [
+          {
+            "id": "libpetri-docgen 12.3.0",
+            "target": "libpetri_docgen"
+          }
+        ]
+      },
+      "common_attrs": {
+        "crate_features": [
+          "default",
+          "z3"
+        ],
+        "deps": [
+          {
+            "id": "libpetri-core 12.3.0",
+            "target": "libpetri_core"
+          }
+        ],
+        "edition": "2024",
+        "extra_deps": [
+          ":build_script_build"
+        ]
+      },
+      "library_target_name": "libpetri_verification",
+      "license": "Apache-2.0",
+      "license_ids": [
+        "Apache-2.0"
+      ],
+      "name": "libpetri-verification",
+      "package_url": "https://github.com/debe/libpetri",
+      "repository": {
+        "Git": {
+          "commitish": {
+            "Rev": "f10abf77c82c0670eac64534c25937f230923340"
+          },
+          "remote": "https://github.com/pflow-xyz/libpetri",
+          "strip_prefix": "rust/libpetri-verification"
+        }
+      },
+      "targets": [
+        {
+          "Library": {
+            "crate_name": "libpetri_verification",
+            "crate_root": "src/lib.rs"
+          }
+        },
+        {
+          "BuildScript": {
+            "crate_name": "build_script_build",
+            "crate_root": "build.rs"
+          }
+        }
+      ],
+      "version": "12.3.0"
+    },
     "lock_api 0.4.14": {
       "common_attrs": {
         "crate_features": [
@@ -5803,6 +6002,46 @@
         {
           "Library": {
             "crate_name": "pflow_learn",
+            "crate_root": "src/lib.rs"
+          }
+        }
+      ],
+      "version": "0.3.0"
+    },
+    "pflow-libpetri 0.3.0": {
+      "common_attrs": {
+        "deps": [
+          {
+            "id": "libpetri-core 12.3.0",
+            "target": "libpetri_core"
+          },
+          {
+            "id": "libpetri-verification 12.3.0",
+            "target": "libpetri_verification"
+          },
+          {
+            "id": "serde 1.0.228",
+            "target": "serde"
+          },
+          {
+            "id": "serde_json 1.0.149",
+            "target": "serde_json"
+          }
+        ],
+        "edition": "2021"
+      },
+      "library_target_name": "pflow_libpetri",
+      "license": "MIT",
+      "license_ids": [
+        "MIT"
+      ],
+      "name": "pflow-libpetri",
+      "package_url": "https://github.com/pflow-xyz/pflow-rs",
+      "repository": null,
+      "targets": [
+        {
+          "Library": {
+            "crate_name": "pflow_libpetri",
             "crate_root": "src/lib.rs"
           }
         }
@@ -10531,6 +10770,8 @@
     "ark-std 0.5.0",
     "cel 0.16.1",
     "hex 0.4.3",
+    "libpetri-core 12.3.0",
+    "libpetri-verification 12.3.0",
     "proc-macro2 1.0.106",
     "quote 1.0.45",
     "regex 1.12.3",
@@ -10563,6 +10804,7 @@
     "pflow-eventlog 0.3.0": "crates/pflow-eventlog",
     "pflow-hosted 0.3.0": "crates/pflow-hosted",
     "pflow-learn 0.3.0": "crates/pflow-learn",
+    "pflow-libpetri 0.3.0": "crates/pflow-libpetri",
     "pflow-macros 0.3.0": "crates/pflow-macros",
     "pflow-mcp 0.3.0": "crates/pflow-mcp",
     "pflow-metamodel 0.3.0": "crates/pflow-metamodel",

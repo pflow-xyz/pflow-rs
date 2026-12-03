@@ -9,6 +9,7 @@ pub mod equilibrium;
 pub mod extend;
 pub mod fire;
 pub mod invariants;
+pub mod libpetri;
 pub mod lumping;
 pub mod scenario;
 pub mod simulate;
