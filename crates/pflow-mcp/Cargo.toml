@@ -23,6 +23,7 @@ pflow-reachability = { path = "../pflow-reachability", version = "0.3.0" }
 pflow-mining = { path = "../pflow-mining", version = "0.3.0" }
 pflow-eventlog = { path = "../pflow-eventlog", version = "0.3.0" }
 pflow-compose = { path = "../pflow-compose", version = "0.3.0" }
+pflow-libpetri = { path = "../pflow-libpetri" }
 rmcp = { version = "0.16", features = ["server", "transport-io"] }
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }

@@ -974,6 +974,45 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66"
 
 [[package]]
+name = "libpetri-core"
+version = "12.3.0"
+source = "git+https://github.com/pflow-xyz/libpetri?rev=f10abf77#f10abf77c82c0670eac64534c25937f230923340"
+dependencies = [
+ "libpetri-event",
+]
+
+[[package]]
+name = "libpetri-docgen"
+version = "12.3.0"
+source = "git+https://github.com/pflow-xyz/libpetri?rev=f10abf77#f10abf77c82c0670eac64534c25937f230923340"
+dependencies = [
+ "libpetri-core",
+ "libpetri-export",
+]
+
+[[package]]
+name = "libpetri-event"
+version = "12.3.0"
+source = "git+https://github.com/pflow-xyz/libpetri?rev=f10abf77#f10abf77c82c0670eac64534c25937f230923340"
+
+[[package]]
+name = "libpetri-export"
+version = "12.3.0"
+source = "git+https://github.com/pflow-xyz/libpetri?rev=f10abf77#f10abf77c82c0670eac64534c25937f230923340"
+dependencies = [
+ "libpetri-core",
+]
+
+[[package]]
+name = "libpetri-verification"
+version = "12.3.0"
+source = "git+https://github.com/pflow-xyz/libpetri?rev=f10abf77#f10abf77c82c0670eac64534c25937f230923340"
+dependencies = [
+ "libpetri-core",
+ "libpetri-docgen",
+]
+
+[[package]]
 name = "lock_api"
 version = "0.4.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1290,6 +1329,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "pflow-libpetri"
+version = "0.3.0"
+dependencies = [
+ "libpetri-core",
+ "libpetri-verification",
+ "pflow-canon",
+ "pflow-compose",
+ "pflow-hosted",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pflow-macros"
 version = "0.3.0"
 dependencies = [
@@ -1307,6 +1359,7 @@ dependencies = [
  "pflow-core",
  "pflow-dsl",
  "pflow-eventlog",
+ "pflow-libpetri",
  "pflow-metamodel",
  "pflow-mining",
  "pflow-parser",

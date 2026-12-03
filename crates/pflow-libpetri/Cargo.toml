@@ -1,0 +1,20 @@
+[package]
+name = "pflow-libpetri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "A lossless bridge between pflow.xyz nets (JSON-LD) and libpetri Coloured Time Petri Nets, composition through libpetri, and its verifier as an extra witness"
+# Native only: libpetri's verifier shells out to the z3 executable.
+publish = false
+
+[dependencies]
+libpetri-core = { git = "https://github.com/pflow-xyz/libpetri", rev = "f10abf77" }
+libpetri-verification = { git = "https://github.com/pflow-xyz/libpetri", rev = "f10abf77", features = ["z3"] }
+pflow-compose = { path = "../pflow-compose" }
+pflow-hosted = { path = "../pflow-hosted" }
+pflow-canon = { path = "../pflow-canon" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
