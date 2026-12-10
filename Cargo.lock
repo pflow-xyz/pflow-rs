@@ -1342,6 +1342,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pflow-lineage"
+version = "0.3.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pflow-macros"
 version = "0.3.0"
 dependencies = [
