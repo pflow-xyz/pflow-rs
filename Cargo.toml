@@ -32,6 +32,7 @@ members = [
     "crates/pflow-contract-manifest",
     "crates/pflow-libpetri",
     "crates/pflow-canon",
+    "crates/pflow-lineage",
 ]
 
 [workspace.package]
