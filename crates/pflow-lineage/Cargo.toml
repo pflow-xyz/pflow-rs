@@ -1,0 +1,16 @@
+[package]
+name = "pflow-lineage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The pflow model record: a model's lineage, licence, verdict and marks, kept beside the net so the net's CID never moves"
+keywords = ["petri-net", "provenance", "lineage", "json-ld"]
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: the signing payload writes numbers back (RFC 8785), so they
+# must be read exactly, as pflow-canon reads them.
+serde_json = { version = "1", features = ["float_roundtrip"] }

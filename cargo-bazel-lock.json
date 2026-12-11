@@ -1,5 +1,5 @@
 {
-  "checksum": "2423427affeb72b7294c0bcc9f82cccf57fc4304bd518900c5608ddd940ce57a",
+  "checksum": "4e541a1062cadd372b560ff018438cfba8e5f96c8956de0d8a1f5fb3dd96fb43",
   "conditions": {
     "aarch64-apple-darwin": [
       "aarch64-apple-darwin"
@@ -6048,6 +6048,38 @@
       ],
       "version": "0.3.0"
     },
+    "pflow-lineage 0.3.0": {
+      "common_attrs": {
+        "deps": [
+          {
+            "id": "serde 1.0.228",
+            "target": "serde"
+          },
+          {
+            "id": "serde_json 1.0.149",
+            "target": "serde_json"
+          }
+        ],
+        "edition": "2021"
+      },
+      "library_target_name": "pflow_lineage",
+      "license": "MIT",
+      "license_ids": [
+        "MIT"
+      ],
+      "name": "pflow-lineage",
+      "package_url": "https://github.com/pflow-xyz/pflow-rs",
+      "repository": null,
+      "targets": [
+        {
+          "Library": {
+            "crate_name": "pflow_lineage",
+            "crate_root": "src/lib.rs"
+          }
+        }
+      ],
+      "version": "0.3.0"
+    },
     "pflow-macros 0.3.0": {
       "common_attrs": {
         "deps": [
@@ -10805,6 +10837,7 @@
     "pflow-hosted 0.3.0": "crates/pflow-hosted",
     "pflow-learn 0.3.0": "crates/pflow-learn",
     "pflow-libpetri 0.3.0": "crates/pflow-libpetri",
+    "pflow-lineage 0.3.0": "crates/pflow-lineage",
     "pflow-macros 0.3.0": "crates/pflow-macros",
     "pflow-mcp 0.3.0": "crates/pflow-mcp",
     "pflow-metamodel 0.3.0": "crates/pflow-metamodel",

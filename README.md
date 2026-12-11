@@ -40,6 +40,7 @@ held to go-pflow's goldens, and runs in the browser as
 | `pflow-visualization` | SVG rendering for Petri nets and ODE solutions |
 | `pflow-tropical` | Tropical semiring (max-plus algebra) for Petri net analysis; Rust-only |
 | `pflow-canon` | `shape_cid`: an identity for a net's isomorphism class (names and layout left out) by in-house canonical labelling, colour refinement plus individualisation-refinement; spec and the Lean theorems it rests on in [`docs/shape-cid.md`](docs/shape-cid.md). In the browser as `shapeCid` in `@pflow-xyz/pflow-wasm`. Not on crates.io |
+| `pflow-lineage` | The model record beside a net: lineage (fork, cross, graft, refine), licence (CC0 1.0 by default, CC BY 4.0 or all rights reserved), visibility, a curator's verdict and marks pinned to places and transitions, and the RFC 8785 payload a signature covers. The net's CID is untouched. Shared spec and vectors with go-pflow and pflow.xyz ([crate README](crates/pflow-lineage/README.md)). Not on crates.io |
 | `pflow-solidity` | Solidity contracts from token-model schemas (port of go-pflow's `codegen/solidity`, in step with bitwrap-io's production compiler), and a harness that generates Foundry tests from the net so every transition fired in pflow and called on the contract must agree; `make verify` runs it over every ERC example ([docs/solidity.md](docs/solidity.md)) |
 | `pflow-zk` | ZK proof traits (`PetriProver`), `IncidenceMatrix` extraction, `fire_transition()` |
 | `pflow-zk-arkworks` | Groth16 prover over BN254 with Poseidon hashing (structural R1CS) |
