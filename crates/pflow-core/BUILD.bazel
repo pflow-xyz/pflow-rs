@@ -1,5 +1,14 @@
-load("//bazel:rust.bzl", "workspace_crate")
+load("//bazel:rust.bzl", "integration_test", "workspace_crate")
 
 exports_files(["Cargo.toml"])
 
 workspace_crate(name = "pflow_core")
+
+# The Shape A reader against the net JSON Schema (pflow-xyz.lock pins the
+# fixtures). Its repository walk needs the whole workspace and says so here;
+# cargo test runs it.
+integration_test(
+    name = "net_schema",
+    crate = ":pflow_core",
+    data = glob(["tests/fixtures/net-schema/**"]),
+)

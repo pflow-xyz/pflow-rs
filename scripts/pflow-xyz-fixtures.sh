@@ -41,6 +41,8 @@
 # the placement table that crates/pflow-hosted embeds, and the goldens it is
 # held to. It has its own pinned commit because those files change with the
 # hosted server's lessons, not with the engine fixtures in pflow-xyz.lock.
+# A third, net-schema.lock, pins the net JSON Schema and its vectors, which
+# crates/pflow-core/tests/net_schema.rs replays, at a commit of its own too.
 #
 # A failing 'check' (or a failing parity test) is never fixed by re-running
 # 'sync' to make it pass — see ROADMAP.md ground rule 1. Re-sync only after
