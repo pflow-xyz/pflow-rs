@@ -43,7 +43,10 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LOCK="$REPO_ROOT/pflow-xyz.lock"
+# PFLOW_XYZ_LOCK= names another lock of the same format: net-schema.lock pins
+# the net JSON Schema at a pflow-xyz commit of its own.
+LOCK="${PFLOW_XYZ_LOCK:-$REPO_ROOT/pflow-xyz.lock}"
+LOCK_NAME="$(basename "$LOCK")"
 PFLOW_XYZ="${PFLOW_XYZ:-$REPO_ROOT/../pflow-xyz}"
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
@@ -73,7 +76,7 @@ check)
             fail=1
         fi
     done < <(rows)
-    [[ $fail -eq 0 ]] && echo "pflow-xyz-fixtures: all vendored files match pflow-xyz.lock"
+    [[ $fail -eq 0 ]] && echo "pflow-xyz-fixtures: all vendored files match $LOCK_NAME"
     exit $fail
     ;;
 verify)
@@ -116,10 +119,14 @@ sync)
     commit="$(git -C "$PFLOW_XYZ" rev-parse HEAD)"
     tmp="$(mktemp)"
     {
-        echo "# pflow-xyz.lock — files copied byte-identical from pflow-xyz."
+        echo "# $LOCK_NAME — files copied byte-identical from pflow-xyz."
         echo "#"
         echo "# DO NOT HAND-EDIT A VENDORED FILE. Change it in pflow-xyz and re-run"
-        echo "# ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise."
+        if [[ "$LOCK_NAME" == pflow-xyz.lock ]]; then
+            echo "# ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise."
+        else
+            echo "# PFLOW_XYZ_LOCK=$LOCK_NAME ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise."
+        fi
         echo "# A failing parity test is a bug in Rust or a deliberate change upstream;"
         echo "# it is never fixed by re-syncing (ROADMAP.md ground rule 1)."
         echo "#"

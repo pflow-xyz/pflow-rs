@@ -56,6 +56,29 @@ jobs:
       - name: pflow-xyz.lock matches pflow-xyz at the pinned commit
         run: PFLOW_XYZ="$GITHUB_WORKSPACE/_upstream/pflow-xyz" ./scripts/pflow-xyz-fixtures.sh verify
 
+      # The net JSON Schema and its vectors (crates/pflow-core/tests/net_schema.rs)
+      # are pinned at a pflow-xyz commit of their own, so moving them does not
+      # move the fixtures above.
+      - name: net-schema.lock matches its vendored files
+        run: PFLOW_XYZ_LOCK=net-schema.lock ./scripts/pflow-xyz-fixtures.sh check
+
+      - name: read net-schema.lock's pflow-xyz commit
+        id: schema_pin
+        run: |
+          commit="$(sed -nE 's|^# source: github.com/pflow-xyz/pflow-xyz @ ([0-9a-f]{40})$|\1|p' net-schema.lock)"
+          [ -n "$commit" ] || { echo "no pinned commit in net-schema.lock" >&2; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          repository: pflow-xyz/pflow-xyz
+          ref: ${{ steps.schema_pin.outputs.commit }}
+          path: _upstream/pflow-xyz-schema
+          persist-credentials: false
+
+      - name: net-schema.lock matches pflow-xyz at its pinned commit
+        run: PFLOW_XYZ_LOCK=net-schema.lock PFLOW_XYZ="$GITHUB_WORKSPACE/_upstream/pflow-xyz-schema" ./scripts/pflow-xyz-fixtures.sh verify
+
   test:
     runs-on: ubuntu-latest
     steps:
