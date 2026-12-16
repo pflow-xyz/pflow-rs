@@ -87,6 +87,8 @@ const factory = `function () {
       call: call,
       analyze: function (req) { return call('analyze', req); },
       fire: function (req) { return call('fire', req); },
+      rewrite: function (req) { return call('rewrite', req); },
+      checkRewrite: function (req) { return call('check_rewrite', req); },
     };
   }
   /** The module's bytes (Promise<ArrayBuffer>). */
@@ -119,7 +121,8 @@ ${how}
 // Classic script + CommonJS: <script src> defines the global; require() gets module.exports.
 const script = banner(` *   const engine = await PflowEngine.load();     // or require('@pflow-xyz/engine').load()
  *   engine.analyze({ net, max_states: 2000 });   // {state_count, edge_count, deadlock_free, ...}
- *   engine.fire({ net, marking, transition });   // {marking, enabled}`) + `(function (root, factory) {
+ *   engine.fire({ net, marking, transition });   // {marking, enabled}
+ *   engine.rewrite({ net });                     // {net, cid, mapping, report, check}`) + `(function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.PflowEngine = api;
@@ -201,6 +204,66 @@ export interface AnalyzeResult {
   t_truncated: boolean;
 }
 export interface FireResult { marking: Marking; enabled: string[] }
+
+export interface RewriteRequest {
+  /** A pflow.xyz JSON-LD net with read arcs, inhibitor arcs or capacities. */
+  net: object;
+  /** State budget for the bisimulation check; 0 or omitted means 20000. */
+  max_states?: number;
+}
+export interface CheckRewriteRequest {
+  /** The original net (JSON-LD). */
+  net: object;
+  /** A rewrite of it (JSON-LD) to check against the original. */
+  rewritten: object;
+  max_states?: number;
+}
+/** "bisimilar": both graphs explored and matched edge for edge;
+ *  "differ": a counterexample; "inconclusive": a search hit max_states. */
+export type RewriteVerdict = 'bisimilar' | 'differ' | 'inconclusive';
+export interface RewriteCounterexample {
+  path: string[];
+  marking: Marking;
+  reason: string;
+  only_original?: string[];
+  only_rewritten?: string[];
+  transition?: string;
+  original?: Marking;
+  rewritten?: Marking;
+}
+export interface RewriteCheck {
+  verdict: RewriteVerdict;
+  original_states: number;
+  rewritten_states: number;
+  original_edges: number;
+  rewritten_edges: number;
+  max_states: number;
+  counterexample?: RewriteCounterexample;
+  note?: string;
+}
+export interface RewriteMapping {
+  /** Each rewritten place to the original place it stands for. */
+  places: Record<string, string>;
+  transitions: Record<string, string>;
+  /** Each complement place: m(c) = bound - m(of) on every reachable marking. */
+  complements: Record<string, { of: string; bound: number }>;
+}
+export interface RewriteReport {
+  /** false: the net had no read or inhibitor arc and comes back unchanged. */
+  changed: boolean;
+  read_arcs: object[];
+  inhibitor_arcs: object[];
+  bounds: object[];
+}
+export interface RewriteResult {
+  /** The rewritten net, JSON-LD, ordinary arcs only. */
+  net: object;
+  cid: string;
+  original_cid: string;
+  mapping: RewriteMapping;
+  report: RewriteReport;
+  check: RewriteCheck;
+}
 export interface ErrorReply { error: string }
 
 export interface Engine {
@@ -209,11 +272,19 @@ export interface Engine {
   /** The reply as the module gave it, {error} included. */
   raw(fn: 'analyze', req: AnalyzeRequest): AnalyzeResult | ErrorReply;
   raw(fn: 'fire', req: FireRequest): FireResult | ErrorReply;
+  raw(fn: 'rewrite', req: RewriteRequest): RewriteResult | ErrorReply;
+  raw(fn: 'check_rewrite', req: CheckRewriteRequest): RewriteCheck | ErrorReply;
   /** Throws on an {error} reply. */
   call(fn: 'analyze', req: AnalyzeRequest): AnalyzeResult;
   call(fn: 'fire', req: FireRequest): FireResult;
+  call(fn: 'rewrite', req: RewriteRequest): RewriteResult;
+  call(fn: 'check_rewrite', req: CheckRewriteRequest): RewriteCheck;
   analyze(req: AnalyzeRequest): AnalyzeResult;
   fire(req: FireRequest): FireResult;
+  /** Read and inhibitor arcs rewritten into ordinary arcs, checked by bisimulation. Throws if a net cannot be rewritten (an inhibited place with no bound). */
+  rewrite(req: RewriteRequest): RewriteResult;
+  /** The bisimulation check alone, for a rewrite made elsewhere. */
+  checkRewrite(req: CheckRewriteRequest): RewriteCheck;
 }
 export interface PflowEngineApi {
   version: string;
@@ -247,7 +318,7 @@ export default PflowEngine;
 const pkg = {
   name: '@pflow-xyz/engine',
   version: VERSION,
-  description: 'pflow-rs reachability, liveness, invariants and firing as one script that embeds its WebAssembly: a global PflowEngine, no fetch.',
+  description: 'pflow-rs reachability, liveness, invariants, firing and the read/inhibitor-arc rewrite as one script that embeds its WebAssembly: a global PflowEngine, no fetch.',
   license: 'MIT',
   homepage: 'https://pflow.xyz',
   repository: { type: 'git', url: 'git+https://github.com/pflow-xyz/pflow-rs.git', directory: 'crates/pflow-artifact-engine' },

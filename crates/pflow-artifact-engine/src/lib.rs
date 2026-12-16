@@ -6,6 +6,11 @@
 //!   dealloc(ptr, len)            free a buffer returned by alloc or by a call below
 //!   analyze(ptr, len) -> u64     request {net, max_states?}; returns (ptr << 32) | len
 //!   fire(ptr, len) -> u64        request {net, marking?, transition}
+//!   rewrite(ptr, len) -> u64     request {net, max_states?}: read and inhibitor
+//!                                arcs rewritten into ordinary arcs (pflow-rewrite's
+//!                                rewrite_document), with the bisimulation check
+//!   check_rewrite(ptr, len) -> u64  request {net, rewritten, max_states?}: the
+//!                                check alone, for a rewrite made elsewhere
 //! The response is always a JSON object; on failure it is {"error": "..."}.
 //! No wasm-bindgen, no WASI: the page needs only WebAssembly.instantiate(bytes, {}).
 //!
@@ -136,6 +141,30 @@ fn fire_inner(req: &Value) -> Result<Value, String> {
     Ok(json!({"marking": sorted(&mk), "enabled": model.enabled_transitions(&mk)}))
 }
 
+/// The state budget for the rewrite check: `max_states`, or 0 for
+/// pflow-rewrite's default (20000), as go-pflow's rewrite package reads it.
+fn rewrite_budget(req: &Value) -> usize {
+    match req.get("max_states").and_then(Value::as_u64).unwrap_or(0) as usize {
+        0 => pflow_rewrite::DEFAULT_MAX_STATES,
+        n => n,
+    }
+}
+
+fn rewrite_inner(req: &Value) -> Result<Value, String> {
+    let net = req.get("net").ok_or("missing net")?;
+    let res = pflow_rewrite::rewrite_document(net, rewrite_budget(req)).map_err(|e| e.to_string())?;
+    serde_json::to_value(&res).map_err(|e| e.to_string())
+}
+
+fn check_rewrite_inner(req: &Value) -> Result<Value, String> {
+    let orig = pflow_rewrite::net_from_document(req.get("net").ok_or("missing net")?)
+        .map_err(|e| e.to_string())?;
+    let rewritten = pflow_rewrite::net_from_document(req.get("rewritten").ok_or("missing rewritten")?)
+        .map_err(|e| e.to_string())?;
+    let c = pflow_rewrite::check_rewrite(&orig, &rewritten, rewrite_budget(req));
+    serde_json::to_value(&c).map_err(|e| e.to_string())
+}
+
 fn wrap(r: Result<Value, String>) -> u64 {
     respond(r.unwrap_or_else(|e| json!({"error": e})))
 }
@@ -148,4 +177,14 @@ pub unsafe extern "C" fn analyze(ptr: u32, len: u32) -> u64 {
 #[no_mangle]
 pub unsafe extern "C" fn fire(ptr: u32, len: u32) -> u64 {
     wrap(request(ptr, len).and_then(|v| fire_inner(&v)))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rewrite(ptr: u32, len: u32) -> u64 {
+    wrap(request(ptr, len).and_then(|v| rewrite_inner(&v)))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn check_rewrite(ptr: u32, len: u32) -> u64 {
+    wrap(request(ptr, len).and_then(|v| check_rewrite_inner(&v)))
 }

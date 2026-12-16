@@ -54,6 +54,8 @@ await check('script defines global PflowEngine with load()', async () => {
   engine = await sandbox.PflowEngine.load();
   assert.equal(typeof engine.analyze, 'function');
   assert.equal(typeof engine.fire, 'function');
+  assert.equal(typeof engine.rewrite, 'function');
+  assert.equal(typeof engine.checkRewrite, 'function');
   assert.equal(await sandbox.PflowEngine.load(), engine, 'load() is idempotent');
 });
 if (!engine) { console.log('\nengine did not load'); process.exit(1); }
@@ -117,7 +119,7 @@ if (process.env.PFLOW_ENGINE_SKIP_TSC) {
 } else {
   await check('types: named + default import (.d.mts) and require (.d.ts) compile; analyze() is typed', () => {
     writeFileSync(join(consumer, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
-    writeFileSync(join(consumer, 'esm.ts'), `import PflowEngine, { load, type AnalyzeResult, type LivenessWitness, type Verdict } from '@pflow-xyz/engine';
+    writeFileSync(join(consumer, 'esm.ts'), `import PflowEngine, { load, type AnalyzeResult, type LivenessWitness, type Verdict, type RewriteResult, type RewriteCheck } from '@pflow-xyz/engine';
 const e = await load();
 const a: AnalyzeResult = e.analyze({ net: {}, max_states: 10 });
 const b: Verdict = a.bounded;
@@ -127,11 +129,14 @@ const trace: string[] = w ? w.trace : [];
 const k: 'deadlock' | 'livelock' | undefined = w?.kind;
 const c: number = a.p_invariants[0].coefficients['p'] + a.t_invariants[0].counts['t'];
 const f: string[] = e.fire({ net: {}, transition: 't' }).enabled;
+const rw: RewriteResult = e.rewrite({ net: {} });
+const v: 'bisimilar' | 'differ' | 'inconclusive' = rw.check.verdict;
+const ck: RewriteCheck = e.checkRewrite({ net: {}, rewritten: rw.net, max_states: 10 });
 const r = e.raw('analyze', { net: {} });
 const err: string | undefined = 'error' in r ? r.error : undefined;
 // @ts-expect-error analyze() is typed, not any
 const nope: string = a.state_count;
-void [b, unknown, trace, k, c, f, err, nope, PflowEngine.wasmSha256];
+void [b, unknown, trace, k, c, f, rw, v, ck, err, nope, PflowEngine.wasmSha256];
 `);
     writeFileSync(join(consumer, 'cjs.cts'), `import api = require('@pflow-xyz/engine');
 api.load().then((e) => { const n: number = e.analyze({ net: {} }).edge_count; void n; });
@@ -223,6 +228,50 @@ await check('bounded: true when complete, false past the token limit, "unknown" 
   assert.equal(src.bounded, false, 'the source net passes the token limit');
   const srcCut = engine.analyze({ net: load('source.json'), max_states: 5 });
   assert.equal(srcCut.bounded, 'unknown', 'stopped at 5 states, before the token limit');
+});
+
+// 7. The rewrite (pflow-rewrite): held to go-pflow's rewrite goldens, the
+// byte-for-byte copy in crates/pflow-rewrite/tests/fixtures (go-pflow.lock).
+const rwDir = join(here, '..', '..', 'pflow-rewrite', 'tests', 'fixtures');
+const rwGolden = JSON.parse(readFileSync(join(rwDir, 'golden.json'), 'utf8')).nets;
+await check(`rewrite: ${rwGolden.length} go-pflow goldens (CID, mapping, report, check)`, () => {
+  assert.equal(rwGolden.length, 6);
+  for (const g of rwGolden) {
+    const net = JSON.parse(readFileSync(join(rwDir, g.input), 'utf8'));
+    const got = engine.raw('rewrite', { net, max_states: 100000 });
+    if (g.error) {
+      assert.equal(got.error, g.error, `${g.name}: refusal`);
+      assert.throws(() => engine.rewrite({ net, max_states: 100000 }), { message: g.error });
+      continue;
+    }
+    assert.equal(got.error, undefined, `${g.name}: ${got.error}`);
+    assert.equal(got.original_cid, g.input_cid, `${g.name}: input CID`);
+    assert.equal(got.cid, g.cid, `${g.name}: rewritten CID`);
+    assert.deepStrictEqual(got.mapping, g.mapping, `${g.name}: mapping`);
+    assert.deepStrictEqual(got.report, g.report, `${g.name}: report`);
+    assert.deepStrictEqual(got.check, g.check, `${g.name}: check`);
+    assert.deepStrictEqual(engine.checkRewrite({ net, rewritten: got.net, max_states: 100000 }), g.check, `${g.name}: checkRewrite`);
+  }
+});
+await check('tic-tac-toe: analyze sees 7144 states; the rewrite is bisimilar at 7144 a side', () => {
+  const net = JSON.parse(readFileSync(join(rwDir, 'nets', 'tictactoe.json'), 'utf8'));
+  const a = engine.analyze({ net, max_states: 20000 });
+  assert.equal(a.state_count, 7144);
+  assert.equal(a.complete, true);
+  const r = engine.rewrite({ net });
+  assert.equal(r.check.verdict, 'bisimilar');
+  assert.deepEqual([r.check.original_states, r.check.rewritten_states, r.check.max_states], [7144, 7144, 20000]);
+  assert.equal(engine.analyze({ net: r.net, max_states: 20000 }).state_count, 7144);
+});
+await check('checkRewrite: a dropped read arc differs, with a counterexample', () => {
+  const net = JSON.parse(readFileSync(join(rwDir, 'nets', 'read_merge.json'), 'utf8'));
+  const bad = JSON.parse(JSON.stringify(net));
+  bad.arcs = bad.arcs.filter((a) => !(a.inhibitTransition && a.source === 'take'));
+  assert.ok(bad.arcs.length < net.arcs.length, 'read_merge has a read arc from take');
+  const c = engine.checkRewrite({ net, rewritten: bad });
+  assert.equal(c.verdict, 'differ');
+  assert.ok(c.counterexample && Array.isArray(c.counterexample.path));
+  assert.throws(() => engine.checkRewrite({ net }), /missing rewritten/);
 });
 
 if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
