@@ -29,3 +29,10 @@ fe17111fa4842ed39935f818a908139a587e47ce720f365f397b75ce1bff75b3  crates/pflow-s
 e257b5870b1677c1e9e70751fd5337429fd55a101b4cc8ffcdeab70ebf271449  crates/pflow-solver/tests/fixtures/scheduled/cafe-service.json  stochastic/testdata/scheduled/cafe-service.json
 f08b555fc6d46c21bf96909106e0c4e37e727d4403c08233a54c4560cb129067  crates/pflow-compose/tests/fixtures/bundle/cafe.flatten.json  metamodel/testdata/bundle/cafe.flatten.json
 3bb34758b4905695ec73977e3f71c98fa9975fa8e8c01a28e643bd1f046eaf6c  crates/pflow-verify/tests/fixtures/showcase/properties.json  verify/testdata/showcase/properties.json
+25d999f9dc2f43caa8849ce6bc335a33d8342b71b55ba14d2f74c6ded916c756  crates/pflow-rewrite/tests/fixtures/golden.json  rewrite/testdata/golden.json
+f7e170d25357831acef01fbbeeee3698d83a83778cdb1665f4437631f08b3377  crates/pflow-rewrite/tests/fixtures/nets/inhibitor_weight_two.json  rewrite/testdata/nets/inhibitor_weight_two.json
+386c17346a227e667f05bda34d33e4b9edd2d5e5e2e9a94aa6fcbdeb3805b9b5  crates/pflow-rewrite/tests/fixtures/nets/priority_mutex_invariant.json  rewrite/testdata/nets/priority_mutex_invariant.json
+c2c573b70af754afc09478317dcaf401b1a2c0562335eb066e22c5bd9b548ff3  crates/pflow-rewrite/tests/fixtures/nets/priority_queue_capacity.json  rewrite/testdata/nets/priority_queue_capacity.json
+12075bb070df943368fd734ce626622d63f20e7b2f8523077dc5cfd507951d2a  crates/pflow-rewrite/tests/fixtures/nets/read_merge.json  rewrite/testdata/nets/read_merge.json
+c39783293f9e0f30b964b6c2eeab8bf70183849b15c4580b6736cf34d1572255  crates/pflow-rewrite/tests/fixtures/nets/tictactoe.json  rewrite/testdata/nets/tictactoe.json
+4f13743d6334ab90ed1e29ea813c3ab2d18c385188a6b63903b8db344788713e  crates/pflow-rewrite/tests/fixtures/nets/unbounded_inhibitor.json  rewrite/testdata/nets/unbounded_inhibitor.json

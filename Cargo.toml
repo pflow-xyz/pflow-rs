@@ -33,6 +33,7 @@ members = [
     "crates/pflow-libpetri",
     "crates/pflow-canon",
     "crates/pflow-lineage",
+    "crates/pflow-rewrite",
 ]
 
 [workspace.package]

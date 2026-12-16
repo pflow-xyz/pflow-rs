@@ -1434,6 +1434,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "pflow-rewrite"
+version = "0.3.0"
+dependencies = [
+ "pflow-core",
+ "pflow-metamodel",
+ "pflow-parser",
+ "pflow-reachability",
+ "pflow-tokenmodel",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pflow-solidity"
 version = "0.3.0"
 dependencies = [

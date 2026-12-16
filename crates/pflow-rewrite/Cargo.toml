@@ -1,0 +1,19 @@
+[package]
+name = "pflow-rewrite"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Remove read and inhibitor arcs from a pflow net (read arcs to loops, inhibitors to complement places) and check each rewrite by bisimulation; ported from go-pflow's rewrite package"
+keywords = ["petri-net", "inhibitor-arc", "read-arc", "bisimulation"]
+publish = false
+
+[dependencies]
+pflow-core = { path = "../pflow-core" }
+pflow-metamodel = { path = "../pflow-metamodel" }
+pflow-parser = { path = "../pflow-parser" }
+pflow-reachability = { path = "../pflow-reachability" }
+pflow-tokenmodel = { path = "../pflow-tokenmodel" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
