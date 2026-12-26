@@ -5,9 +5,16 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Token model schema, snapshot, and runtime execution"
 keywords = ["token-model", "state-machine", "petri-net", "schema"]
 categories = ["simulation", "data-structures"]
+# conformance_runtime.rs reads pflow-cel's testdata/conformance.json, which is
+# outside this crate.
+exclude = [
+    "/BUILD.bazel",
+    "/tests/conformance_runtime.rs",
+]
 
 [dependencies]
 pflow-core = { path = "../pflow-core", version = "0.3.0" }

@@ -268,6 +268,16 @@ mutants-solidity:
 mutants-cel:
 	cargo test -q --release -p pflow-cel --test mutants -- --include-ignored --nocapture
 
+# ---- Packages ----
+# Packages the contract path's five crates (pflow-core, -metamodel,
+# -tokenmodel, -solidity, -cel) in a throwaway copy, runs the tests they ship,
+# and builds a new project on them only as packaged: Solidity from the ERC-20
+# net, and the conformance vectors through pflow-cel. Publishes nothing. Rerun
+# it after a version bump. A cold build: run it on gir or workbit.
+.PHONY: package-check
+package-check:
+	scripts/package-check.sh
+
 # ---- Contract manifests (crates/pflow-contract-manifest) ----
 # The contract set as data for the pflow ontology's contract graph
 # (ontology-pflow-xyz docs/contract-manifest.md): the standards as nets, and
