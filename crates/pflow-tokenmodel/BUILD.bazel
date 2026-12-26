@@ -15,6 +15,8 @@ DEPS = [
 
 workspace_crate(
     name = "pflow_tokenmodel",
+    # canonical_cid.rs embeds these two in its unit tests.
+    compile_data = glob(["tests/fixtures/cid/parity/fixtures/null-before-value*.jsonld"]),
     data = glob(["tests/fixtures/cid/**"]),
     deps = DEPS,
 )
