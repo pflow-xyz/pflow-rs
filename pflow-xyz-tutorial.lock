@@ -30,3 +30,5 @@ d21f30b60a6bb41e2fe1bbb5b709a856586c97d0a7c6160735d57df81f7f7386  crates/pflow-h
 e744128c3c056eb29619ac12657750bdf728785ca0b1908ec9a0cac8e04df9d2  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-two-philosophers.jsonld  public/catalog/nets/teach-two-philosophers.jsonld
 94a1f34a3d8024de8ea338c2b25a41516a545446487ac81e7753b914bef49124  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-vending-machine.jsonld  public/catalog/nets/teach-vending-machine.jsonld
 2adcd20b0ab8599f085a653b250d4d73b19afab63903062f950039e9bf962f36  crates/pflow-hosted/tests/fixtures/native/tutorial_goldens.json  parity/native/tutorial_goldens.json
+4003edec2bb7b3b0d632a0403c3545870bd191c09a6ff9135c286d2fa0512210  crates/pflow-tokenmodel/tests/fixtures/cid/parity/fixtures/null-before-value.jsonld  parity/fixtures/null-before-value.jsonld
+4ebac76b40bc6eee1e88ec1816050eb953aeecc17e7fac600e1dfc6a8219d2e4  crates/pflow-tokenmodel/tests/fixtures/cid/parity/fixtures/null-before-value-twin.jsonld  parity/fixtures/null-before-value-twin.jsonld

@@ -81,6 +81,19 @@ const RDF_REST: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#rest";
 const RDF_NIL: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#nil";
 
 const PFLOW_VOCAB: &str = "https://pflow.xyz/schema#";
+
+/// The sealing contract this module seals under (pflow-xyz
+/// `docs/model-identity.md`, "Sealing contract versions"; go-pflow's
+/// `composite.SealVersion`, pflow-xyz's `seal.SealVersion`).
+///
+/// Version 2: a `null` before a value in a `@list` term keeps its place, as
+/// [`NULL_IRI`]. Version 1 dropped it, so `capacity: [null, 3]` (color 0
+/// unbounded, color 1 capped) and `capacity: [3]` shared a CID. Trailing nulls
+/// are dropped in both, so every other document keeps the CID it had.
+pub const SEAL_VERSION: u32 = 2;
+
+/// What a `null` a list term keeps is sealed as.
+pub const NULL_IRI: &str = "https://pflow.xyz/schema#null";
 const PFLOW_LIST_CONTAINERS: &[&str] =
     &["arcs", "token", "weight", "capacity", "initial", "parents"];
 
@@ -579,7 +592,8 @@ fn canonical_double(f: f64) -> String {
 }
 
 /// Build an RDF list (spec: `"@list"` expansion -> `rdf:first`/`rdf:rest`
-/// chain). `items` has already had `null` entries dropped. Returns the term
+/// chain). `items` has already had its trailing `null` entries dropped; one
+/// that is left stands as [`NULL_IRI`]. Returns the term
 /// that should be used where the list is referenced (`rdf:nil` for an empty
 /// list, otherwise the first cell's blank node) and appends the list's own
 /// quads to `quads`.
@@ -593,7 +607,10 @@ fn expand_list(
     }
     let cells: Vec<Term> = (0..items.len()).map(|_| counter.fresh_bnode()).collect();
     for (i, item) in items.iter().enumerate() {
-        let obj = expand_value(quads, counter, item)?;
+        let obj = match item {
+            Value::Null => Term::Iri(NULL_IRI.to_string()),
+            item => expand_value(quads, counter, item)?,
+        };
         quads.push((cells[i].clone(), Term::Iri(RDF_FIRST.to_string()), obj));
         let rest = if i + 1 == items.len() {
             Term::Iri(RDF_NIL.to_string())
@@ -647,10 +664,11 @@ fn expand_object(
                 Value::Array(a) => a.clone(),
                 other => vec![other.clone()],
             };
-            // A JSON `null` list entry is dropped: JSON-LD value expansion
-            // drops null, so `"capacity": [null]` becomes an empty list.
-            let filtered: Vec<Value> = items.into_iter().filter(|x| !x.is_null()).collect();
-            let list_term = expand_list(quads, counter, &filtered)?;
+            // Sealing contract version 2 ([`SEAL_VERSION`]): trailing nulls
+            // are dropped, so `"capacity": [null]` is an empty list, as an
+            // absent entry is; a null before a value keeps its place.
+            let kept = items.iter().rposition(|x| !x.is_null()).map_or(0, |i| i + 1);
+            let list_term = expand_list(quads, counter, &items[..kept])?;
             quads.push((subject.clone(), vocab_iri(k), list_term));
         } else {
             let obj_term = expand_value(quads, counter, v)?;
@@ -786,6 +804,24 @@ mod tests {
         let (cid_null, _) = compute_cid(with_null).unwrap();
         let (cid_empty, _) = compute_cid(empty_list).unwrap();
         assert_eq!(cid_null, cid_empty);
+    }
+
+    /// Sealing contract version 2, held to pflow-xyz's `parity/golden.json`.
+    #[test]
+    fn a_null_before_a_value_keeps_its_place() {
+        let cid = |doc: &str| compute_cid(doc.as_bytes()).unwrap().0;
+        assert_eq!(
+            cid(include_str!("../tests/fixtures/cid/parity/fixtures/null-before-value.jsonld")),
+            "z4EBG9jFshwdkWcoLpyugYmXfK7ZJyNv1jQTXwCzTfC6kgaSEbc"
+        );
+        assert_eq!(
+            cid(include_str!("../tests/fixtures/cid/parity/fixtures/null-before-value-twin.jsonld")),
+            "z4EBG9j7aezNS7vzFh5bmn6wxXH1eMLTjNMo9Dm99pytv5Qb1r3"
+        );
+        let capacity = |c: &str| cid(&format!(r#"{{"places":{{"p1":{{"capacity":{c}}}}}}}"#));
+        assert_ne!(capacity("[null,3]"), capacity("[3]"));
+        assert_ne!(capacity("[null,null,3]"), capacity("[null,3]"));
+        assert_eq!(capacity("[3,null]"), capacity("[3]"));
     }
 
     #[test]

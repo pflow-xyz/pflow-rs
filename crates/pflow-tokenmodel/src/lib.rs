@@ -15,7 +15,7 @@ pub mod snapshot;
 pub mod standards;
 pub mod validate;
 
-pub use canonical_cid::{compute_cid, CanonicalCidError};
+pub use canonical_cid::{compute_cid, CanonicalCidError, SEAL_VERSION};
 pub use error::Error;
 pub use runtime::Runtime;
 pub use schema::{Action, Arc, ArcType, Constraint, Kind, Schema, State};
