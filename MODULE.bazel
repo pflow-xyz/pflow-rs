@@ -9,7 +9,7 @@ only what depends on it.
 
 module(
     name = "pflow_rs",
-    version = "0.3.0",
+    version = "0.12.1",
 )
 
 bazel_dep(name = "rules_rust", version = "0.75.0")

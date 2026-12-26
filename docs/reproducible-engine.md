@@ -29,7 +29,7 @@ verify(modelBytes, expectedCid, "verify", JSON.stringify({ properties: [{ kind: 
 `run` returns canonical JSON text:
 
 ```json
-{"args":{…},"cid":"z4EBG9j…","engine":"pflow-engine","engine_version":"0.3.0",
+{"args":{…},"cid":"z4EBG9j…","engine":"pflow-engine","engine_version":"0.12.1",
  "op":"ssa","result":{…},"verdict_sha256":"…"}
 ```
 

@@ -3,7 +3,7 @@
   "kind": "standards",
   "provenance": {
     "build_target": "standards",
-    "builder": "pflow-contract-manifest 0.3.0",
+    "builder": "pflow-contract-manifest 0.12.1",
     "source_path": "crates/pflow-tokenmodel/src/standards",
     "source_repo": "pflow-xyz/pflow-rs"
   },

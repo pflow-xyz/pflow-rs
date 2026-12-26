@@ -1,5 +1,5 @@
 {
-  "checksum": "b3c094bc7659f86cec915bcb962dbc84ae4f455d4704849661b25b7e9908f4b2",
+  "checksum": "f52c8e7b2714338f6f557e56a65f587ed90502610944414bf67bc71f35e9c786",
   "conditions": {
     "aarch64-apple-darwin": [
       "aarch64-apple-darwin"
@@ -5582,7 +5582,7 @@
       ],
       "version": "0.2.2"
     },
-    "pflow 0.3.0": {
+    "pflow 0.12.1": {
       "common_attrs": {
         "deps_dev": [
           {
@@ -5612,9 +5612,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-artifact-engine 0.3.0": {
+    "pflow-artifact-engine 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5640,9 +5640,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-canon 0.3.0": {
+    "pflow-canon 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5668,9 +5668,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-cel 0.3.0": {
+    "pflow-cel 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5714,9 +5714,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-cli 0.3.0": {
+    "pflow-cli 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5738,9 +5738,9 @@
       "package_url": "https://github.com/pflow-xyz/pflow-rs",
       "repository": null,
       "targets": [],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-compose 0.3.0": {
+    "pflow-compose 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5774,9 +5774,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-contract-manifest 0.3.0": {
+    "pflow-contract-manifest 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5810,9 +5810,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-core 0.3.0": {
+    "pflow-core 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5846,9 +5846,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-dsl 0.3.0": {
+    "pflow-dsl 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5874,9 +5874,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-engine 0.3.0": {
+    "pflow-engine 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5910,9 +5910,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-eventlog 0.3.0": {
+    "pflow-eventlog 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -5946,9 +5946,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-hosted 0.3.0": {
+    "pflow-hosted 0.12.1": {
       "common_attrs": {
         "crate_features": [
           "default",
@@ -5982,9 +5982,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-learn 0.3.0": {
+    "pflow-learn 0.12.1": {
       "common_attrs": {
         "deps_dev": [
           {
@@ -6010,9 +6010,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-libpetri 0.3.0": {
+    "pflow-libpetri 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6050,9 +6050,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-lineage 0.3.0": {
+    "pflow-lineage 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6082,9 +6082,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-macros 0.3.0": {
+    "pflow-macros 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6118,9 +6118,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-mcp 0.3.0": {
+    "pflow-mcp 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6158,9 +6158,9 @@
       "package_url": "https://github.com/pflow-xyz/pflow-rs",
       "repository": null,
       "targets": [],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-metamodel 0.3.0": {
+    "pflow-metamodel 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6194,9 +6194,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-mining 0.3.0": {
+    "pflow-mining 0.12.1": {
       "common_attrs": {
         "deps_dev": [
           {
@@ -6222,9 +6222,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-parser 0.3.0": {
+    "pflow-parser 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6258,9 +6258,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-reachability 0.3.0": {
+    "pflow-reachability 0.12.1": {
       "common_attrs": {
         "deps_dev": [
           {
@@ -6286,9 +6286,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-results 0.3.0": {
+    "pflow-results 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6322,9 +6322,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-rewrite 0.3.0": {
+    "pflow-rewrite 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6354,9 +6354,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-solidity 0.3.0": {
+    "pflow-solidity 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6396,9 +6396,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-solver 0.3.0": {
+    "pflow-solver 0.12.1": {
       "common_attrs": {
         "deps_dev": [
           {
@@ -6428,9 +6428,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-tokenmodel 0.3.0": {
+    "pflow-tokenmodel 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6478,9 +6478,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-tropical 0.3.0": {
+    "pflow-tropical 0.12.1": {
       "common_attrs": {
         "crate_features": [
           "default",
@@ -6504,9 +6504,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-validation 0.3.0": {
+    "pflow-validation 0.12.1": {
       "common_attrs": {
         "edition": "2021"
       },
@@ -6526,9 +6526,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-verify 0.3.0": {
+    "pflow-verify 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6560,9 +6560,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-visualization 0.3.0": {
+    "pflow-visualization 0.12.1": {
       "common_attrs": {
         "edition": "2021"
       },
@@ -6582,9 +6582,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-wasm 0.3.0": {
+    "pflow-wasm 0.12.1": {
       "common_attrs": {
         "crate_features": [
           "bindings",
@@ -6622,9 +6622,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-zk 0.3.0": {
+    "pflow-zk 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6654,9 +6654,9 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
-    "pflow-zk-arkworks 0.3.0": {
+    "pflow-zk-arkworks 0.12.1": {
       "common_attrs": {
         "deps": [
           {
@@ -6726,7 +6726,7 @@
           }
         }
       ],
-      "version": "0.3.0"
+      "version": "0.12.1"
     },
     "pin-project-lite 0.2.17": {
       "common_attrs": {
@@ -10859,38 +10859,38 @@
     "sha3 0.10.9"
   ],
   "workspace_members": {
-    "pflow 0.3.0": "crates/pflow",
-    "pflow-artifact-engine 0.3.0": "crates/pflow-artifact-engine",
-    "pflow-canon 0.3.0": "crates/pflow-canon",
-    "pflow-cel 0.3.0": "crates/pflow-cel",
-    "pflow-cli 0.3.0": "crates/pflow-cli",
-    "pflow-compose 0.3.0": "crates/pflow-compose",
-    "pflow-contract-manifest 0.3.0": "crates/pflow-contract-manifest",
-    "pflow-core 0.3.0": "crates/pflow-core",
-    "pflow-dsl 0.3.0": "crates/pflow-dsl",
-    "pflow-engine 0.3.0": "crates/pflow-engine",
-    "pflow-eventlog 0.3.0": "crates/pflow-eventlog",
-    "pflow-hosted 0.3.0": "crates/pflow-hosted",
-    "pflow-learn 0.3.0": "crates/pflow-learn",
-    "pflow-libpetri 0.3.0": "crates/pflow-libpetri",
-    "pflow-lineage 0.3.0": "crates/pflow-lineage",
-    "pflow-macros 0.3.0": "crates/pflow-macros",
-    "pflow-mcp 0.3.0": "crates/pflow-mcp",
-    "pflow-metamodel 0.3.0": "crates/pflow-metamodel",
-    "pflow-mining 0.3.0": "crates/pflow-mining",
-    "pflow-parser 0.3.0": "crates/pflow-parser",
-    "pflow-reachability 0.3.0": "crates/pflow-reachability",
-    "pflow-results 0.3.0": "crates/pflow-results",
-    "pflow-rewrite 0.3.0": "crates/pflow-rewrite",
-    "pflow-solidity 0.3.0": "crates/pflow-solidity",
-    "pflow-solver 0.3.0": "crates/pflow-solver",
-    "pflow-tokenmodel 0.3.0": "crates/pflow-tokenmodel",
-    "pflow-tropical 0.3.0": "crates/pflow-tropical",
-    "pflow-validation 0.3.0": "crates/pflow-validation",
-    "pflow-verify 0.3.0": "crates/pflow-verify",
-    "pflow-visualization 0.3.0": "crates/pflow-visualization",
-    "pflow-wasm 0.3.0": "crates/pflow-wasm",
-    "pflow-zk 0.3.0": "crates/pflow-zk",
-    "pflow-zk-arkworks 0.3.0": "crates/pflow-zk-arkworks"
+    "pflow 0.12.1": "crates/pflow",
+    "pflow-artifact-engine 0.12.1": "crates/pflow-artifact-engine",
+    "pflow-canon 0.12.1": "crates/pflow-canon",
+    "pflow-cel 0.12.1": "crates/pflow-cel",
+    "pflow-cli 0.12.1": "crates/pflow-cli",
+    "pflow-compose 0.12.1": "crates/pflow-compose",
+    "pflow-contract-manifest 0.12.1": "crates/pflow-contract-manifest",
+    "pflow-core 0.12.1": "crates/pflow-core",
+    "pflow-dsl 0.12.1": "crates/pflow-dsl",
+    "pflow-engine 0.12.1": "crates/pflow-engine",
+    "pflow-eventlog 0.12.1": "crates/pflow-eventlog",
+    "pflow-hosted 0.12.1": "crates/pflow-hosted",
+    "pflow-learn 0.12.1": "crates/pflow-learn",
+    "pflow-libpetri 0.12.1": "crates/pflow-libpetri",
+    "pflow-lineage 0.12.1": "crates/pflow-lineage",
+    "pflow-macros 0.12.1": "crates/pflow-macros",
+    "pflow-mcp 0.12.1": "crates/pflow-mcp",
+    "pflow-metamodel 0.12.1": "crates/pflow-metamodel",
+    "pflow-mining 0.12.1": "crates/pflow-mining",
+    "pflow-parser 0.12.1": "crates/pflow-parser",
+    "pflow-reachability 0.12.1": "crates/pflow-reachability",
+    "pflow-results 0.12.1": "crates/pflow-results",
+    "pflow-rewrite 0.12.1": "crates/pflow-rewrite",
+    "pflow-solidity 0.12.1": "crates/pflow-solidity",
+    "pflow-solver 0.12.1": "crates/pflow-solver",
+    "pflow-tokenmodel 0.12.1": "crates/pflow-tokenmodel",
+    "pflow-tropical 0.12.1": "crates/pflow-tropical",
+    "pflow-validation 0.12.1": "crates/pflow-validation",
+    "pflow-verify 0.12.1": "crates/pflow-verify",
+    "pflow-visualization 0.12.1": "crates/pflow-visualization",
+    "pflow-wasm 0.12.1": "crates/pflow-wasm",
+    "pflow-zk 0.12.1": "crates/pflow-zk",
+    "pflow-zk-arkworks 0.12.1": "crates/pflow-zk-arkworks"
   }
 }

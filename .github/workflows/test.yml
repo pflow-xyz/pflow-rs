@@ -24,6 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: the crate version follows the git tags
+        run: ./scripts/check-version.sh
+
       - name: go-pflow goldens match go-pflow.lock
         run: ./scripts/go-pflow-goldens.sh check
 

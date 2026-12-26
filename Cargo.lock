@@ -1176,7 +1176,7 @@ checksum = "c5a797f0e07bdf071d15742978fc3128ec6c22891c31a3a931513263904c982a"
 
 [[package]]
 name = "pflow"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "criterion",
  "pflow-cel",
@@ -1193,7 +1193,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-artifact-engine"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-metamodel",
  "pflow-parser",
@@ -1204,14 +1204,14 @@ dependencies = [
 
 [[package]]
 name = "pflow-canon"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "pflow-cel"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "cel",
  "hex",
@@ -1223,7 +1223,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-cli"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-compose",
  "pflow-core",
@@ -1242,7 +1242,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-compose"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -1255,7 +1255,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-contract-manifest"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "hex",
  "pflow-cel",
@@ -1267,7 +1267,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-core"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1276,7 +1276,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-dsl"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-tokenmodel",
  "serde_json",
@@ -1284,7 +1284,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-engine"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-hosted",
  "pflow-wasm",
@@ -1295,7 +1295,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-eventlog"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1304,7 +1304,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-hosted"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-compose",
  "pflow-core",
@@ -1321,7 +1321,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-learn"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -1331,7 +1331,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-libpetri"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "libpetri-core",
  "libpetri-verification",
@@ -1344,7 +1344,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-lineage"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1352,7 +1352,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-macros"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-dsl",
  "proc-macro2",
@@ -1362,7 +1362,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-mcp"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-compose",
  "pflow-core",
@@ -1386,7 +1386,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-metamodel"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-parser",
  "serde",
@@ -1396,7 +1396,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-mining"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-eventlog",
@@ -1406,7 +1406,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-parser"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -1417,7 +1417,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-reachability"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-metamodel",
  "serde_json",
@@ -1425,7 +1425,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-results"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-solver",
@@ -1436,7 +1436,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-rewrite"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -1449,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-solidity"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "hex",
  "pflow-metamodel",
@@ -1461,7 +1461,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-solver"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-metamodel",
@@ -1473,7 +1473,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-tokenmodel"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "hex",
  "pflow-core",
@@ -1487,7 +1487,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-tropical"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-zk",
@@ -1495,7 +1495,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-validation"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-metamodel",
  "pflow-reachability",
@@ -1503,7 +1503,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-verify"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-metamodel",
  "pflow-reachability",
@@ -1513,7 +1513,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-visualization"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "pflow-solver",
@@ -1521,7 +1521,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-wasm"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-canon",
  "pflow-core",
@@ -1537,7 +1537,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-zk"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "pflow-core",
  "serde",
@@ -1546,7 +1546,7 @@ dependencies = [
 
 [[package]]
 name = "pflow-zk-arkworks"
-version = "0.3.0"
+version = "0.12.1"
 dependencies = [
  "ark-bn254",
  "ark-crypto-primitives",
