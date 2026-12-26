@@ -1,0 +1,12 @@
+# net-schema.lock — files copied byte-identical from pflow-xyz.
+#
+# DO NOT HAND-EDIT A VENDORED FILE. Change it in pflow-xyz and re-run
+# PFLOW_XYZ_LOCK=net-schema.lock ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise.
+# A failing parity test is a bug in Rust or a deliberate change upstream;
+# it is never fixed by re-syncing (ROADMAP.md ground rule 1).
+#
+# source: github.com/pflow-xyz/pflow-xyz @ fa3c8ea20dcd1bc483dbad5d83c0b083060c3cc6
+#
+# <sha256>  <path in this repo>  <path in pflow-xyz>
+fba256f72fed8c751a19a9950c0e710cfd2e38b3148c60b5878c2d92c137a70a  crates/pflow-core/tests/fixtures/net-schema/net.schema.json  internal/netschema/net.schema.json
+b35c3024871b6efbbce0f932f1d5dffc9e49f9e1a5932000a4e2abd949c33c0d  crates/pflow-core/tests/fixtures/net-schema/cases.json  internal/netschema/testdata/cases.json
