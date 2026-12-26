@@ -1,5 +1,5 @@
 {
-  "checksum": "a179b23e832e68f1352212df33973c482c6e3f600de7797cbd428bade088b8a5",
+  "checksum": "b3c094bc7659f86cec915bcb962dbc84ae4f455d4704849661b25b7e9908f4b2",
   "conditions": {
     "aarch64-apple-darwin": [
       "aarch64-apple-darwin"
@@ -5950,6 +5950,10 @@
     },
     "pflow-hosted 0.3.0": {
       "common_attrs": {
+        "crate_features": [
+          "default",
+          "learn"
+        ],
         "deps": [
           {
             "id": "serde 1.0.228",

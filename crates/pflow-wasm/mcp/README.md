@@ -171,7 +171,9 @@ single-net tools replay answers captured from pflow.xyz/mcp (`cargo test -p
 pflow-hosted`); `tour`, `bundle_parts`, `get`'s nets and the provenance record replay
 answers recorded from pflow.xyz's own handlers; `make wasm-mcp-crosscheck-tools` compares
 the net tools live. Known
-differences: a composition's `cid` is refused locally (and `export` then has no
+differences: the tutorial, catalog and placement are those of the commit pinned in
+`pflow-xyz-tutorial.lock`, so the five supply nets and the contract goal opening at the
+model level (pflow-xyz #159) are not here yet; a composition's `cid` is refused locally (and `export` then has no
 `cid`), as the local sealer does not seal a JSON-LD set; `export`'s SVG is pflow-rs's
 own drawing (`layout` is accepted, not applied); refusals of an unreadable net name
 pflow-rs, not go-pflow; the hosted 60 KB result truncation and `what_if`'s mid-run
