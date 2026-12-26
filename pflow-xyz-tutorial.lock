@@ -1,0 +1,35 @@
+# pflow-xyz-tutorial.lock — files copied byte-identical from pflow-xyz.
+#
+# DO NOT HAND-EDIT A VENDORED FILE. Change it in pflow-xyz and re-run
+# PFLOW_XYZ_LOCK=pflow-xyz-tutorial.lock ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise.
+# A failing parity test is a bug in Rust or a deliberate change upstream;
+# it is never fixed by re-syncing (ROADMAP.md ground rule 1).
+#
+# source: github.com/pflow-xyz/pflow-xyz @ 758a6ad69e6ecc355addc9016cf7dde90a31b019
+#
+# <sha256>  <path in this repo>  <path in pflow-xyz>
+605cc56dce53ad1fb7b0341e2d06ac8f187f898fb761b9b26266b67c3cc6a0e3  crates/pflow-hosted/vendor/pflow-xyz/catalog.nt  internal/ontology/catalog.nt
+843c0a9530507d5bc0e3dda908338d40f2e5beb035afc99b9711c3fe29065023  crates/pflow-hosted/vendor/pflow-xyz/placement.json  public/placement.json
+17c138c937245f80f56ba1b8e49cdcadc7694f400319ce390d93ad1c7da595a6  crates/pflow-hosted/vendor/pflow-xyz/tutorial_lessons.json  parity/native/tutorial_lessons.json
+a179d91ce901d9663040bd78d223fd7441e46e9b4e9dba0248881f6807bb8a8d  crates/pflow-hosted/vendor/pflow-xyz/catalog.json  public/catalog/catalog.json
+bcad3882a60cdc835720173cd73c04645c5248f6eb7be054b7e6495ea079ca1e  crates/pflow-hosted/vendor/pflow-xyz/syllabus.jsonld  public/catalog/syllabus.jsonld
+7230103e6a86ad423533f89b6d8cebdb44df04c5a5da97039e1c53e8d4d2e225  crates/pflow-hosted/vendor/pflow-xyz/nets/part-approval.jsonld  public/catalog/nets/part-approval.jsonld
+5c5490d04e0bb1d7a56319841c2fe712ed7dfeb38f65b4b29e97cc3038001ac2  crates/pflow-hosted/vendor/pflow-xyz/nets/part-batcher.jsonld  public/catalog/nets/part-batcher.jsonld
+ecf2374fa3256cdbb41889fd523cea072b669331573b9c6ebb809fe05a8e155d  crates/pflow-hosted/vendor/pflow-xyz/nets/part-circuit-breaker.jsonld  public/catalog/nets/part-circuit-breaker.jsonld
+ac41b35a0bc254ad1b3d7c25b90dbd83c071b4f42f40039885309d3eddba937c  crates/pflow-hosted/vendor/pflow-xyz/nets/part-failover.jsonld  public/catalog/nets/part-failover.jsonld
+007a9663405a781b1cb283489639a28aa474f6af09ac66d0047246b14db07cbc  crates/pflow-hosted/vendor/pflow-xyz/nets/part-inventory.jsonld  public/catalog/nets/part-inventory.jsonld
+de48501858e023d7f80e87c194fa7afe227a9dc47f72902d3a352252f72dca11  crates/pflow-hosted/vendor/pflow-xyz/nets/part-kanban.jsonld  public/catalog/nets/part-kanban.jsonld
+3e3cb6e6a8b4a2efbc6e9f1dad250836786c134d087a6e43240c5c6cc7373f50  crates/pflow-hosted/vendor/pflow-xyz/nets/part-mutex.jsonld  public/catalog/nets/part-mutex.jsonld
+dc0f4b28fe88d7e3b4312ae348ad38bfabe8e2fd62f740e323111ccfd1dee29a  crates/pflow-hosted/vendor/pflow-xyz/nets/part-queue.jsonld  public/catalog/nets/part-queue.jsonld
+6c3e6988c13287571e03715ed6420bc727a45732804fc7a2136cd4536e5801d5  crates/pflow-hosted/vendor/pflow-xyz/nets/part-resource-pool.jsonld  public/catalog/nets/part-resource-pool.jsonld
+c1c4384caafa3c194820c01c761048a3d9f8437d9269f0a993fdd9366d9f7ad4  crates/pflow-hosted/vendor/pflow-xyz/nets/part-saga.jsonld  public/catalog/nets/part-saga.jsonld
+45e95cf9b32e95e528338a0cc54e7cd41f7b9d3686e1ce2656b0e62a02282cde  crates/pflow-hosted/vendor/pflow-xyz/nets/part-sir.jsonld  public/catalog/nets/part-sir.jsonld
+d21f30b60a6bb41e2fe1bbb5b709a856586c97d0a7c6160735d57df81f7f7386  crates/pflow-hosted/vendor/pflow-xyz/nets/part-token-bucket.jsonld  public/catalog/nets/part-token-bucket.jsonld
+829e7db249576f5995c4f354056ca2f7f164a96c2290012dddda16691abb2da7  crates/pflow-hosted/vendor/pflow-xyz/nets/part-traffic-light.jsonld  public/catalog/nets/part-traffic-light.jsonld
+53a16b63054d62c8ca123059b4dc118ae7b23a70e51221dc009c0fe61c30a12d  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-coffee-recipe.jsonld  public/catalog/nets/teach-coffee-recipe.jsonld
+0c24ea3c449825a26d161d1dce182df8fb9a8c4ff921079038a8be2c1367c0fc  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-breakfast-order.jsonld  public/catalog/nets/teach-breakfast-order.jsonld
+e744128c3c056eb29619ac12657750bdf728785ca0b1908ec9a0cac8e04df9d2  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-two-philosophers.jsonld  public/catalog/nets/teach-two-philosophers.jsonld
+94a1f34a3d8024de8ea338c2b25a41516a545446487ac81e7753b914bef49124  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-vending-machine.jsonld  public/catalog/nets/teach-vending-machine.jsonld
+2adcd20b0ab8599f085a653b250d4d73b19afab63903062f950039e9bf962f36  crates/pflow-hosted/tests/fixtures/native/tutorial_goldens.json  parity/native/tutorial_goldens.json
+4003edec2bb7b3b0d632a0403c3545870bd191c09a6ff9135c286d2fa0512210  crates/pflow-tokenmodel/tests/fixtures/cid/parity/fixtures/null-before-value.jsonld  parity/fixtures/null-before-value.jsonld
+4ebac76b40bc6eee1e88ec1816050eb953aeecc17e7fac600e1dfc6a8219d2e4  crates/pflow-tokenmodel/tests/fixtures/cid/parity/fixtures/null-before-value-twin.jsonld  parity/fixtures/null-before-value-twin.jsonld

@@ -898,6 +898,24 @@ pub fn hosted(tool: &str, args: JsValue) -> Result<JsValue, JsError> {
     to_js(&out.to_string())
 }
 
+/// The provenance record of an answered call
+/// (`pflow_hosted::learn::provenance`), the hosted server's record in the same
+/// shape: `app` names what ran it. A `net` given as an object is named by its
+/// CID: `net_cid` when the caller has it, else sealed here if the net is small
+/// enough for `load_net` to seal it eagerly, else by its size (sealing is
+/// quadratic, and a record must not cost more than the answer).
+#[cfg(all(feature = "hosted", feature = "bindings"))]
+#[wasm_bindgen]
+pub fn provenance(tool: &str, args: JsValue, app: &str, net_cid: Option<String>) -> Result<JsValue, JsError> {
+    let args = serde_json::from_str(&to_text(&args)?).map_err(|e| JsError::new(&format!("arguments: {e}")))?;
+    let record = pflow_hosted::learn::provenance::record(tool, &args, app, &|net| {
+        net_cid.clone().or_else(|| {
+            pflow_hosted::eager_seal(net).then(|| pflow_hosted::learn::provenance::seal(net)).flatten()
+        })
+    });
+    to_js(&record.to_string())
+}
+
 /// The tools `hosted` answers.
 #[cfg(all(feature = "hosted", feature = "bindings"))]
 #[wasm_bindgen(js_name = hostedTools, unchecked_return_type = "string[]")]

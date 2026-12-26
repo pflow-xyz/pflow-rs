@@ -133,11 +133,8 @@ pub(crate) fn run(args: &Value) -> Result<Value, String> {
         }
     };
 
-    let places = doc["places"].as_object().map_or(0, Map::len);
-    let size = places
-        + doc.get("transitions").and_then(Value::as_object).map_or(0, Map::len)
-        + doc.get("arcs").and_then(Value::as_array).map_or(0, Vec::len);
-    let compute = want_cid.unwrap_or(places <= EAGER_CID_MAX_PLACES && size <= EAGER_CID_MAX_NODES);
+    let (places, size) = size_of(&doc);
+    let compute = want_cid.unwrap_or_else(|| eager_seal(&doc));
     let mut out = Map::new();
     out.insert("shape".into(), json!(shape));
     out.insert("layout".into(), json!(layout));
@@ -170,6 +167,19 @@ pub(crate) fn run(args: &Value) -> Result<Value, String> {
     }
     out.insert("net".into(), Value::Object(doc));
     Ok(Value::Object(out))
+}
+
+/// Places, and places + transitions + arcs, of a pflow.xyz document.
+fn size_of(doc: &Map<String, Value>) -> (usize, usize) {
+    let map = |k: &str| doc.get(k).and_then(Value::as_object).map_or(0, Map::len);
+    let arcs = doc.get("arcs").and_then(Value::as_array).map_or(0, Vec::len);
+    (map("places"), map("places") + map("transitions") + arcs)
+}
+
+/// Whether a document is small enough to seal without being asked to.
+pub fn eager_seal(doc: &Map<String, Value>) -> bool {
+    let (places, size) = size_of(doc);
+    places <= EAGER_CID_MAX_PLACES && size <= EAGER_CID_MAX_NODES
 }
 
 fn cid_note(layout: &str) -> String {

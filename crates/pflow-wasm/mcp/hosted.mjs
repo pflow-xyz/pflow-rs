@@ -11,10 +11,11 @@
 import { readFileSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { z } from 'zod';
+import { learnTools } from './learn.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')).tools;
-// the hosted server's tools, then this package's own (compose-tools.json: ahead of the hosted server)
-const tools = [...read('./hosted-tools.json'), ...read('./compose-tools.json')];
+// the hosted server's tools, then the ones it had later (compose-tools.json; learn.mjs: tour, get, bundle_parts)
+const tools = [...read('./hosted-tools.json'), ...read('./compose-tools.json'), ...learnTools];
 
 const LOCAL_NOTE =
   ' Runs locally and offline on pflow-rs (its port of this pflow.xyz/mcp tool, with the same arguments and answer shape); where this says go-pflow, read the pflow-rs port of it.';
@@ -50,7 +51,11 @@ export function resolveNet(value, { jsonld, last, hosted }) {
     if (last() == null) throw new Error('net: give a pflow.xyz net, or load one with load_net first');
     return named(last());
   }
-  if (typeof value === 'string') return named(value);
+  if (typeof value === 'string') {
+    // a catalog net or a lesson's, by the CID bundle_parts and tour name it with
+    if (!jsonld.has(value) && /^z4EBG9j/.test(value) && hosted) return hosted('get', { cid: value }).net;
+    return named(value);
+  }
   // B3: a net given inline in the array shape load_net accepts is written as a
   // pflow.xyz document first (unsealed: the tool seals it itself if it needs a
   // CID), so every hosted-name tool reads both shapes.
@@ -161,10 +166,18 @@ export function runGuarded(job, timeoutMs = DEFAULT_TIMEOUT_MS) {
 
 const why = (ms) => `timed out after ${ms} ms (timeout_ms); the search was stopped, so nothing is claimed either way`;
 
+/** `fire`'s hosted argument: a sequence, refused by the engine in the hosted words. */
+export const sequenceArg = z.array(z.any()).optional()
+  .describe('Transition ids to fire in order from the net\'s own marking, as the hosted tool');
+
 /** reachability with a time limit: the engine's answer, or an unknown one. */
 export async function reachabilityGuarded(model, options, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const r = await runGuarded({ op: 'reach', model, options }, timeoutMs);
-  if (!r.timedOut) return r.value;
+  return r.timedOut ? timedOutReachability(timeoutMs) : r.value;
+}
+
+/** The answer of a search that was stopped: nothing is claimed. */
+export function timedOutReachability(timeoutMs) {
   const u = `unknown (${why(timeoutMs)})`;
   return {
     complete: false, truncated: true, truncated_reason: why(timeoutMs), timed_out: true, timeout_ms: timeoutMs,
@@ -228,7 +241,7 @@ export function register(tool, { hosted, jsonld, last }) {
       shape.cid = z.boolean().optional().describe('false skips sealing the result (its CID), which is quadratic in net size. Default true');
       description += ' Local addition: cid:false leaves the CID out of the answer.';
     }
-    tool(t.name, description, shape, async (args) => {
+    tool(t.name, description, shape, async (args, sent) => {
       const { timeout_ms, ...a } = args;
       let entry = null;
       if ('net' in props && (t.name !== 'edit' || a.net != null)) {
@@ -236,6 +249,9 @@ export function register(tool, { hosted, jsonld, last }) {
         a.net = resolveNet(a.net, { jsonld, last, hosted });
         entry = key != null ? jsonld.get(key) : null;
       }
+      // what the engine is asked, for the provenance record
+      sent.args = { ...a, ...(timeout_ms == null ? {} : { timeout_ms }) };
+      sent.entry = entry;
       // a loaded net's CID is computed once
       if (t.name === 'cid' && entry?.cid) return { cid: entry.cid };
       let out;

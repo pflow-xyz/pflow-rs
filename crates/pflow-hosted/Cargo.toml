@@ -25,3 +25,11 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [dev-dependencies]
+
+[features]
+# learn: the tutorial, the catalog's ontology terms and nets, and the
+# provenance record (src/learn, about 230 KB of vendored data). On by default;
+# the CID-checked engine (pflow-engine) turns it off, so its module does not
+# move with the lessons.
+default = ["learn"]
+learn = []

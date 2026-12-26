@@ -12,13 +12,16 @@ await client.connect(new StdioClientTransport({ command: process.execPath, args:
 const call = async (name, args = {}) => {
   const r = await client.callTool({ name, arguments: args });
   const text = r.content[0].text;
-  return { error: !!r.isError, text, json: r.isError ? null : JSON.parse(text) };
+  const json = r.isError ? null : JSON.parse(text);
+  // the record every answer carries is test-learn.mjs's; the rest compares answers without it
+  if (json) { assert.equal(json.provenance?.call?.name, name, `${name}: provenance`); delete json.provenance; }
+  return { error: !!r.isError, text, json };
 };
 
 const tools = (await client.listTools()).tools.map((t) => t.name).sort();
 const HOSTED = ['bundle_add_link', 'bundle_candidates', 'bundle_example', 'bundle_flatten', 'bundle_incidence', 'bundle_run',
   'bundle_validate', 'check', 'cid', 'edit', 'export', 'incidence', 'info', 'invariants', 'sde', 'validate', 'verify', 'what_if'];
-const LOCAL = ['bundle_check_proof', 'bundle_net', 'bundle_parts', 'bundle_prove'];
+const LOCAL = ['bundle_check_proof', 'bundle_net', 'bundle_parts', 'bundle_prove', 'get', 'tour'];
 assert.deepEqual(tools, ['artifact_html', 'compose_canvas', 'chyp_check', 'chyp_part', 'chyp_rule', 'fire', 'list_examples', 'list_nets', 'load_example', 'load_net',
   'ontology_classes', 'ontology_describe', 'ontology_search', 'reachability', 'reset', 'simulate', 'state', 'stochastic',
   ...HOSTED, ...LOCAL].sort());

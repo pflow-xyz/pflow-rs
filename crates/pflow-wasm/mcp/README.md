@@ -55,6 +55,24 @@ Views combine on one page (`["play", "analysis", "proof"]`). For a composition o
 joined by typed links, `compose_canvas` writes the snap-together canvas page, which
 re-checks proof records itself with no engine.
 
+## Learn it, starting from nothing
+
+*(0.5.0)* Say *"teach me what pflow can tell me about a system"*, or pick the `learn-pflow`
+prompt. `tour` is a short course as data: eight lessons, each one small model and one
+question. You guess, and only then does the engine answer (`op: "predict"` is the only call
+that returns a reveal). It needs no account and no network, and it stores nothing: Claude
+carries your progress from call to call, and its `progress_cid` is one string two people can
+compare. The lessons are pflow.xyz's, word for word.
+
+## Every answer says what made it
+
+*(0.5.0)* Each answer carries a `provenance` object, the same record pflow.xyz/mcp's answers
+carry: the call (a net named by its CID, an argument over 512 bytes by its size) and the
+engine, package and sealing versions. Two things to know. A net over 50 places, or 250
+places, transitions and arcs in all, is named by its size here, because sealing it would take
+longer than the answer. And a tool that starts from a loaded net's current marking
+(`state`, `fire`, `simulate`, `stochastic`) names the net and not that marking.
+
 Verdicts on a page and in a reply come from the engine, not from Claude's reading of the
 net. An `unknown` stays `unknown` and says the search was bounded.
 
@@ -85,7 +103,9 @@ package; update the package to refresh it. Nets live in memory for the life of t
   say so. `timeout_ms` (default 10000, max 120000) *(0.5.0)* stops a long search in a
   worker thread; the answer is `unknown`, with `timed_out: true`.
 - `export`'s SVG is pflow-rs's own drawing. Not ported from the hosted server:
-  `rate_scan`, `optimize`, `game_value`, `game_move`, `save`, `get`, `links`, `canvas`.
+  `rate_scan`, `optimize`, `game_value`, `game_move`, `save`, `links`, `canvas`.
+- `get` reads the nets this package carries (the catalog's and the lessons'), not the ones
+  stored at pflow.xyz.
 
 ## Compared with the hosted pflow.xyz tools
 
@@ -97,6 +117,7 @@ package; update the package to refresh it. Nets live in memory for the life of t
 | Tool names and answers | the same names (without `pflow_`) and answer shapes, held to captured hosted answers | the reference |
 | `rate_scan`, `optimize`, game tools, `save` | no | yes |
 | SPARQL over the ontology | no | not in pflow.xyz/mcp: the separate ontology server's `sparql_query` |
+| Tutorial (`tour`), parts by everyday name (`bundle_parts` `find`), provenance on answers | yes *(0.5.0)*, as data | yes; the tutorial can also play in a linked page |
 | Teaching in a linked editor page (`pflow_show`, `pflow_level`, `pflow_highlight`, `pflow_tour`, …) | no | yes, with the IDE preview at [pflow.xyz/?shell=1](https://pflow.xyz/?shell=1) and a sign-in |
 
 For the model tools, this package is the one to adopt; the hosted server adds the teaching
@@ -109,8 +130,8 @@ walks you through a model. This package's answers are checked against the hosted
 |---|---|
 | `load_net` | Load a net (pflow.xyz JSON) under a name |
 | `list_nets`, `state` | What is loaded; places, marking, enabled transitions |
-| `fire`, `reset` | Token game |
-| `simulate` | Mass-action ODE (Tsit5) |
+| `fire`, `reset` | Token game. `fire` with `sequence` plays a list from the net's own marking, as the hosted `pflow_fire` *(0.5.0)* |
+| `simulate` | Mass-action ODE (Tsit5). With `t_end` or `points`, the hosted `pflow_simulate`'s arguments and answer *(0.5.0)* |
 | `stochastic` | Gillespie SSA, byte-exact with go-pflow at the same seed |
 | `reachability` | Bounded state-space search, as the hosted pflow.xyz/mcp `pflow_reachability`: state and edge count, bounded, dead markings, and the `deadlock_free`, `quasi_live` (L1) and `live` (L4) verdicts, each `true`, `false` or `"unknown"`, with a witness trace that replays with `fire`. Takes a loaded net or an inline `model`, `max_states` (2000, ≤ 20000), `max_tokens`, and `from` (`initial` or `current`) |
 | `artifact_html` | Write a self-contained page for a loaded net and return its path: publish it as an artifact. `views` (default `["play"]`: click-to-fire, ODE/SSA charts) picks what it shows; every page carries a footer (document CID, versions, seed), the net as JSON-LD (`#pflow-net`, Download and Copy buttons) and an editor link; engine embedded, no network |
@@ -140,19 +161,30 @@ uses the most recently loaded one (`edit` excepted: no net means an empty one).
 | `bundle_example`, `bundle_validate`, `bundle_add_link`, `bundle_candidates`, `bundle_flatten`, `bundle_run`, `bundle_incidence` | Compositions (PetriNetBundle): the parts catalog, link checks and candidates, flattening into one net, firing a script on it, its incidence matrix and constraint checks |
 | `bundle_net` | The flattened composition written as an ordinary pflow.xyz net, so `simulate`, `reachability`, `verify`, `cid` and the rest read it (and it has a CID) |
 | `bundle_prove`, `bundle_check_proof` | Judge what each link does to the parts it joins (conservation laws preserved, extended or changed, with replayable witnesses), and re-check such a record against its bundle by arithmetic and replay |
-| `bundle_parts` | The catalog of thirteen parts to snap together: parameters, ports, the conservation law each carries and the joins that are legal |
+| `bundle_parts` | The catalog of thirteen parts to snap together: parameters, ports, the conservation law each carries and the joins that are legal. *(0.5.0)* Also each part's everyday names, its page in the ontology, the book chapters that cover it and the CID of its net; `find` looks a part up by plain words |
+| `get` | *(0.5.0)* A catalog or lesson net by its CID. Tools that take `net` take such a CID too |
+| `tour` | *(0.5.0)* The tutorial: `place` (four questions, a starting point), `menu`, `lesson`, `predict` |
 
 How they are held to the hosted answers: `sde`, `what_if` and the `bundle_*` tools
 replay pflow.xyz's pflow-native goldens exactly (186 cases); `edit` and the
 single-net tools replay answers captured from pflow.xyz/mcp (`cargo test -p
-pflow-hosted`); `make wasm-mcp-crosscheck-tools` compares them live. Known
-differences: a composition's `cid` is refused locally (and `export` then has no
+pflow-hosted`); `tour`, `bundle_parts`, `get`'s nets and the provenance record replay
+answers recorded from pflow.xyz's own handlers; `make wasm-mcp-crosscheck-tools` compares
+the net tools live. Known
+differences: the tutorial, catalog and placement are those of the commit pinned in
+`pflow-xyz-tutorial.lock`, so the five supply nets and the contract goal opening at the
+model level (pflow-xyz #159) are not here yet; a composition's `cid` is refused locally (and `export` then has no
 `cid`), as the local sealer does not seal a JSON-LD set; `export`'s SVG is pflow-rs's
 own drawing (`layout` is accepted, not applied); refusals of an unreadable net name
 pflow-rs, not go-pflow; the hosted 60 KB result truncation and `what_if`'s mid-run
-step cap are not applied. Not ported: `simulate`/`ssa`/`fire` (the local `simulate`,
-`stochastic` and `fire` cover them on loaded nets), `rate_scan`, `optimize`,
-`game_value`, `game_move`, `save`, `get`, `links`, `canvas`.
+step cap are not applied; `reachability` and `verify` do not carry `state_budget_note` when a
+search stopped, and there `verify` can answer `bounded` with `unknown` where the hosted
+tool proves it from declared capacities; no answer carries `glossary`, the ontology
+terms pflow.xyz/mcp lists beside a verdict (`ontology_describe` has them here); `tour` refuses `deliver: "page"` (there is no linked page) and
+says what to do instead; `simulate` refuses a net with a gate (a read arc, an inhibitor, a
+reachable capacity) and names `stochastic`, where the hosted tool switches engine. Not
+ported: `ssa` (the local `stochastic` covers it on loaded nets), `rate_scan`, `optimize`,
+`game_value`, `game_move`, `save`, `links`, `canvas`.
 
 `reachability` gives the hosted tool's answer: its verdicts are held to go-pflow's
 on sample nets offline (`cargo test -p pflow-wasm --test reachability_parity`) and

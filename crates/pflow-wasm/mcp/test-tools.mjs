@@ -56,7 +56,7 @@ async function call(name, args = {}, opts) {
   timings.push({ tool: name, ms });
   const text = r.content?.[0]?.text ?? '';
   let json = null;
-  if (!r.isError) { try { json = JSON.parse(text); } catch { /* text */ } }
+  if (!r.isError) { try { json = JSON.parse(text); delete json.provenance; } catch { /* text */ } }
   return { err: !!r.isError, text, json, ms };
 }
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
@@ -133,7 +133,7 @@ const EXPECTED = ['artifact_html', 'bundle_add_link', 'bundle_candidates', 'bund
   'bundle_validate', 'check', 'chyp_check', 'chyp_part', 'chyp_rule', 'cid', 'edit', 'export', 'fire', 'incidence', 'info', 'invariants',
   'list_nets', 'load_net', 'ontology_classes', 'ontology_describe', 'ontology_search', 'reachability', 'reset', 'sde', 'simulate', 'state',
   'stochastic', 'validate', 'verify', 'what_if',
-  'bundle_net', 'bundle_prove', 'bundle_check_proof', 'bundle_parts', 'compose_canvas', 'list_examples', 'load_example'].sort();
+  'bundle_net', 'bundle_prove', 'bundle_check_proof', 'bundle_parts', 'tour', 'get', 'compose_canvas', 'list_examples', 'load_example'].sort();
 // every documented tool is served and none is served twice; a tool added later is reported, not failed
 check(`all ${EXPECTED.length} documented tools are served (${listed.length} listed${listed.length > EXPECTED.length ? '; not in the suite yet: ' + names.filter((n) => !EXPECTED.includes(n)).join(', ') : ''})`,
   EXPECTED.every((n) => names.includes(n)) && new Set(names).size === names.length, names.join(','));

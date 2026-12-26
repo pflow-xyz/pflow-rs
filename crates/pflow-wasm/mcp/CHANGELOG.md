@@ -11,6 +11,11 @@ The offline MCP as the adoption path: one command, and Claude publishes the page
 - The eager CID guard counts places, transitions and arcs (250 in all, 50 places), so a net with few places and many transitions no longer stalls `load_net`; the proof view shows the engine's own reason a search stopped (a local `explain_truncation` argument on the hosted `verify` call; the `verify` tool's answers stay byte-equal to pflow.xyz's); a negative rate in a pflow.xyz document is refused as the array shape refuses it; example pages link the CID pflow.xyz publishes the net under.
 - The bundled ontology snapshot ships only `core.ttl` and `symbols.ttl` (about 180 KB smaller); a test compares the ontology's pattern entries with `bundle_parts`.
 - Server instructions steer Claude to build pages with `artifact_html` and publish them with its own Artifact tool.
+- `tour`: the pflow.xyz tutorial offline and as data (`place`, `menu`, `lesson`, `predict`), with the `learn-pflow` prompt. The words are pflow.xyz's own, vendored and hash-locked; `predict` is the only call that returns a reveal; the caller carries the progress and nothing is stored. `deliver: "page"` is refused, since there is no linked page.
+- `bundle_parts` is joined to the ontology: each part's everyday names, term, chapters and net CID, and `find` by plain words. `get` reads a catalog or lesson net by its CID, and tools that take `net` take such a CID.
+- Every answer carries `provenance` (the call and the engine), the record pflow.xyz/mcp's answers carry. A client that compares whole answers will see the new field.
+- `fire` takes a `sequence`, `simulate` takes `t_end` and `points`, and those two and `reachability` take a net as an object, with the hosted tools' answers, so a call quoted by a lesson re-runs here.
+- CIDs follow sealing contract version 2, as pflow.xyz's do: a null before a value in a list (`capacity: [null, 3]`) keeps its place. Only such nets get a new CID.
 - `make wasm-mcp-test` runs every `test-*.mjs`, a corpus check and `npm pack`.
 
 Unchanged limits: guards, stages and rate schedules are refused; a composition's `cid` is refused; no SPARQL (the ontology server's `sparql_query` does that; pflow.xyz/mcp has no SPARQL tool).

@@ -22,7 +22,12 @@ const norm = (v) => JSON.parse(JSON.stringify(v));
 let n = 0;
 const ok = (name) => { n++; console.log('ok', name); };
 
-assert.deepEqual(norm(hosted('bundle_parts', {})), golden.catalog);
+// The golden is the catalog as built here; what the ontology adds to it (names, term, CID, chapters) is held to the
+// hosted answer by pflow-hosted's tests/learn.rs.
+const catalog = norm(hosted('bundle_parts', {}));
+for (const p of catalog.parts) for (const k of ['term', 'names', 'net_cid', 'chapters']) { assert.ok(k in p || k === 'chapters', `${p.part}: ${k}`); delete p[k]; }
+assert.ok(catalog.note.startsWith(golden.catalog.note), 'the note is the golden one plus the joined fields');
+assert.deepEqual({ ...catalog, note: golden.catalog.note }, golden.catalog);
 ok('catalog equals the native golden');
 
 for (const c of golden.cases) {
