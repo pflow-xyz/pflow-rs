@@ -7,10 +7,12 @@ exports_files([
     "README.md",
 ])
 
-# vectors.rs include_str!s pflow-cel's conformance.json.
+# vectors.rs include_str!s testdata/conformance.json, a symlink to pflow-cel's
+# file (the published crate must carry it): Bazel follows the link and hashes
+# the content, so an edit to pflow-cel's file still rebuilds this crate.
 workspace_crate(
     name = "pflow_solidity",
-    compile_data = ["//crates/pflow-cel:testdata/conformance.json"],
+    compile_data = ["testdata/conformance.json"],
     deps = ["//crates/pflow-tokenmodel:pflow_tokenmodel"],
 )
 
@@ -45,6 +47,13 @@ integration_test(
         "//crates/pflow-metamodel:pflow_metamodel",
         "//crates/pflow-tokenmodel:pflow_tokenmodel",
     ],
+)
+
+# The vectors compiled in are pflow-cel's file, byte for byte.
+integration_test(
+    name = "vectors_source",
+    crate = ":pflow_solidity",
+    data = ["//crates/pflow-cel:testdata/conformance.json"],
 )
 
 # tests/forge.rs is not a Bazel target: it is the ERC examples' Foundry run,

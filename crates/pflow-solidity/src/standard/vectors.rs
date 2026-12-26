@@ -48,8 +48,13 @@ use serde_json::Value;
 use super::plan::{keys_and_leaf, prefixed, ActionPlan};
 use super::{addr_lit, bytes32_lit, Contract};
 
-/// pflow-cel's conformance vectors (v5).
-pub const CONFORMANCE_JSON: &str = include_str!("../../../pflow-cel/testdata/conformance.json");
+/// pflow-cel's conformance vectors (v6).
+///
+/// `testdata/conformance.json` is a symlink to pflow-cel's file, so this
+/// repository holds the vectors once, and `cargo package` follows the link,
+/// so the published crate carries them itself. `tests/vectors_source.rs`
+/// fails when the two are not the same bytes.
+pub const CONFORMANCE_JSON: &str = include_str!("../../testdata/conformance.json");
 
 /// The suite the vectors come from, as a manifest names it, before its
 /// version ([`suite`]).
@@ -69,7 +74,7 @@ pub fn suite() -> &'static str {
     })
 }
 
-/// The sha256 conformance v5 pins.
+/// The sha256 conformance v6 pins.
 pub const CONFORMANCE_SHA256: &str =
     "6b276b4b42dba30fae6e6e90dd75993dd3f214cbb8acec53c393c327a7d52f8d";
 
