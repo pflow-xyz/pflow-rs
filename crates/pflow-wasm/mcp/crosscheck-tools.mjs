@@ -52,7 +52,8 @@ const documented = (name, f) => /^bundle-/.test(f) && (name === 'cid' || name ==
 const answer = (r) => {
   if (r.isError) return { error: true, value: r.content[0].text };
   // the record names the server that answered, so it differs; its shape is test-learn.mjs's
-  const { provenance: _, ...value } = JSON.parse(r.content[0].text);
+  // glossary: the hosted server's, not ported (README, known differences)
+  const { provenance: _, glossary: _g, ...value } = JSON.parse(r.content[0].text);
   return { error: false, value };
 };
 const hosted = async (name, args) => {

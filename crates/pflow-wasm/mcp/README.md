@@ -176,7 +176,8 @@ differences: a composition's `cid` is refused locally (and `export` then has no
 own drawing (`layout` is accepted, not applied); refusals of an unreadable net name
 pflow-rs, not go-pflow; the hosted 60 KB result truncation and `what_if`'s mid-run
 step cap are not applied; `reachability` and `verify` do not carry `state_budget_note` when a
-search stopped (the verdicts are the same); `tour` refuses `deliver: "page"` (there is no linked page) and
+search stopped (the verdicts are the same); no answer carries `glossary`, the ontology
+terms pflow.xyz/mcp lists beside a verdict (`ontology_describe` has them here); `tour` refuses `deliver: "page"` (there is no linked page) and
 says what to do instead; `simulate` refuses a net with a gate (a read arc, an inhibitor, a
 reachable capacity) and names `stochastic`, where the hosted tool switches engine. Not
 ported: `ssa` (the local `stochastic` covers it on loaded nets), `rate_scan`, `optimize`,
