@@ -25,7 +25,9 @@ mod parts;
 mod proof;
 mod read;
 mod rules;
-mod text;
+#[cfg(feature = "learn")]
+mod terms;
+pub(crate) mod text;
 
 use serde_json::{json, Map, Value};
 
@@ -82,6 +84,9 @@ pub fn call(tool: &str, args: &Value) -> Result<Value, String> {
         "bundle_run" => run,
         "bundle_incidence" => incidence,
         "bundle_net" => net,
+        #[cfg(feature = "learn")]
+        "bundle_parts" => terms::parts_tool,
+        #[cfg(not(feature = "learn"))]
         "bundle_parts" => parts_tool,
         "bundle_prove" => prove,
         "bundle_check_proof" => check_proof,

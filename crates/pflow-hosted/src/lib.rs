@@ -33,6 +33,11 @@ mod invariants;
 mod net;
 mod validate;
 mod verify;
+// The catalog's terms, the tutorial and the provenance record.
+#[cfg(feature = "learn")]
+pub mod learn;
+
+pub use convert::eager_seal;
 
 /// The tools [`call`] answers, by their local name (the hosted name without
 /// `pflow_`).
@@ -59,6 +64,16 @@ pub const TOOLS: &[&str] = &[
     "verify",
     "export",
     "info",
+    #[cfg(feature = "learn")]
+    "tour",
+    #[cfg(feature = "learn")]
+    "get",
+    #[cfg(feature = "learn")]
+    "fire",
+    #[cfg(feature = "learn")]
+    "reachability",
+    #[cfg(feature = "learn")]
+    "simulate",
 ];
 
 /// Runs one tool. `Err` is the tool's refusal, worded as the hosted tool's.
@@ -77,6 +92,16 @@ pub fn call(tool: &str, args: &Value) -> Result<Value, String> {
         "verify" => verify::run(args),
         "export" => export::run(args),
         "info" => info::run(args),
+        #[cfg(feature = "learn")]
+        "tour" => learn::tutorial::run(args),
+        #[cfg(feature = "learn")]
+        "get" => learn::catalog::get(args),
+        #[cfg(feature = "learn")]
+        "fire" => learn::engines::fire(args),
+        #[cfg(feature = "learn")]
+        "reachability" => learn::engines::reachability(args),
+        #[cfg(feature = "learn")]
+        "simulate" => learn::engines::simulate(args),
         // Not a pflow.xyz tool, so not in TOOLS: load_net's converter (convert.rs).
         "net_to_jsonld" => convert::run(args),
         _ => Err(format!("unknown tool {tool:?}")),

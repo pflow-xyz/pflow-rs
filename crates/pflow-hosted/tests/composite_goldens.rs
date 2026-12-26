@@ -36,6 +36,21 @@ fn cases() -> Vec<(&'static str, Value)> {
     ]
 }
 
+/// The catalog as this file's readers build it, without what the ontology
+/// adds (names, term, CID, chapters): `tests/learn.rs` holds those to the
+/// hosted answer.
+fn unjoined(mut catalog: Value) -> Value {
+    for p in catalog["parts"].as_array_mut().unwrap() {
+        for k in ["term", "names", "net_cid", "chapters"] {
+            p.as_object_mut().unwrap().remove(k);
+        }
+    }
+    let words: Value = serde_json::from_str(include_str!("../vendor/pflow-xyz/tutorial_lessons.json")).unwrap();
+    let added = format!(" {}", words["parts_names"].as_str().unwrap());
+    catalog["note"] = json!(catalog["note"].as_str().unwrap().trim_end_matches(&added));
+    catalog
+}
+
 fn build() -> Value {
     let mut out = vec![];
     for (name, spec) in cases() {
@@ -48,7 +63,7 @@ fn build() -> Value {
     }
     json!({
         "about": "Reference answers of pflow-rs's bundle_net / bundle_prove / bundle_check_proof / bundle_parts. See composite_goldens.rs.",
-        "catalog": call("bundle_parts", &json!({})).unwrap(),
+        "catalog": unjoined(call("bundle_parts", &json!({})).unwrap()),
         "cases": out,
     })
 }

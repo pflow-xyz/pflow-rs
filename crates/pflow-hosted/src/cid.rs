@@ -28,12 +28,17 @@ const TYPE_COMPOSITION: &str = "PetriNetBundle";
 const TYPE_PLAN: &str = "SearchPlan";
 
 pub(crate) fn run(args: &Value) -> Result<Value, String> {
-    let doc = net_arg(args)?;
-    let kind = kind(&doc);
-    check(&doc).map_err(|e| format!("does not seal: {e}"))?;
+    identify(&net_arg(args)?)
+}
+
+/// `model.Identify`: the CID of a net, a composition or a plan, already
+/// normalised by [`crate::net::go_value`].
+pub(crate) fn identify(doc: &Map<String, Value>) -> Result<Value, String> {
+    let kind = kind(doc);
+    check(doc).map_err(|e| format!("does not seal: {e}"))?;
     match kind {
         "composition" => {
-            if let Some(part) = bare_wrapper(&doc) {
+            if let Some(part) = bare_wrapper(doc) {
                 // Hosted seals the wrapper first and fails only on a context
                 // it cannot load; the answer is then the part's CID.
                 match doc.get("@context") {
@@ -51,8 +56,8 @@ pub(crate) fn run(args: &Value) -> Result<Value, String> {
                 "a composition (PetriNetBundle) seals its subnets list as a JSON-LD set, which the local sealer does not implement",
             ))
         }
-        "plan" => Ok(json!({"cid": seal(&doc)?, "kind": "plan", "reduced": false})),
-        _ => Ok(json!({"cid": seal(&doc)?})),
+        "plan" => Ok(json!({"cid": seal(doc)?, "kind": "plan", "reduced": false})),
+        _ => Ok(json!({"cid": seal(doc)?})),
     }
 }
 
