@@ -36,6 +36,12 @@
 #                                            pflow-xyz checkout without
 #                                            changing anything.
 #
+# PFLOW_XYZ_LOCK names another lock file to work on (default pflow-xyz.lock).
+# There is a second one, pflow-xyz-tutorial.lock: the tutorial, the catalog and
+# the placement table that crates/pflow-hosted embeds, and the goldens it is
+# held to. It has its own pinned commit because those files change with the
+# hosted server's lessons, not with the engine fixtures in pflow-xyz.lock.
+#
 # A failing 'check' (or a failing parity test) is never fixed by re-running
 # 'sync' to make it pass — see ROADMAP.md ground rule 1. Re-sync only after
 # a deliberate, understood change in pflow-xyz.
@@ -43,7 +49,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LOCK="$REPO_ROOT/pflow-xyz.lock"
+LOCK="$REPO_ROOT/${PFLOW_XYZ_LOCK:-pflow-xyz.lock}"
 PFLOW_XYZ="${PFLOW_XYZ:-$REPO_ROOT/../pflow-xyz}"
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
@@ -73,7 +79,7 @@ check)
             fail=1
         fi
     done < <(rows)
-    [[ $fail -eq 0 ]] && echo "pflow-xyz-fixtures: all vendored files match pflow-xyz.lock"
+    [[ $fail -eq 0 ]] && echo "pflow-xyz-fixtures: all vendored files match $(basename "$LOCK")"
     exit $fail
     ;;
 verify)
@@ -116,10 +122,14 @@ sync)
     commit="$(git -C "$PFLOW_XYZ" rev-parse HEAD)"
     tmp="$(mktemp)"
     {
-        echo "# pflow-xyz.lock — files copied byte-identical from pflow-xyz."
+        echo "# $(basename "$LOCK") — files copied byte-identical from pflow-xyz."
         echo "#"
         echo "# DO NOT HAND-EDIT A VENDORED FILE. Change it in pflow-xyz and re-run"
-        echo "# ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise."
+        if [[ -n "${PFLOW_XYZ_LOCK:-}" ]]; then
+            echo "# PFLOW_XYZ_LOCK=$PFLOW_XYZ_LOCK ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise."
+        else
+            echo "# ./scripts/pflow-xyz-fixtures.sh sync. 'check' fails the build otherwise."
+        fi
         echo "# A failing parity test is a bug in Rust or a deliberate change upstream;"
         echo "# it is never fixed by re-syncing (ROADMAP.md ground rule 1)."
         echo "#"

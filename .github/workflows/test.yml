@@ -30,6 +30,9 @@ jobs:
       - name: pflow-xyz fixtures match pflow-xyz.lock
         run: ./scripts/pflow-xyz-fixtures.sh check
 
+      - name: the tutorial, catalog and placement files match pflow-xyz-tutorial.lock
+        run: PFLOW_XYZ_LOCK=pflow-xyz-tutorial.lock ./scripts/pflow-xyz-fixtures.sh check
+
       - name: vendored docs match docs.lock
         run: ./scripts/docs-sync.sh check
 
@@ -55,6 +58,26 @@ jobs:
 
       - name: pflow-xyz.lock matches pflow-xyz at the pinned commit
         run: PFLOW_XYZ="$GITHUB_WORKSPACE/_upstream/pflow-xyz" ./scripts/pflow-xyz-fixtures.sh verify
+
+      # The second pflow-xyz lock (tutorial, catalog, placement) pins its own commit.
+      - name: read the commit pflow-xyz-tutorial.lock pins
+        id: tutorial_pin
+        run: |
+          commit="$(sed -nE 's|^# source: github.com/pflow-xyz/pflow-xyz @ ([0-9a-f]{40})$|\1|p' pflow-xyz-tutorial.lock)"
+          [ -n "$commit" ] || { echo "no pinned commit in pflow-xyz-tutorial.lock" >&2; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          repository: pflow-xyz/pflow-xyz
+          ref: ${{ steps.tutorial_pin.outputs.commit }}
+          path: _upstream/pflow-xyz-tutorial
+          persist-credentials: false
+
+      - name: pflow-xyz-tutorial.lock matches pflow-xyz at the pinned commit
+        run: |
+          PFLOW_XYZ="$GITHUB_WORKSPACE/_upstream/pflow-xyz-tutorial" PFLOW_XYZ_LOCK=pflow-xyz-tutorial.lock \
+            ./scripts/pflow-xyz-fixtures.sh verify
 
   test:
     runs-on: ubuntu-latest
