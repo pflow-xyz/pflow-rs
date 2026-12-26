@@ -55,6 +55,13 @@ held to go-pflow's goldens, and runs in the browser as
 How far each crate is from go-pflow parity is tracked in `ROADMAP.md`'s
 Status table.
 
+Every crate has one version, the workspace's, and it follows the git tags: the
+tree tagged `v0.12.1` is version 0.12.1 (`scripts/check-version.sh` holds the
+two together). crates.io is behind, at 0.3.0, and has only `pflow`, `pflow-core`,
+`pflow-dsl`, `pflow-macros`, `pflow-mcp`, `pflow-metamodel`, `pflow-solver`,
+`pflow-tokenmodel`, `pflow-zk` and `pflow-zk-arkworks`. Use the others from a
+checkout.
+
 ## Quick Start
 
 ### Rust
@@ -338,8 +345,15 @@ let code = generate_rust_from_dsl(dsl_input, "mymodule", "make_schema").unwrap()
 
 ## Smart Contracts
 
-Compile a token-model schema straight to a Solidity contract (`pflow-solidity`,
-or `pflow = { features = ["solidity"] }`):
+Compile a token-model schema straight to a Solidity contract, from a checkout of
+this repository. `pflow-solidity` and `pflow-cel` are not on crates.io yet, and
+the `pflow` crate there (0.3.0) has no `solidity` or `cel` feature. In your
+`Cargo.toml`, name the checkout:
+
+```toml
+pflow-solidity = { path = "../pflow-rs/crates/pflow-solidity" }
+pflow-tokenmodel = { path = "../pflow-rs/crates/pflow-tokenmodel" }
+```
 
 ```rust
 let schema = pflow_tokenmodel::erc::bitwrap::erc020("MyToken");
