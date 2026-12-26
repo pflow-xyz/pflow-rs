@@ -41,3 +41,8 @@ pub use schema::{
     Simulation, SolverConfig, StateKind, Transition, TransitionField, ViewDecl,
 };
 pub use stages::StageExpansion;
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

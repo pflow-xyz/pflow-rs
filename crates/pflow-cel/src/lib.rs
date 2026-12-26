@@ -75,3 +75,8 @@ pub fn propose_firing(
 ) -> Result<Marking, Violation> {
     pflow_tokenmodel::firing::propose_firing(net, marking_in, transition, bindings, &Cel)
 }
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

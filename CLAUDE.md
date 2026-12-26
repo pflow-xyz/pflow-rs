@@ -73,6 +73,21 @@ cargo test -p pflow-zk-arkworks     # Arkworks prover
 cargo test -p pflow-solver          # ODE + SSA (incl. the byte-exact SSA goldens); the full workspace build is slow
 ```
 
+### Packages
+
+`make package-check` (`scripts/package-check.sh`) answers whether the contract
+path (`pflow-core`, `-metamodel`, `-tokenmodel`, `-solidity`, `-cel`) builds
+from its packages alone: in a throwaway copy it packages the five, runs the
+tests they ship, and builds a new project on them only as packaged. It never
+publishes. Run it on gir or workbit after a version bump or a change to a
+crate's files.
+
+A file a crate reads must be inside that crate, or `cargo package` leaves it
+out. `pflow-solidity/testdata/conformance.json` is a symlink to pflow-cel's
+file for that reason: one copy in git, a real file in the package. Never
+replace it with a copy (`tests/vectors_source.rs`). A test that reads another
+crate's files is listed in its crate's `exclude`.
+
 ### Portable SSA (`pflow_solver::ssa`)
 
 `crates/pflow-solver/src/ssa/{mod.rs, rng.rs, portable_log.rs}` is the Rust

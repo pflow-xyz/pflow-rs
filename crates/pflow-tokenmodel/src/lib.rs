@@ -21,3 +21,8 @@ pub use runtime::Runtime;
 pub use schema::{Action, Arc, ArcType, Constraint, Kind, Schema, State};
 pub use shape_a::{seal_shape_a, to_shape_a, to_shape_a_string};
 pub use snapshot::{Bindings, BindingsExt, Snapshot};
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
