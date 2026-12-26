@@ -9,6 +9,17 @@ readme = "README.md"
 description = "Solidity smart-contract codegen from pflow token-model schemas, with a Foundry harness that checks the contract against the net"
 keywords = ["petri-net", "solidity", "smart-contract", "codegen", "token-model"]
 categories = ["development-tools", "cryptography::cryptocurrencies"]
+# These tests read pflow-tokenmodel's and pflow-cel's test data, outside this
+# crate. tests/standards.rs and tests/forge.rs need only what is packaged.
+exclude = [
+    "/BUILD.bazel",
+    "/tests/codegen.rs",
+    "/tests/fixtures",
+    "/tests/harness.rs",
+    "/tests/parity",
+    "/tests/parity.rs",
+    "/tests/vectors_source.rs",
+]
 
 [dependencies]
 pflow-tokenmodel = { path = "../pflow-tokenmodel", version = "0.3.0" }
