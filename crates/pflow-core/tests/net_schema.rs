@@ -212,13 +212,19 @@ fn shared_vectors_get_the_validators_verdicts() {
                 "{name}: interpreter says {got:?}, the vector says valid={want}"
             ));
         }
-        // A net the schema accepts, the reader reads.
+        // A net the schema accepts, the reader reads, unless the vector says
+        // the Go and Rust readers refuse it (a guard).
         if want {
             let raw = serde_json::to_vec(&c["doc"]).unwrap();
-            if let Err(e) = pflow_core::json::from_json(&raw) {
-                wrong.push(format!(
+            let reads = c.get("reader").and_then(Value::as_bool).unwrap_or(true);
+            match pflow_core::json::from_json(&raw) {
+                Err(e) if reads => wrong.push(format!(
                     "{name}: the schema accepts it, from_json refuses it: {e}"
-                ));
+                )),
+                Ok(_) if !reads => wrong.push(format!(
+                    "{name}: from_json reads a net the vector says it refuses"
+                )),
+                _ => {}
             }
         }
     }
@@ -314,7 +320,7 @@ fn reader_reads_only_schema_keys_and_names_the_rest() {
         (
             "Transition",
             fields_of::<RawTransition>(),
-            &["@type", "description", "guard", "rate"],
+            &["@type", "description", "rate"],
         ),
         ("Arc", fields_of::<RawArc>(), &["@type"]),
     ];
@@ -474,10 +480,21 @@ fn every_net_document_in_the_repository_validates() {
         checked += 1;
         if let Err(e) = verdict {
             wrong.push(format!("{file}#{ptr}: {e}"));
-        } else if let Err(e) = pflow_core::json::from_json(&serde_json::to_vec(doc).unwrap()) {
-            wrong.push(format!(
+            continue;
+        }
+        // The reader refuses a guarded net, and reads every other.
+        let guarded = doc["transitions"].as_object().is_some_and(|ts| {
+            ts.values()
+                .any(|t| t["guard"].as_str().is_some_and(|g| !g.trim().is_empty()))
+        });
+        match pflow_core::json::from_json(&serde_json::to_vec(doc).unwrap()) {
+            Err(e) if !guarded => wrong.push(format!(
                 "{file}#{ptr}: validates, but from_json refuses it: {e}"
-            ));
+            )),
+            Ok(_) if guarded => {
+                wrong.push(format!("{file}#{ptr}: from_json reads a net with a guard"))
+            }
+            _ => {}
         }
     }
     for (file, _) in EXPECT_INVALID {
