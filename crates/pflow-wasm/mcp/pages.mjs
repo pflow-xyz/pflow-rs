@@ -30,8 +30,7 @@ let engineText;
 const engineSource = () => engineText ??=
   readFileSync(here('./pflow-wasm.inline.js'), 'utf8')
     .replace(/^export default function init/m, 'function init')
-    .replace(/^export class Net/m, 'class Net')
-    .replace(/^export function version/m, 'function version')
+    .replace(/^export (?=class |function )/gm, '')
     .replace(/^export \{ syncInit as initSync \};\s*$/m, '')
     .replace(/<\/script/gi, '<\\/script');
 
