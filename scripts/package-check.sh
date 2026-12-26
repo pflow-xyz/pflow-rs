@@ -25,8 +25,8 @@
 #   PACKAGE_CHECK_KEEP=1   keep the scratch directory and print where it is
 #   PACKAGE_MAX_KB=1024    the largest .crate allowed (crates.io refuses 10 MB)
 #
-# The build is a cold one of about 60 small crates. Run it on a build host, not
-# on valoper.
+# The build is a cold one of about 60 small crates, five minutes on workbit. Run
+# it on a build host, not on valoper.
 set -euo pipefail
 
 CRATES=(pflow-core pflow-metamodel pflow-tokenmodel pflow-solidity pflow-cel)
@@ -118,7 +118,7 @@ for c in "${CRATES[@]}"; do
     tar -xzf "$crate" -C "$UNPACKED"
     dir="$UNPACKED/$c-$version"
     kb=$(($(wc -c <"$crate") / 1024))
-    raw=$(($(tar -tvzf "$crate" | awk '{n += $3} END {print n}') / 1024))
+    raw=$(($(find "$dir" -type f -exec cat {} + | wc -c) / 1024))
     files=$(tar -tzf "$crate" | wc -l)
     printf '%-18s %5d KB packed, %5d KB unpacked, %3d files\n' "$c" "$kb" "$raw" "$files"
     [ "$kb" -le "$MAX_KB" ] || die "$c is $kb KB packed, over $MAX_KB KB"
