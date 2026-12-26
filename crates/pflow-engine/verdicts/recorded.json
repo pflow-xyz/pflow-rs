@@ -170,31 +170,31 @@
    "verdict_sha256": "3f75362da2e0238f9fd4fe67bc26f163b6a9ce016f96d4d69c22bd0804d332ae"
   },
   "producer-consumer/check": {
-   "verdict_sha256": "02f0bd67900647c31d17c8e951b637ee6a87f1aa0e45a4e0398d491a41e2f81b"
+   "verdict_sha256": "0bbe6bccc7160c14635f235cb485bfec4adbdf572955cc1e50e7b1d69a5dc5e1"
   },
   "producer-consumer/incidence": {
-   "verdict_sha256": "5cb0dd826fd65b38392ddd5718e51de842933ee8e38800369253a6614d546438"
+   "verdict_sha256": "5b29a3a86f00ec36c591c89a170de65ee1b5a3231fae21b04c4f5ecebcc9f2c2"
   },
   "producer-consumer/invariants": {
-   "verdict_sha256": "26bd58b5e38ed2406b02ae68b9e041d36d2c6b6bc1b24fbdbc441bce2f9e30e6"
+   "verdict_sha256": "f302052fdff6965131f069870f83c30fab21311f94255851ea5a3e7330ac27bf"
   },
   "producer-consumer/reachability": {
-   "verdict_sha256": "68340db97978cf37e7b858e1f72cc34f2cfe8d7abbd263b8328732e6d5f6c8f8"
+   "verdict_sha256": "2f070d2b051dde53124e83f74ef4340858e405f93a753fc63ae9308474594ede"
   },
   "producer-consumer/sde": {
    "refusal": "sde refused: this model constrains firing in ways continuous diffusion cannot express, so the SDE would silently model an unconstrained system. Use the discrete engine (Simulate). Specifically: capacity is declared on [buffer consumed produced slots] but is a post-firing bound, which has no continuous analogue"
   },
   "producer-consumer/simulate": {
-   "verdict_sha256": "7d928ee083d2ece4b8877e8a7288980badd5a1aeae787e5e4f8ff3a3148d1ccc"
+   "verdict_sha256": "f33670f7d6b194d75c361d57c15500a85e24988999cced6df2e7723840ee07fa"
   },
   "producer-consumer/ssa": {
-   "verdict_sha256": "f46de3cd2bb77259a831fea297fdb10ed4740b67d8ca7498fbf7b32a2e79114e"
+   "verdict_sha256": "29e30d004ffa41b4dbdce3bedee3e9b0ef231192906589a05fbc4258b41f5447"
   },
   "producer-consumer/validate": {
-   "verdict_sha256": "a987640c26ac5105c89fca93404a6b12ad9f82a011ae8b4e5c59d6e08c23ae3f"
+   "verdict_sha256": "55aef32a032e7db7b851038ade13ac161c8f99ec5e7b900bc8166c2582c8703a"
   },
   "producer-consumer/verify": {
-   "verdict_sha256": "928054258377bff2ac5052b499e2877bc4c5642d67bad53d4684d6167a658ef7"
+   "verdict_sha256": "f89a97a7dc8c4ead5a1a882a81fe31d778a14a0894d9549b83cd4e4a3aae2865"
   },
   "sir/check": {
    "verdict_sha256": "63677738de4c6d0182b7f233c137488423aedbf648b2fe1adb87b52c8f1970c6"
