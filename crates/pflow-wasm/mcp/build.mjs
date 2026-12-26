@@ -21,7 +21,11 @@ const engineVersion = JSON.parse(readFileSync(join(wasmPkg, 'package.json'), 'ut
 
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
-for (const f of ['server.mjs', 'ontology.mjs', 'chyp.mjs', 'hosted.mjs', 'hosted-tools.json', 'compose-tools.json', 'compose.mjs', 'examples.mjs', 'pages.mjs']) copyFileSync(join(here, f), join(outDir, f));
+for (const f of ['server.mjs', 'ontology.mjs', 'chyp.mjs', 'hosted.mjs', 'learn.mjs', 'hosted-tools.json', 'compose-tools.json', 'compose.mjs', 'examples.mjs', 'pages.mjs']) copyFileSync(join(here, f), join(outDir, f));
+// What clients are told about tour and bundle_parts, and the learn-pflow prompt: pflow.xyz/mcp's own words, picked out
+// of the file pflow-hosted embeds (vendored and hash-locked, pflow-xyz-tutorial.lock), so there is no copy to edit here.
+const { tour_tool, parts_tool, prompt } = JSON.parse(readFileSync(join(here, '..', '..', 'pflow-hosted', 'vendor', 'pflow-xyz', 'tutorial_lessons.json'), 'utf8'));
+writeFileSync(join(outDir, 'learn-tools.json'), JSON.stringify({ tour_tool, parts_tool, prompt }, null, 1) + '\n');
 cpSync(join(here, 'views'), join(outDir, 'views'), { recursive: true });
 cpSync(join(here, 'examples'), join(outDir, 'examples'), { recursive: true });
 
@@ -70,7 +74,7 @@ writeFileSync(join(outDir, 'package.json'), JSON.stringify({
   repository: { type: 'git', url: 'git+https://github.com/pflow-xyz/pflow-rs.git', directory: 'crates/pflow-wasm/mcp' },
   type: 'module',
   bin: { 'pflow-mcp': 'server.mjs' },
-  files: ['server.mjs', 'ontology.mjs', 'chyp.mjs', 'hosted.mjs', 'hosted-tools.json', 'compose-tools.json', 'compose.mjs', 'examples.mjs', 'pages.mjs', 'views/', 'examples/', 'compose-canvas.html', 'pflow-wasm.inline.js', 'pflow-wasm-hosted.inline.js', 'chyp/', 'ontology/', 'LICENSE', 'README.md', 'CHANGELOG.md'],
+  files: ['server.mjs', 'ontology.mjs', 'chyp.mjs', 'hosted.mjs', 'learn.mjs', 'hosted-tools.json', 'compose-tools.json', 'learn-tools.json', 'compose.mjs', 'examples.mjs', 'pages.mjs', 'views/', 'examples/', 'compose-canvas.html', 'pflow-wasm.inline.js', 'pflow-wasm-hosted.inline.js', 'chyp/', 'ontology/', 'LICENSE', 'README.md', 'CHANGELOG.md'],
   engines: { node: '>=18' },
   dependencies: { '@modelcontextprotocol/sdk': '^1.0.0', n3: '^1.17.0', zod: '^3.23.0' },
   publishConfig: { access: 'public' },

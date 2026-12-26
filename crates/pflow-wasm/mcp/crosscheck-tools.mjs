@@ -49,7 +49,12 @@ const canon = (name, a) => {
 // Documented differences (crates/pflow-hosted): a composition's CID is not
 // computed locally (cid refuses, export leaves cid out).
 const documented = (name, f) => /^bundle-/.test(f) && (name === 'cid' || name === 'export');
-const answer = (r) => ({ error: !!r.isError, value: r.isError ? r.content[0].text : JSON.parse(r.content[0].text) });
+const answer = (r) => {
+  if (r.isError) return { error: true, value: r.content[0].text };
+  // the record names the server that answered, so it differs; its shape is test-learn.mjs's
+  const { provenance: _, ...value } = JSON.parse(r.content[0].text);
+  return { error: false, value };
+};
 const hosted = async (name, args) => {
   const res = await fetch(endpoint, {
     method: 'POST',

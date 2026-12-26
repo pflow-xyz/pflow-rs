@@ -10,18 +10,20 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildPage, readMeta } from './pages.mjs';
-import { register as registerHosted, reachabilityGuarded, timeoutArg, withMarking } from './hosted.mjs';
+import { register as registerHosted, reachabilityGuarded, resolveNet, runGuarded, sequenceArg, timedOutReachability, timeoutArg, withMarking, DEFAULT_TIMEOUT_MS } from './hosted.mjs';
+import { prompt } from './learn.mjs';
 import { viewIds } from './views/index.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 // The engine with the pflow.xyz/mcp tools built in (make wasm-mcp-engine). The
 // browser build, ./pflow-wasm.inline.js, is only read as text by pages.mjs.
-import init, { Net as Net0, hosted as hosted0, version as engineVersion } from './pflow-wasm-hosted.inline.js';
+import init, { Net as Net0, hosted as hosted0, provenance as provenance0, version as engineVersion } from './pflow-wasm-hosted.inline.js';
 
 await init();
 // Mutable so a trapped instance can be replaced (restartEngine below).
 let Net = Net0;
 let hosted = hosted0;
+let provenance = provenance0;
 let engineRestarts = 0;
 
 const nets = new Map();
@@ -51,7 +53,9 @@ To show a net, a simulation or a proof, build the page with a tool and publish w
   Views not yet available are refused with the list of known ones: use those and say what is missing. Every page carries the net as JSON-LD (#pflow-net, Download net, Copy as text), so whoever gets the artifact can read the net back out of it and load_net it.
 - A composition (PetriNetBundle: parts joined by typed links): bundle_example, bundle_validate, bundle_candidates and bundle_add_link to build it, then compose_canvas for the snap-together page. The page re-checks proofs itself, with no engine.
 
-Verdicts come from the engine. Report a result of reachability, verify, validate, invariants, bundle_prove or bundle_check_proof only as the tool returned it, with its evidence or witness trace. A verdict of "unknown" stays "unknown": say the search was bounded, and never turn it into true. If you state a conclusion the engine did not return, call it your own judgment.
+To teach pflow, or when someone asks where to start: tour with {"tutorial":{"op":"place"}} asks four short questions, op lesson gives one small model and one question, and op predict is the only call that returns the answer. Let the person guess first, and carry the progress each answer returns into the next call; nothing is stored. bundle_parts with find looks a ready-made part up by its everyday name, and any net_cid it or a lesson names reads as a net with get.
+
+Every answer carries provenance: the call, with a net named by its CID, and the engine that answered it. Verdicts come from the engine. Report a result of reachability, verify, validate, invariants, bundle_prove or bundle_check_proof only as the tool returned it, with its evidence or witness trace. A verdict of "unknown" stays "unknown": say the search was bounded, and never turn it into true. If you state a conclusion the engine did not return, call it your own judgment.
 
 Nets with guards, stages or rate schedules are refused, not run as a different net. Nets live in memory for the life of the process.`;
 
@@ -78,7 +82,7 @@ async function restartEngine() {
   engineRestarts += 1;
   const m = await import(new URL(`./pflow-wasm-hosted.inline.js?instance=${engineRestarts}`, import.meta.url).href);
   await m.default();
-  Net = m.Net; hosted = m.hosted;
+  Net = m.Net; hosted = m.hosted; provenance = m.provenance;
   const lost = [];
   for (const [key, model] of models) {
     try { nets.set(key, new Net(model)); } catch { nets.delete(key); models.delete(key); jsonld.delete(key); lost.push(key); }
@@ -86,9 +90,28 @@ async function restartEngine() {
   if (last != null && !nets.has(last)) last = nets.keys().next().value ?? null;
   return lost;
 }
+// Every answer that is an object carries the record pflow.xyz/mcp's answers
+// carry (crates/pflow-hosted/src/learn/provenance.rs): the call, and the engine
+// that answered it. A net is named by its CID. One given by name, or not at all,
+// is looked up before the call runs, since load_net and load_example change what
+// "the most recent net" is; a tool that rewrites its arguments for the engine
+// (hosted.mjs) says so through `sent`. A refusal carries none.
+const app = `pflow-mcp ${pkgVersion}`;
+const withRecord = (name, value, sent) => (value && typeof value === 'object' && !Array.isArray(value)
+  ? { ...value, provenance: provenance(name, sent.args, app, sent.cid ?? undefined) } : value);
+const namedNet = (args) => {
+  const entry = jsonld.get(args.net ?? last);
+  return entry?.doc ? { args: { ...args, net: entry.doc }, entry } : { args };
+};
 const tool = (name, description, shape, fn) =>
   server.registerTool(name, { description, inputSchema: shape }, async (args) => {
-    try { return ok(await fn(args)); } catch (e) {
+    const sent = 'net' in shape && (args.net == null || typeof args.net === 'string') ? namedNet(args) : { args };
+    try {
+      const value = await fn(args, sent);
+      // read after the call: the cid tool may just have computed it
+      sent.cid ??= sent.entry?.cid;
+      return ok(withRecord(name, value, sent));
+    } catch (e) {
       if (!isTrap(e)) return fail(e);
       let note;
       try {
@@ -155,9 +178,27 @@ tool('state',
     return out;
   });
 
-tool('fire', 'Fire one enabled transition and return the new marking. Errors say why it is not enabled.',
-  { transition: z.string(), net: netName },
-  ({ transition, net }) => {
+// The three tools below are this package's own over a loaded net. Given the
+// hosted tool's arguments (a sequence, t_end/points, or a net as an object) they
+// answer as pflow.xyz/mcp does instead, so an engine call a lesson of `tour`
+// quotes re-runs here as it is written.
+const isNet = (v) => v !== null && typeof v === 'object';
+const hostedArgs = (args, sent) => {
+  sent.args = { ...args, net: resolveNet(args.net, { jsonld, last: () => last, hosted: (...a) => hosted(...a) }) };
+  return sent.args;
+};
+const netOrName = z.union([z.string(), z.record(z.string(), z.any())]).optional()
+  .describe('Net name; defaults to the most recently loaded. Also a pflow.xyz net (JSON-LD), answered as the hosted tool does');
+
+tool('fire', 'Fire one enabled transition of a loaded net and return the new marking. Errors say why it is not enabled. With `sequence` instead (the hosted pflow_fire): play a list of transitions from the net\'s own marking and return whether all fired, the marking, what is enabled then and the net at that marking; the loaded net does not move.',
+  { transition: z.string().optional(), sequence: sequenceArg, net: netOrName },
+  (args, sent) => {
+    const { transition, sequence, net } = args;
+    if (sequence != null || isNet(net)) {
+      if (transition != null) throw new Error('fire: transition moves a loaded net, sequence plays a list from the net\'s own marking: give one of them');
+      return hosted('fire', hostedArgs(args, sent));
+    }
+    if (transition == null) throw new Error('fire: give a transition, or a sequence');
     const n = get(net);
     const marking = n.fire(transition);
     return { marking, enabled: n.enabled() };
@@ -167,14 +208,22 @@ tool('reset', 'Return a net to its initial marking.', { net: netName },
   ({ net }) => { const n = get(net); n.reset(); return snapshot(n); });
 
 tool('simulate',
-  'Deterministic mass-action ODE (Tsit5) from the current marking. Does not move the marking.',
-  { net: netName,
+  'Deterministic mass-action ODE (Tsit5) from the current marking. Does not move the marking. With t_end or points, or a net given as an object, it answers as the hosted pflow_simulate does: from the net\'s own marking, on an even grid, `series` by place.',
+  { net: netOrName,
+    t_end: z.number().optional().describe('As the hosted tool: end time (default 10)'),
+    points: z.number().int().optional().describe('As the hosted tool: samples, 2 to 200 (default 21)'),
     tEnd: z.number().optional().describe('End time (default 100)'),
     maxPoints: z.number().int().optional().describe('Max samples (default 200)'),
     rates,
     contextual: z.enum(['refuse', 'selfloop', 'drop']).optional()
       .describe('How read and inhibitor arcs are treated (default refuse)') },
-  ({ net, ...options }) => get(net).simulate(options));
+  (args, sent) => {
+    const { net, t_end, points, ...options } = args;
+    if (t_end == null && points == null && !isNet(net)) return get(net).simulate(options);
+    const local = ['tEnd', 'maxPoints', 'contextual'].filter((k) => args[k] != null);
+    if (local.length) throw new Error(`simulate: ${local.join(', ')} go with a loaded net's own run; with t_end, points or a net as an object the arguments are the hosted ones (net, t_end, points, rates)`);
+    return hosted('simulate', hostedArgs(args, sent));
+  });
 
 tool('stochastic',
   'Gillespie SSA from the current marking; byte-exact with go-pflow at the same seed. Does not move the marking.',
@@ -188,7 +237,7 @@ tool('stochastic',
 
 tool('reachability',
   'Explore the reachable markings (pflow-rs reachability, untimed: rates play no part), with parity to pflow.xyz/mcp pflow_reachability: state and edge count, bounded or not, dead markings with the first, transitions that never fire, and three verdicts, each true, false or "unknown": deadlock_free (no reachable marking has nothing enabled, an empty one included), live (L4: from every reachable marking, every transition can still fire) and quasi_live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass). witness is a firing sequence that replays from `from` to the dead marking, or into a closed region shutting transitions out, with never_fires naming them. When complete is false the search stopped at its bound (truncated says why): no verdict is true, and only a witness makes one false. Pass a loaded net by name, or a model inline. Does not move the marking.',
-  { net: netName,
+  { net: netOrName,
     model: z.union([z.string(), z.record(z.string(), z.any())]).optional()
       .describe('A net to analyze without loading it (pflow.xyz JSON object or text); overrides net'),
     max_states: z.number().int().min(1).max(20000).optional().describe('State budget (default 2000, ≤ 20000)'),
@@ -197,7 +246,14 @@ tool('reachability',
     from: z.enum(['initial', 'current']).optional()
       .describe('Start from the initial marking (default, as the hosted tool) or a loaded net\'s current one'),
     timeout_ms: timeoutArg },
-  async ({ net, model, max_states, max_tokens, from, timeout_ms }) => {
+  async (args, sent) => {
+    const { net, model, max_states, max_tokens, from, timeout_ms } = args;
+    if (isNet(net) && model == null) {
+      if (max_tokens != null || from != null) throw new Error('reachability: max_tokens and from go with a loaded net or model; with a net as an object the arguments are the hosted ones (net, max_states)');
+      const { timeout_ms: _t, ...a } = hostedArgs(args, sent);
+      const r = await runGuarded({ op: 'hosted', name: 'reachability', args: a }, timeout_ms);
+      return r.timedOut ? timedOutReachability(timeout_ms ?? DEFAULT_TIMEOUT_MS) : r.value;
+    }
     // Runs in a worker thread (hosted.mjs): a search past timeout_ms is stopped and answers unknown.
     const options = { maxStates: max_states, maxTokens: max_tokens, from };
     if (model != null) {
@@ -250,5 +306,10 @@ registerChyp(tool);
 registerHosted(tool, { hosted: (...a) => hosted(...a), jsonld, last: () => last });
 registerCompose(tool, { meta });
 registerExamples(tool, { loadNet, hosted: (...a) => hosted(...a) });
+
+// The one prompt: a "teach me" line in clients that list prompts. Its words are
+// pflow.xyz/mcp's (learn-tools.json, written by build.mjs).
+server.registerPrompt(prompt.descriptor.name,
+  { title: prompt.descriptor.title, description: prompt.descriptor.description }, () => ({ messages: prompt.messages }));
 
 await server.connect(new StdioServerTransport());

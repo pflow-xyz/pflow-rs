@@ -1,5 +1,5 @@
 {
- "_comment": "Tools this package answers that pflow.xyz/mcp does not have yet (composite nets, glue proofs, the larger parts catalog). Same shape as hosted-tools.json; `hosted` is null: there is nothing to cross-check them against.",
+ "_comment": "Tools this package answers that pflow.xyz/mcp did not have when hosted-tools.json was taken (composite nets, glue proofs). Same shape as hosted-tools.json; `hosted` is null: there is nothing to cross-check them against. bundle_parts, tour and get are not here: build.mjs writes learn-tools.json for them from the text vendored in crates/pflow-hosted/vendor/pflow-xyz/tutorial_lessons.json.",
  "tools": [
   {
    "name": "bundle_net",
@@ -130,45 +130,6 @@
      "bundle",
      "proof"
     ]
-   }
-  },
-  {
-   "name": "bundle_parts",
-   "hosted": null,
-   "title": "The parts catalog, and a composition built from it",
-   "description": "Thirteen parts to snap together: queue, resource-pool, saga (as bundle_example), and lock (mutex), token_bucket, circuit_breaker, batcher, approval, inventory, failover, sir, kanban, traffic_light. With no arguments: the catalog (each part's parameters with defaults and limits, ports with direction and schema, the conservation law it carries, and the joins that are legal with other parts, each checked against the link rules). With `instances` [{id, part, params?}] (and optionally `links` as bundle_example takes them): a PetriNetBundle built from them, each link judged as bundle_add_link judges it. Port schemas decide what can join: `resource` joins a pool, a lock, a bucket and machines; `queue:items` joins a queue, a batcher, an approval desk and a kanban stage. The parts' sizes and ports are this catalog's judgment, written from textbook descriptions. Local to this package.",
-   "inputSchema": {
-    "type": "object",
-    "properties": {
-     "instances": {
-      "type": "array",
-      "items": {
-       "type": "object",
-       "properties": {
-        "id": {
-         "type": "string"
-        },
-        "part": {
-         "type": "string"
-        },
-        "params": {
-         "type": "object"
-        }
-       },
-       "required": [
-        "part"
-       ]
-      },
-      "description": "parts to build; omit for the catalog"
-     },
-     "links": {
-      "type": "array",
-      "items": {
-       "type": "object"
-      },
-      "description": "links between the instances' ports: {kind, from:{subnet, port}, to:{subnet, port}}"
-     }
-    }
    }
   }
  ]
