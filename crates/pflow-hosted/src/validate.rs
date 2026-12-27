@@ -21,7 +21,8 @@ use pflow_reachability::{marking, Analyzer, InvariantAnalyzer, Marking};
 use serde_json::{json, Map, Value};
 
 use crate::net::{
-    expand, model_of, net_arg, num_arg, petri_net, sorted, start_marking, MAX_STATES,
+    expand, model_of, net_arg, num_arg, petri_net, served_weight_sum, sorted, start_marking,
+    MAX_STATES,
 };
 
 /// go-pflow's `unboundedSearchLimit`.
@@ -306,7 +307,7 @@ impl<'n> Validator<'n> {
             }
         }
         for (i, arc) in self.raw.arcs.iter().enumerate() {
-            if arc.weight_sum() <= 0.0 {
+            if served_weight_sum(arc) <= 0.0 {
                 self.error(
                     "structure",
                     format!(
@@ -396,7 +397,7 @@ impl<'n> Validator<'n> {
                 by_transition
                     .entry(arc.target.clone())
                     .or_default()
-                    .push((arc.source.clone(), arc.weight_sum()));
+                    .push((arc.source.clone(), served_weight_sum(arc)));
             }
         }
         for (trans, inputs) in by_transition {
@@ -509,14 +510,14 @@ impl<'n> Validator<'n> {
                 .arcs
                 .iter()
                 .filter(|a| a.target == name)
-                .map(|a| a.weight_sum())
+                .map(served_weight_sum)
                 .sum();
             let output: f64 = self
                 .net
                 .arcs
                 .iter()
                 .filter(|a| a.source == name)
-                .map(|a| a.weight_sum())
+                .map(served_weight_sum)
                 .sum();
             if input != output {
                 non_conserving.push(name);

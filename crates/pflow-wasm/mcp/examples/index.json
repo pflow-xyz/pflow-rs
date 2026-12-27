@@ -52,10 +52,10 @@
       "title": "Producer-Consumer",
       "description": "Bounded buffer concurrency — capacity constraints prevent overflow, token counts prove correctness.",
       "file": "producer-consumer.jsonld",
-      "cid": "z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda",
-      "pflow_xyz_cid": "z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda",
-      "sha256": "cce4b057884463e7c92242cba2abc5b294fbcb4b55adc175f59837186fe9ab3c",
-      "url": "https://pflow.xyz/?cid=z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda",
+      "cid": "z4EBG9j7fedDNKU3cxPkhNHq1JLPbsY5CEXdop4rnAaY7pe9Gh7",
+      "pflow_xyz_cid": "z4EBG9j7fedDNKU3cxPkhNHq1JLPbsY5CEXdop4rnAaY7pe9Gh7",
+      "sha256": "a222adb3b97ecacd1295894cadbc5989708ad56e49afa524ada9805b898b06cc",
+      "url": "https://pflow.xyz/?cid=z4EBG9j7fedDNKU3cxPkhNHq1JLPbsY5CEXdop4rnAaY7pe9Gh7",
       "cid_matches_published": true
     },
     {

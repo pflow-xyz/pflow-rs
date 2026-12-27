@@ -312,6 +312,19 @@ pub(crate) fn start_marking(expanded: &PetriNet) -> BTreeMap<String, i64> {
         .collect()
 }
 
+/// The sum of an arc's weight as the server's go-pflow computes it: 1 when no
+/// weight is declared, and 0 for a lone 0. `Arc::weight_sum` (and go-pflow's
+/// `GetWeightSum`, since 2026-12-26) reads that lone 0 as 1; pflow.xyz/mcp does
+/// not until its go.mod takes that change. The goldens are its recorded
+/// answers, so this follows it: when they are re-recorded, this function goes.
+pub(crate) fn served_weight_sum(arc: &pflow_core::Arc) -> f64 {
+    if arc.weight.is_empty() {
+        1.0
+    } else {
+        arc.weight.iter().sum()
+    }
+}
+
 /// The engines' view of an expanded net, under go-pflow's firing rules (see
 /// the module doc). An arc whose truncated weight is zero moves and gates
 /// nothing in Go and is left out (the metamodel reads weight 0 as 1), as is
@@ -335,7 +348,7 @@ pub(crate) fn model_of(expanded: &PetriNet) -> Model {
         });
     }
     for a in &expanded.arcs {
-        let weight = a.weight_sum() as i64;
+        let weight = served_weight_sum(a) as i64;
         if weight == 0 {
             continue;
         }

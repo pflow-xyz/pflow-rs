@@ -105,12 +105,15 @@ impl Arc {
         }
     }
 
-    /// Returns the sum of all weight values. Returns 1.0 if empty.
+    /// Returns the sum of all weight values. Returns 1.0 if empty, or if the
+    /// weight is a lone 0: in a one-color net 0 is an unset weight, as it is
+    /// in `pflow-metamodel`'s firing rule. (In a multi-color net a 0
+    /// component means the color is not involved; `expand_colors` drops it,
+    /// so an unfolded net never carries one.)
     pub fn weight_sum(&self) -> f64 {
-        if self.weight.is_empty() {
-            1.0
-        } else {
-            self.weight.iter().sum()
+        match self.weight.as_slice() {
+            [] | [0.0] => 1.0,
+            w => w.iter().sum(),
         }
     }
 }
@@ -261,6 +264,11 @@ mod tests {
 
         let empty = Arc::new("a", "b", vec![], false);
         assert_eq!(empty.weight_sum(), 1.0);
+
+        let sum = |w: &[f64]| Arc::new("p", "t", w.to_vec(), false).weight_sum();
+        assert_eq!(sum(&[0.0]), 1.0, "a lone 0 is an unset weight");
+        assert_eq!(sum(&[0.0, 2.0]), 2.0);
+        assert_eq!(sum(&[0.0, 0.0]), 0.0, "no color is involved");
     }
 
     #[test]

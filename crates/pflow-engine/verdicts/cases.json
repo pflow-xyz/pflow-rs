@@ -732,21 +732,21 @@
   {
    "id": "producer-consumer/check",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "check",
    "args": {}
   },
   {
    "id": "producer-consumer/validate",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "validate",
    "args": {}
   },
   {
    "id": "producer-consumer/verify",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "verify",
    "args": {
     "properties": [
@@ -766,21 +766,21 @@
   {
    "id": "producer-consumer/invariants",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "invariants",
    "args": {}
   },
   {
    "id": "producer-consumer/incidence",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "incidence",
    "args": {}
   },
   {
    "id": "producer-consumer/simulate",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "simulate",
    "args": {
     "tEnd": 10,
@@ -790,7 +790,7 @@
   {
    "id": "producer-consumer/ssa",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "ssa",
    "args": {
     "seed": 42,
@@ -802,7 +802,7 @@
   {
    "id": "producer-consumer/sde",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "sde",
    "args": {
     "seed": 7,
@@ -814,7 +814,7 @@
   {
    "id": "producer-consumer/reachability",
    "model": "../../pflow-wasm/mcp/examples/producer-consumer.jsonld",
-   "cid": "z4EBG9j5NDWUaDBDhyAzgcKKYfqjxsYpK5rnAwBooNxM5M4eNoY",
+   "cid": "z4EBG9j9YjTxz5LcBZBAwXctZz4kGC9PmNn3Cujsaq4huvuKrrA",
    "op": "reachability",
    "args": {
     "maxStates": 500

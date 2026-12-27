@@ -29,6 +29,13 @@ use crate::net::PetriNet;
 pub enum Error {
     #[error("invalid JSON: {0}")]
     Json(#[from] serde_json::Error),
+    /// A transition carries a guard. Nothing that reads this shape evaluates
+    /// one, so the net would fire as if it were unguarded.
+    #[error(
+        "{0}: guards are not evaluated here, and the net would fire as if unguarded; \
+         remove the guard or model it with places and arcs"
+    )]
+    Guarded(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -129,6 +136,10 @@ pub struct RawTransition {
     pub label: Option<String>,
     #[serde(default, deserialize_with = "lenient_offset")]
     pub offset: Option<i64>,
+    /// Read only to be refused: [`ShapeADocument::from_json`] returns
+    /// [`Error::Guarded`] unless it is absent, `null` or a blank string.
+    #[serde(default)]
+    pub guard: Option<Value>,
 }
 
 /// An arc as it appears in Shape A's `arcs` array.
@@ -181,9 +192,35 @@ pub struct ShapeADocument {
 }
 
 impl ShapeADocument {
-    /// Parses a Shape A document from JSON bytes.
+    /// Parses a Shape A document from JSON bytes. A net with a guarded
+    /// transition is refused ([`Error::Guarded`] names each one): a
+    /// [`PetriNet`] has nowhere to keep a guard.
     pub fn from_json(data: &[u8]) -> Result<Self> {
-        Ok(serde_json::from_slice(data)?)
+        let doc: Self = serde_json::from_slice(data)?;
+        doc.refuse_guards()?;
+        Ok(doc)
+    }
+
+    fn refuse_guards(&self) -> Result<()> {
+        let mut guarded: Vec<String> = self
+            .transitions
+            .iter()
+            .filter_map(|(id, t)| match t.guard.as_ref()? {
+                Value::String(g) if g.trim().is_empty() => None,
+                Value::String(g) => Some(format!("{id:?} ({})", g.trim())),
+                other => Some(format!("{id:?} ({other})")),
+            })
+            .collect();
+        if guarded.is_empty() {
+            return Ok(());
+        }
+        guarded.sort();
+        let noun = if guarded.len() == 1 {
+            "transition"
+        } else {
+            "transitions"
+        };
+        Err(Error::Guarded(format!("{noun} {}", guarded.join(", "))))
     }
 
     /// Converts a parsed document into a [`PetriNet`] — the port of
@@ -270,6 +307,34 @@ mod tests {
         let net = from_json(doc).unwrap();
         assert!(net.places["p"].initial.is_empty());
         assert!(net.places["p"].capacity.is_empty());
+    }
+
+    #[test]
+    fn a_guarded_transition_is_refused_by_name() {
+        let doc = |guard: &str| {
+            format!(
+                r#"{{"places": {{"p": {{"initial": [1]}}}},
+                    "transitions": {{"free": {{}}, "pay": {{"x": 1{guard}}}}},
+                    "arcs": [{{"source": "p", "target": "pay", "weight": [1]}}]}}"#
+            )
+        };
+        for guard in [r#", "guard": "p >= 1""#, r#", "guard": {"expr": "p >= 1"}"#] {
+            let err = from_json(doc(guard).as_bytes()).unwrap_err();
+            assert!(matches!(err, Error::Guarded(_)), "{guard}: {err}");
+            let text = err.to_string();
+            assert!(
+                text.contains("\"pay\"") && !text.contains("\"free\""),
+                "{text}"
+            );
+        }
+        for guard in [
+            "",
+            r#", "guard": """#,
+            r#", "guard": "  ""#,
+            r#", "guard": null"#,
+        ] {
+            assert!(from_json(doc(guard).as_bytes()).is_ok(), "{guard}");
+        }
     }
 
     #[test]
