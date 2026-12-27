@@ -29,7 +29,7 @@ verify(modelBytes, expectedCid, "verify", JSON.stringify({ properties: [{ kind: 
 `run` returns canonical JSON text:
 
 ```json
-{"args":{…},"cid":"z4EBG9j…","engine":"pflow-engine","engine_version":"0.3.0",
+{"args":{…},"cid":"z4EBG9j…","engine":"pflow-engine","engine_version":"0.12.1",
  "op":"ssa","result":{…},"verdict_sha256":"…"}
 ```
 
@@ -101,6 +101,10 @@ host-built dependency, had the same hash on both hosts; `serde_json` and every
 pflow crate did not. The fix is the wrapper: for wasm32 units it replaces the
 hash with one computed from the crate name, its source path relative to its
 package, crate type, edition and cfgs. Host units pass through unchanged.
+
+2026-12-27, version 0.12.1, commit `3815ebe`, built on gir and workbit, both the same: engine
+`028ce7235346ddc127ce73e591bd44beb9e4409f6b124e04d94a9ab38b1f33dc`. The version
+is compiled into the module, so a new version is a new hash.
 
 ## The example set
 

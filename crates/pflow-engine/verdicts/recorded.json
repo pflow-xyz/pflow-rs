@@ -1,8 +1,8 @@
 {
  "_comment": "What the WASM engine answered for verdicts/cases.json: the reference. Written by check-verdicts.mjs --record; a change here is a change in engine output and needs a reason in the commit.",
- "engine_sha256": "db0fc985a2aba582c1e9e3e6a6f18444badc2c9525209ae78eddc7fd8a4bc119",
- "engine_version": "0.3.0",
- "pflow_rs_commit": "662ca90814edd1cc7b502128cc6e2c1b9f98c7f4",
+ "engine_sha256": "028ce7235346ddc127ce73e591bd44beb9e4409f6b124e04d94a9ab38b1f33dc",
+ "engine_version": "0.12.1",
+ "pflow_rs_commit": "3815ebe6aca0ac290c37f059ed563c70dbb992bd",
  "results": {
   "coffee-shop/check": {
    "verdict_sha256": "993315af20e30f6e5f7741467385a0b19580f5d1e4e81a84c5f6feb7160063d4"

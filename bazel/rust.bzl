@@ -6,7 +6,7 @@ load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
 # [workspace.package] version in Cargo.toml: rules_rust sets CARGO_PKG_VERSION
 # from it, and the contract manifests carry it. //bazel:version_test holds the
 # two equal.
-WORKSPACE_VERSION = "0.3.0"
+WORKSPACE_VERSION = "0.12.1"
 
 # Tests read their fixtures through env!("CARGO_MANIFEST_DIR"). rules_rust
 # bakes the compile action's (sandboxed, since removed) directory into it, so

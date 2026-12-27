@@ -18,7 +18,8 @@ let sol = pflow_solidity::generate(&schema)?;            // with test helpers
 let prod = pflow_solidity::generate_production(&schema)?; // without
 ```
 
-Or with the umbrella crate: `pflow = { features = ["solidity"] }`, then
+Or with the umbrella crate, from a checkout (the `pflow` on crates.io has no
+such feature yet): `pflow = { path = "../pflow-rs/crates/pflow", features = ["solidity"] }`, then
 `pflow::solidity::generate`.
 
 The net, as `erc::bitwrap::erc020` builds it:

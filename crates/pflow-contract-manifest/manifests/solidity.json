@@ -13967,11 +13967,11 @@
   ],
   "provenance": {
     "build_target": "solidity",
-    "builder": "pflow-solidity 0.3.0",
+    "builder": "pflow-solidity 0.12.1",
     "checked_by": "make verify-solidity: forge test over every vector marked agree or known_disagreement, and the OpenZeppelin differential",
     "source_path": "crates/pflow-solidity/src/standard",
     "source_repo": "pflow-xyz/pflow-rs"
   },
-  "standards_sha256": "eb5baa428df97c3dece4928ef012768b8742faa10134428225cd9d4bb1005cf1",
+  "standards_sha256": "1d60c9f2b16eb68b02f59fb8bbc6465b9cceccf35baea57121cacbeeb38bc2ff",
   "version": 1.2
 }

@@ -1,7 +1,7 @@
 {
   "name": "pflow",
   "description": "Petri net simulation and analysis MCP server. petri_* tools build, simulate, verify and analyze models; pflow_* tools are pflow-rs-only extras. Every tool accepts DSL S-expression text, tokenmodel Schema JSON, pflow.xyz Shape A JSON, or Shape B Model JSON.",
-  "version": "0.3.0",
+  "version": "0.12.1",
   "tools": [
     {
       "name": "pflow_build",

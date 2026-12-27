@@ -1,8 +1,8 @@
 {
   "dirty": false,
   "engine": "pflow-engine",
-  "engine_sha256": "db0fc985a2aba582c1e9e3e6a6f18444badc2c9525209ae78eddc7fd8a4bc119",
-  "engine_version": "0.3.0",
+  "engine_sha256": "028ce7235346ddc127ce73e591bd44beb9e4409f6b124e04d94a9ab38b1f33dc",
+  "engine_version": "0.12.1",
   "files": {
     "pflow_engine.d.ts": {
       "sha256": "a98ad1e7104061552e6f1f9b64798b7e8079da825522574a3b92c46bf2d2245f",
@@ -13,8 +13,8 @@
       "size": 16342
     },
     "pflow_engine_bg.wasm": {
-      "sha256": "db0fc985a2aba582c1e9e3e6a6f18444badc2c9525209ae78eddc7fd8a4bc119",
-      "size": 2241622
+      "sha256": "028ce7235346ddc127ce73e591bd44beb9e4409f6b124e04d94a9ab38b1f33dc",
+      "size": 2255736
     },
     "pflow_engine_bg.wasm.d.ts": {
       "sha256": "5b446d477c06ff911e93706bcf9fc26c42be8ea9aaa58df1c814582e093548aa",
@@ -50,8 +50,8 @@
     "wasm_bindgen": "--target web --out-name pflow_engine --remove-name-section --remove-producers-section",
     "wasm_opt": "-Oz --enable-bulk-memory --enable-mutable-globals --enable-nontrapping-float-to-int --enable-reference-types --enable-sign-ext --enable-multivalue --strip-debug --strip-producers"
   },
-  "pflow_rs_commit": "662ca90814edd1cc7b502128cc6e2c1b9f98c7f4",
-  "source_date_epoch": 1795499174,
+  "pflow_rs_commit": "3815ebe6aca0ac290c37f059ed563c70dbb992bd",
+  "source_date_epoch": 1798377716,
   "toolchain": {
     "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
     "file": "crates/pflow-engine/rust-toolchain.toml",

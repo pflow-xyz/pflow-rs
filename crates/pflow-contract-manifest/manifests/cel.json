@@ -9166,10 +9166,10 @@
   ],
   "provenance": {
     "build_target": "cel",
-    "builder": "pflow-cel 0.3.0",
+    "builder": "pflow-cel 0.12.1",
     "source_path": "crates/pflow-cel",
     "source_repo": "pflow-xyz/pflow-rs"
   },
-  "standards_sha256": "eb5baa428df97c3dece4928ef012768b8742faa10134428225cd9d4bb1005cf1",
+  "standards_sha256": "1d60c9f2b16eb68b02f59fb8bbc6465b9cceccf35baea57121cacbeeb38bc2ff",
   "version": 1.2
 }
