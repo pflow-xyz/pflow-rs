@@ -17,7 +17,7 @@ export const learnTools = [
   { name: 'tour', hosted: 'pflow_tour', description: `${tour.description} Offline there is no linked page: deliver "page" is refused, and every answer comes back as data. In an answer, engine.tool names the hosted tool; the same call here is that name without pflow_.`,
     inputSchema: { type: 'object', properties: { tutorial: tour.tutorial } } },
   { name: 'bundle_parts', hosted: 'pflow_bundle_parts', description: parts.description, inputSchema: parts.inputSchema },
-  { name: 'get', hosted: 'pflow_get', description: 'A net by its content ID (CID), offline: the catalog\'s nets (net_cid in bundle_parts), the nets the lessons use and the tutorial\'s syllabus. Any other CID is refused; pflow_get at https://pflow.xyz/mcp reads the nets stored there. Tools that take net also take one of these CIDs in its place.',
+  { name: 'get', hosted: 'pflow_get', description: 'A net by its content ID (CID), offline: the catalog\'s nets (net_cid in bundle_parts), the nets the lessons use and the syllabus of each tutorial path. Any other CID is refused; pflow_get at https://pflow.xyz/mcp reads the nets stored there. Tools that take net also take one of these CIDs in its place.',
     inputSchema: { type: 'object', properties: { cid: { type: 'string', description: 'the net\'s CID' } }, required: ['cid'] } },
 ];
 

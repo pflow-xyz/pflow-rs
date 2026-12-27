@@ -58,11 +58,36 @@ re-checks proof records itself with no engine.
 ## Learn it, starting from nothing
 
 *(0.5.0)* Say *"teach me what pflow can tell me about a system"*, or pick the `learn-pflow`
-prompt. `tour` is a short course as data: eight lessons, each one small model and one
+prompt. `tour` is a course as data: 24 lessons on six paths, each one small model and one
 question. You guess, and only then does the engine answer (`op: "predict"` is the only call
 that returns a reveal). It needs no account and no network, and it stores nothing: Claude
 carries your progress from call to call, and its `progress_cid` is one string two people can
 compare. The lessons are pflow.xyz's, word for word.
+
+| Path | Lessons | What it is about |
+|---|---|---|
+| A, First verdict | 8 | from a vending machine to a checked model of your own |
+| B, Contracts | 4 | what a coin promises about its supply, and a payment that waits for a balance |
+| C, Systems | 6 | parts joined into a system: what a step moves, which joins are refused, what a failure leaves behind |
+| D, Prove it | 4 | what an answer is worth: a counterexample you can replay, a run anyone can repeat, a proof another program checks |
+| E, Teach it | 9 | path A taken as a class, and one lesson more |
+| F, Your track, taken apart | 5 | a song: where it is, what comes in, whether it ends, what never plays, which parts take turns |
+
+Some lessons are on more than one path. Every lesson runs here. One needs saying: the `lean` lesson writes its proof file on your
+machine, but no Lean checker comes with this package, so the answer says the file is not
+checked here. When the file is byte for byte one pflow.xyz has had checked, the answer says
+that too, by its SHA-256.
+
+## Answers in plain words
+
+*(0.5.0)* `verify`, `reachability` and `invariants` also say what they found in plain
+sentences (`in_plain_words`), the same ones pflow.xyz/mcp gives. Give your own names
+for the parts as `vocabulary` (`{"places": {"jar": "cookies"}, "transitions": {"eat": "have
+one"}}`) and the sentences use them. `info` with `read_back: true` says a whole net back, what
+it holds, what each step does and what can never happen; with `scenario` it replays a run and
+says where and why it stops. `edit` reads back what it built. No language model writes any of
+this: the sentences are a table shared with pflow.xyz, filled in by the engine. `glossary`
+lists the ontology terms an answer uses, and `ontology_describe` explains each, offline.
 
 ## Every answer says what made it
 
@@ -90,7 +115,8 @@ local CID and will not resolve at pflow.xyz. The composition's CID is local only
 ## Offline behaviour and known limits
 
 Everything runs on your machine after install. The ontology is a snapshot bundled in the
-package; update the package to refresh it. Nets live in memory for the life of the process.
+package; update the package to refresh it. It is the graph ontology.pflow.xyz publishes, so it has
+every term a lesson or a `glossary` names. Nets live in memory for the life of the process.
 
 - **Refused, not approximated:** nets with guards, stages or rate schedules, and arcs with
   a fractional weight, are refused rather than run as a different net.
@@ -117,7 +143,7 @@ package; update the package to refresh it. Nets live in memory for the life of t
 | Tool names and answers | the same names (without `pflow_`) and answer shapes, held to captured hosted answers | the reference |
 | `rate_scan`, `optimize`, game tools, `save` | no | yes |
 | SPARQL over the ontology | no | not in pflow.xyz/mcp: the separate ontology server's `sparql_query` |
-| Tutorial (`tour`), parts by everyday name (`bundle_parts` `find`), provenance on answers | yes *(0.5.0)*, as data | yes; the tutorial can also play in a linked page |
+| Tutorial (`tour`, all 24 lessons), plain-word answers and read-back, glossary, parts by everyday name (`bundle_parts` `find`), provenance on answers | yes *(0.5.0)*, as data | yes; the tutorial can also play in a linked page |
 | Teaching in a linked editor page (`pflow_show`, `pflow_level`, `pflow_highlight`, `pflow_tour`, …) | no | yes, with the IDE preview at [pflow.xyz/?shell=1](https://pflow.xyz/?shell=1) and a sign-in |
 
 For the model tools, this package is the one to adopt; the hosted server adds the teaching
@@ -150,7 +176,7 @@ uses the most recently loaded one (`edit` excepted: no net means an empty one).
 
 | Tool | |
 |---|---|
-| `check`, `info` | Parse a net and report its size; summarise it (places, transitions, arcs, colours, initial marking, enabled). `state` includes the `info` summary for a JSON-LD net |
+| `check`, `info` | Parse a net and report its size; summarise it (places, transitions, arcs, colours, initial marking, enabled); *(0.5.0)* with `read_back` or `scenario`, `info` says it back in plain words. `state` includes the `info` summary for a JSON-LD net |
 | `cid` | The CID a net seals to (URDNA2015, sha256, CIDv1), byte-identical to pflow.xyz |
 | `edit` | Build or edit a net with an ordered list of ops, all or none; returns the new net and its CID |
 | `export` | The net as normalised JSON-LD with its CID, or as SVG |
@@ -163,7 +189,7 @@ uses the most recently loaded one (`edit` excepted: no net means an empty one).
 | `bundle_prove`, `bundle_check_proof` | Judge what each link does to the parts it joins (conservation laws preserved, extended or changed, with replayable witnesses), and re-check such a record against its bundle by arithmetic and replay |
 | `bundle_parts` | The catalog of thirteen parts to snap together: parameters, ports, the conservation law each carries and the joins that are legal. *(0.5.0)* Also each part's everyday names, its page in the ontology, the book chapters that cover it and the CID of its net; `find` looks a part up by plain words |
 | `get` | *(0.5.0)* A catalog or lesson net by its CID. Tools that take `net` take such a CID too |
-| `tour` | *(0.5.0)* The tutorial: `place` (four questions, a starting point), `menu`, `lesson`, `predict` |
+| `tour` | *(0.5.0)* The tutorial, six paths: `place` (four questions, a starting point), `menu`, `lesson`, `predict` |
 
 How they are held to the hosted answers: `sde`, `what_if` and the `bundle_*` tools
 replay pflow.xyz's pflow-native goldens exactly (186 cases); `edit` and the
@@ -171,19 +197,21 @@ single-net tools replay answers captured from pflow.xyz/mcp (`cargo test -p
 pflow-hosted`); `tour`, `bundle_parts`, `get`'s nets and the provenance record replay
 answers recorded from pflow.xyz's own handlers; `make wasm-mcp-crosscheck-tools` compares
 the net tools live. Known
-differences: the tutorial, catalog and placement are those of the commit pinned in
-`pflow-xyz-tutorial.lock`, so the five supply nets and the contract goal opening at the
-model level (pflow-xyz #159) are not here yet; a composition's `cid` is refused locally (and `export` then has no
+differences: the tutorial, catalog, placement and plain-word sentences are those of the commit
+pinned in `pflow-xyz-tutorial.lock`; a composition's `cid` is refused locally (and `export` then has no
 `cid`), as the local sealer does not seal a JSON-LD set; `export`'s SVG is pflow-rs's
 own drawing (`layout` is accepted, not applied); refusals of an unreadable net name
 pflow-rs, not go-pflow; the hosted 60 KB result truncation and `what_if`'s mid-run
-step cap are not applied; `reachability` and `verify` do not carry `state_budget_note` when a
-search stopped, and there `verify` can answer `bounded` with `unknown` where the hosted
-tool proves it from declared capacities; no answer carries `glossary`, the ontology
-terms pflow.xyz/mcp lists beside a verdict (`ontology_describe` has them here); `tour` refuses `deliver: "page"` (there is no linked page) and
+step cap are not applied; where declared capacities bound a net, `verify` can answer `bounded`
+with `unknown` after a stopped search, or name the search as its method, where the hosted tool
+proves it from the capacities; `state_budget_note` names the engines you can run yourself, as
+the hosted note does, and this server's ceiling; `tour` refuses `deliver: "page"` (there is no linked page) and
 says what to do instead; `simulate` refuses a net with a gate (a read arc, an inhibitor, a
-reachable capacity) and names `stochastic`, where the hosted tool switches engine. Not
-ported: `ssa` (the local `stochastic` covers it on loaded nets), `rate_scan`, `optimize`,
+reachable capacity) and names `stochastic`, where the hosted tool switches engine; an arc
+of weight 0 moves 1 in `simulate`, as the net schema says, where the hosted tool still moves 0;
+`edit` warns when the net it returns has a guard, which the engines here do not run. Not
+ported: `ssa` (the local `stochastic` covers it on loaded nets), `lean` and `lean_status` (the
+`lean` lesson has its own), `rewrite`, `rate_scan`, `optimize`,
 `game_value`, `game_move`, `save`, `links`, `canvas`.
 
 `reachability` gives the hosted tool's answer: its verdicts are held to go-pflow's

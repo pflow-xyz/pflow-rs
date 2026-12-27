@@ -1,5 +1,5 @@
 {
-  "checksum": "f52c8e7b2714338f6f557e56a65f587ed90502610944414bf67bc71f35e9c786",
+  "checksum": "0ca795e6a4d7e9e627bc302cf7961b9ca8024aa1c9294f16eaa1b6329495a966",
   "conditions": {
     "aarch64-apple-darwin": [
       "aarch64-apple-darwin"
@@ -5962,6 +5962,10 @@
           {
             "id": "serde_json 1.0.149",
             "target": "serde_json"
+          },
+          {
+            "id": "sha2 0.10.9",
+            "target": "sha2"
           }
         ],
         "edition": "2021"

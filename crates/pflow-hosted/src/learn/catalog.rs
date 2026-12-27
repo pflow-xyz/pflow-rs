@@ -1,5 +1,5 @@
 //! The generated catalog's nets, by content ID: pflow-xyz
-//! `public/catalog/` as it is, plus the tutorial's syllabus net.
+//! `public/catalog/` as it is, plus the tutorial's syllabus nets.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -34,8 +34,17 @@ const NETS: &[(&str, &str)] = &[
     file!("part-traffic-light.jsonld"),
     file!("teach-breakfast-order.jsonld"),
     file!("teach-coffee-recipe.jsonld"),
+    file!("teach-guarded-transfer.jsonld"),
+    file!("teach-lost-outro.jsonld"),
+    file!("teach-multi-token-supply.jsonld"),
+    file!("teach-order-payment.jsonld"),
+    file!("teach-repair-shop.jsonld"),
+    file!("teach-token-owners.jsonld"),
+    file!("teach-token-supply.jsonld"),
     file!("teach-two-philosophers.jsonld"),
+    file!("teach-vault-shares.jsonld"),
     file!("teach-vending-machine.jsonld"),
+    file!("teach-vesting-grant.jsonld"),
 ];
 
 /// CID → file, from `catalog.json`, the index pflow-xyz generates.
@@ -59,14 +68,14 @@ fn index() -> &'static BTreeMap<String, String> {
     })
 }
 
-/// A catalog net, or the syllabus, by its CID.
+/// A catalog net, or a path's syllabus, by its CID.
 pub(crate) fn net_by_cid(cid: &str) -> Option<Value> {
     if let Some(file) = index().get(cid) {
         let (_, text) = NETS.iter().find(|(name, _)| name == file)?;
         return serde_json::from_str(text).ok();
     }
-    let s = &tutorial::state().ok()?.syllabus;
-    (s.cid == cid).then(|| s.net(&Default::default()))
+    let s = tutorial::state().ok()?.by_cid(cid)?;
+    Some(s.net(&Default::default()))
 }
 
 /// `get`: hosted `pflow_get`, over the nets this package carries. There is no
@@ -79,7 +88,7 @@ pub(crate) fn get(args: &Value) -> Result<Value, String> {
     match net_by_cid(cid) {
         Some(net) => Ok(json!({"cid": cid, "net": net})),
         None => Err(format!(
-            "no net {cid} is in this package: it carries the catalog's nets (net_cid in bundle_parts) and the tutorial's syllabus. pflow_get at https://pflow.xyz/mcp reads the nets stored there"
+            "no net {cid} is in this package: it carries the catalog's nets (net_cid in bundle_parts) and the syllabus of each tutorial path. pflow_get at https://pflow.xyz/mcp reads the nets stored there"
         )),
     }
 }
@@ -99,10 +108,20 @@ mod tests {
                 Ok(cid)
             );
         }
-        let syllabus = &tutorial::state().unwrap().syllabus;
-        let vendored: Value =
-            serde_json::from_str(include_str!("../../vendor/pflow-xyz/syllabus.jsonld")).unwrap();
-        assert_eq!(get(&json!({"cid": syllabus.cid})).unwrap()["net"], vendored);
+        let vendored = [
+            include_str!("../../vendor/pflow-xyz/syllabus.jsonld"),
+            include_str!("../../vendor/pflow-xyz/syllabus-b.jsonld"),
+            include_str!("../../vendor/pflow-xyz/syllabus-c.jsonld"),
+            include_str!("../../vendor/pflow-xyz/syllabus-d.jsonld"),
+            include_str!("../../vendor/pflow-xyz/syllabus-e.jsonld"),
+            include_str!("../../vendor/pflow-xyz/syllabus-f.jsonld"),
+        ];
+        let paths = &tutorial::state().unwrap().paths;
+        assert_eq!(paths.len(), vendored.len());
+        for (syllabus, text) in paths.iter().zip(vendored) {
+            let net: Value = serde_json::from_str(text).unwrap();
+            assert_eq!(get(&json!({"cid": syllabus.cid})).unwrap()["net"], net);
+        }
         assert!(get(&json!({"cid": "zNotHere"}))
             .unwrap_err()
             .contains("https://pflow.xyz/mcp"));

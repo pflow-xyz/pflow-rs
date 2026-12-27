@@ -10,7 +10,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildPage, readMeta } from './pages.mjs';
-import { register as registerHosted, reachabilityGuarded, resolveNet, runGuarded, sequenceArg, timedOutReachability, timeoutArg, withMarking, DEFAULT_TIMEOUT_MS } from './hosted.mjs';
+import { register as registerHosted, PLAIN, VOCABULARY, reachabilityGuarded, resolveNet, runGuarded, sequenceArg, timedOutReachability, timeoutArg, withMarking, DEFAULT_TIMEOUT_MS } from './hosted.mjs';
 import { prompt } from './learn.mjs';
 import { viewIds } from './views/index.mjs';
 import { tmpdir } from 'node:os';
@@ -55,7 +55,7 @@ To show a net, a simulation or a proof, build the page with a tool and publish w
 
 To teach pflow, or when someone asks where to start: tour with {"tutorial":{"op":"place"}} asks four short questions, op lesson gives one small model and one question, and op predict is the only call that returns the answer. Let the person guess first, and carry the progress each answer returns into the next call; nothing is stored. bundle_parts with find looks a ready-made part up by its everyday name, and any net_cid it or a lesson names reads as a net with get.
 
-Every answer carries provenance: the call, with a net named by its CID, and the engine that answered it. Verdicts come from the engine. Report a result of reachability, verify, validate, invariants, bundle_prove or bundle_check_proof only as the tool returned it, with its evidence or witness trace. A verdict of "unknown" stays "unknown": say the search was bounded, and never turn it into true. If you state a conclusion the engine did not return, call it your own judgment.
+Every answer carries provenance: the call, with a net named by its CID, and the engine that answered it. Verdicts come from the engine. verify, reachability and invariants also say what they found in plain words (in_plain_words), and edit and info with read_back:true say the net back: use those words with someone who does not read Petri nets, and give the person's own names for the parts as vocabulary. Report a result of reachability, verify, validate, invariants, bundle_prove or bundle_check_proof only as the tool returned it, with its evidence or witness trace. A verdict of "unknown" stays "unknown": say the search was bounded, and never turn it into true. If you state a conclusion the engine did not return, call it your own judgment.
 
 Nets with guards, stages or rate schedules are refused, not run as a different net. Nets live in memory for the life of the process.`;
 
@@ -187,6 +187,14 @@ const hostedArgs = (args, sent) => {
   sent.args = { ...args, net: resolveNet(args.net, { jsonld, last: () => last, hosted: (...a) => hosted(...a) }) };
   return sent.args;
 };
+// A vocabulary the engine reads and refuses in the hosted words; described as hosted-tools.json has it.
+const vocabularyArg = z.any().optional().describe(VOCABULARY);
+// The hosted server also says a finding in plain words and lists its terms
+// (in_plain_words, glossary). The engine's own search of a loaded net gets the
+// same, from the same code, when it starts where the net does and the net has a
+// pflow.xyz form to take the names from; a search that ran out of time gets none.
+const saidPlainly = (value, doc, { vocabulary, from }) => (!doc || from === 'current' || value.timed_out ? value
+  : hosted('words_around', { tool: 'reachability', args: { net: doc, ...(vocabulary == null ? {} : { vocabulary }) }, answer: value }));
 const netOrName = z.union([z.string(), z.record(z.string(), z.any())]).optional()
   .describe('Net name; defaults to the most recently loaded. Also a pflow.xyz net (JSON-LD), answered as the hosted tool does');
 
@@ -236,7 +244,7 @@ tool('stochastic',
   ({ net, ...options }) => get(net).stochastic(options));
 
 tool('reachability',
-  'Explore the reachable markings (pflow-rs reachability, untimed: rates play no part), with parity to pflow.xyz/mcp pflow_reachability: state and edge count, bounded or not, dead markings with the first, transitions that never fire, and three verdicts, each true, false or "unknown": deadlock_free (no reachable marking has nothing enabled, an empty one included), live (L4: from every reachable marking, every transition can still fire) and quasi_live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass). witness is a firing sequence that replays from `from` to the dead marking, or into a closed region shutting transitions out, with never_fires naming them. When complete is false the search stopped at its bound (truncated says why): no verdict is true, and only a witness makes one false. Pass a loaded net by name, or a model inline. Does not move the marking.',
+  'Explore the reachable markings (pflow-rs reachability, untimed: rates play no part), with parity to pflow.xyz/mcp pflow_reachability: state and edge count, bounded or not, dead markings with the first, transitions that never fire, and three verdicts, each true, false or "unknown": deadlock_free (no reachable marking has nothing enabled, an empty one included), live (L4: from every reachable marking, every transition can still fire) and quasi_live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass). witness is a firing sequence that replays from `from` to the dead marking, or into a closed region shutting transitions out, with never_fires naming them. When complete is false the search stopped at its bound (truncated says why): no verdict is true, and only a witness makes one false. ' + PLAIN + ' A search from a loaded net\'s current marking, or of a net that cannot be written as a pflow.xyz one, carries none. Pass a loaded net by name, or a model inline. Does not move the marking.',
   { net: netOrName,
     model: z.union([z.string(), z.record(z.string(), z.any())]).optional()
       .describe('A net to analyze without loading it (pflow.xyz JSON object or text); overrides net'),
@@ -245,11 +253,13 @@ tool('reachability',
       .describe('Tokens in one place past which the net is called unbounded (default 1000)'),
     from: z.enum(['initial', 'current']).optional()
       .describe('Start from the initial marking (default, as the hosted tool) or a loaded net\'s current one'),
+    vocabulary: vocabularyArg,
     timeout_ms: timeoutArg },
   async (args, sent) => {
     const { net, model, max_states, max_tokens, from, timeout_ms } = args;
+    const engines = { jsonld, last: () => last, hosted: (...a) => hosted(...a) };
     if (isNet(net) && model == null) {
-      if (max_tokens != null || from != null) throw new Error('reachability: max_tokens and from go with a loaded net or model; with a net as an object the arguments are the hosted ones (net, max_states)');
+      if (max_tokens != null || from != null) throw new Error('reachability: max_tokens and from go with a loaded net or model; with a net as an object the arguments are the hosted ones (net, max_states, vocabulary)');
       const { timeout_ms: _t, ...a } = hostedArgs(args, sent);
       const r = await runGuarded({ op: 'hosted', name: 'reachability', args: a }, timeout_ms);
       return r.timedOut ? timedOutReachability(timeout_ms ?? DEFAULT_TIMEOUT_MS) : r.value;
@@ -258,7 +268,8 @@ tool('reachability',
     const options = { maxStates: max_states, maxTokens: max_tokens, from };
     if (model != null) {
       if (from === 'current') throw new Error('from "current" needs a loaded net, not an inline model');
-      return reachabilityGuarded(model, options, timeout_ms);
+      const doc = resolveNet(typeof model === 'string' ? JSON.parse(model) : model, engines);
+      return saidPlainly(await reachabilityGuarded(model, options, timeout_ms), doc, args);
     }
     const loaded = get(net);
     let m = models.get(net ?? last);
@@ -268,7 +279,7 @@ tool('reachability',
       if (!m) throw new Error('from "current": this net\'s shape cannot carry its marking to the search');
       options.from = 'initial';
     }
-    return reachabilityGuarded(m, options, timeout_ms);
+    return saidPlainly(await reachabilityGuarded(m, options, timeout_ms), jsonld.get(net ?? last)?.doc, args);
   });
 
 // ---- artifact_html -------------------------------------------------------

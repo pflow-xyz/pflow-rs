@@ -20,14 +20,18 @@ const endpoint = process.argv[4] ?? 'https://pflow.xyz/mcp';
 // Per tool: the arguments besides `net`, and the keys whose values legitimately
 // differ (documented in crates/pflow-hosted). export's svg is pflow-rs's own
 // drawing, so only its json form is compared.
+const PROPERTIES = ['deadlock-free', 'bounded', 'live', 'l4-live', 'terminating', 'conserves'].map((kind) => ({ kind }));
 const CALLS = {
   check: [{}],
   cid: [{}],
-  info: [{}],
+  info: [{}, { read_back: true }, { read_back: true, vocabulary: 'net' }, { scenario: 'first' }],
   incidence: [{}],
-  invariants: [{}, { kind: 'p' }, { kind: 't' }],
+  invariants: [{}, { kind: 'p' }, { kind: 't' }, { vocabulary: 'net' }],
+  reachability: [{}, { max_states: 3 }, { vocabulary: 'net' }, { vocabulary: { places: 3 } }],
+  fire: [{ sequence: [] }, { sequence: 'first' }],
+  edit: [{ ops: [{ op: 'set_label', id: 'first', label: 'the first step' }] }],
   validate: [{}, { reachability: true, max_states: 500 }],
-  verify: [{ properties: [{ kind: 'deadlock-free' }, { kind: 'bounded' }, { kind: 'live' }, { kind: 'conserves' }] }],
+  verify: [{ properties: PROPERTIES }, { properties: PROPERTIES, vocabulary: 'net' }, { properties: PROPERTIES, max_states: 3 }, { properties: [{ kind: 'nope' }] }],
   export: [{ format: 'json' }],
   sde: [{ runs: 3, seed: 5, points: 11 }],
 };
@@ -41,7 +45,13 @@ const stable = (x) => (x && typeof x === 'object' && !Array.isArray(x)
   ? `{${Object.keys(x).sort().map((k) => JSON.stringify(k) + ':' + stable(x[k])).join(',')}}`
   : Array.isArray(x) ? `[${x.map(stable).join(',')}]` : JSON.stringify(x));
 const canon = (name, a) => {
-  if (name !== 'validate' || a.error) return a;
+  if (a.error) return a;
+  if (name === 'invariants') { // Go writes an empty list as null
+    const v = { ...a.value };
+    for (const k of ['p_invariants', 't_invariants']) if (v[k] === null) v[k] = [];
+    return { ...a, value: v };
+  }
+  if (name !== 'validate') return a;
   const v = { ...a.value };
   for (const k of ['errors', 'warnings', 'info']) if (Array.isArray(v[k])) v[k] = v[k].map(stable).sort();
   return { ...a, value: v };
@@ -52,8 +62,7 @@ const documented = (name, f) => /^bundle-/.test(f) && (name === 'cid' || name ==
 const answer = (r) => {
   if (r.isError) return { error: true, value: r.content[0].text };
   // the record names the server that answered, so it differs; its shape is test-learn.mjs's
-  // glossary: the hosted server's, not ported (README, known differences)
-  const { provenance: _, glossary: _g, ...value } = JSON.parse(r.content[0].text);
+  const { provenance: _, ...value } = JSON.parse(r.content[0].text);
   return { error: false, value };
 };
 const hosted = async (name, args) => {
@@ -68,20 +77,41 @@ const hosted = async (name, args) => {
 };
 const local = async (name, args) => answer(await client.callTool({ name, arguments: args }));
 
+// The arguments that depend on the net: 'net' names every part of it anew, 'first' is its first transition.
+const forNet = (net, extra) => {
+  const ids = (m) => (m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m).sort() : []);
+  const [first] = ids(net.transitions);
+  const args = { net, ...extra };
+  if (extra.vocabulary === 'net') {
+    const named = (m, w) => Object.fromEntries(ids(m).map((id, i) => [id, i % 2 ? `${w} ${i}` : [`group ${i}/${w}`, 'other']]));
+    args.vocabulary = { places: named(net.places, 'thing'), transitions: named(net.transitions, 'step') };
+  }
+  for (const k of ['sequence', 'scenario']) if (extra[k] === 'first') args[k] = first ? [first, first] : [];
+  if (extra.ops) args.ops = extra.ops.map((o) => (o.id === 'first' ? { ...o, id: first ?? 'none' } : o));
+  return args;
+};
+
+// Where two answers part, one line a place.
+const differs = (h, l, path = '') => {
+  if (isDeepStrictEqual(h, l)) return [];
+  if (h && l && typeof h === 'object' && typeof l === 'object') return [...new Set([...Object.keys(h), ...Object.keys(l)])].flatMap((k) => differs(h[k], l[k], `${path}.${k}`));
+  return [`  ${path || 'answer'}\n    hosted: ${JSON.stringify(h)?.slice(0, 300)}\n    local:  ${JSON.stringify(l)?.slice(0, 300)}`];
+};
+
 let failed = 0, passed = 0;
 // golden.json there is the CID contract, not a net.
 for (const f of readdirSync(netsDir).filter((f) => /\.json(ld)?$/.test(f) && f !== 'golden.json').sort()) {
   const net = JSON.parse(readFileSync(join(netsDir, f), 'utf8'));
   for (const [name, variants] of Object.entries(CALLS)) {
     for (const extra of variants) {
-      const args = { net, ...extra };
+      const args = forNet(net, extra);
       const [h, l] = await Promise.all([hosted(name, args), local(name, args)]);
       const label = `${name}${Object.keys(extra).length ? ' ' + JSON.stringify(extra) : ''} on ${f}`;
       if (h.error && l.error) { passed++; console.log(`ok   ${label}: both refuse`); continue; }
       if (documented(name, f)) { console.log(`skip ${label}: documented difference`); continue; }
       if (isDeepStrictEqual(canon(name, h), canon(name, l))) { passed++; console.log(`ok   ${label}`); continue; }
       failed++;
-      console.log(`DIFF ${label}\n  hosted: ${JSON.stringify(h).slice(0, 400)}\n  local:  ${JSON.stringify(l).slice(0, 400)}`);
+      console.log(`DIFF ${label}\n${differs(canon(name, h).value, canon(name, l).value).slice(0, 4).join('\n')}`);
     }
   }
 }

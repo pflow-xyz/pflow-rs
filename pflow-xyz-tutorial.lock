@@ -5,13 +5,13 @@
 # A failing parity test is a bug in Rust or a deliberate change upstream;
 # it is never fixed by re-syncing (ROADMAP.md ground rule 1).
 #
-# source: github.com/pflow-xyz/pflow-xyz @ 758a6ad69e6ecc355addc9016cf7dde90a31b019
+# source: github.com/pflow-xyz/pflow-xyz @ b28fe66207a389d35259ce4bdf88698289c7fb9a
 #
 # <sha256>  <path in this repo>  <path in pflow-xyz>
-605cc56dce53ad1fb7b0341e2d06ac8f187f898fb761b9b26266b67c3cc6a0e3  crates/pflow-hosted/vendor/pflow-xyz/catalog.nt  internal/ontology/catalog.nt
-843c0a9530507d5bc0e3dda908338d40f2e5beb035afc99b9711c3fe29065023  crates/pflow-hosted/vendor/pflow-xyz/placement.json  public/placement.json
-17c138c937245f80f56ba1b8e49cdcadc7694f400319ce390d93ad1c7da595a6  crates/pflow-hosted/vendor/pflow-xyz/tutorial_lessons.json  parity/native/tutorial_lessons.json
-a179d91ce901d9663040bd78d223fd7441e46e9b4e9dba0248881f6807bb8a8d  crates/pflow-hosted/vendor/pflow-xyz/catalog.json  public/catalog/catalog.json
+13fdb8b4238772d9d6f803fd552f0ba0a004e4e56efb177e09ad6ae36d3832c5  crates/pflow-hosted/vendor/pflow-xyz/catalog.nt  internal/ontology/catalog.nt
+9f80032288a8609cebec79ec5fb867da8c25596e7e29df1c3493ecb258ec20b2  crates/pflow-hosted/vendor/pflow-xyz/placement.json  public/placement.json
+0fda9beb41b1f465408a1d8fdeed4e296c71da03d9e274c9b5e6180c4d8096d4  crates/pflow-hosted/vendor/pflow-xyz/tutorial_lessons.json  parity/native/tutorial_lessons.json
+ad95d6efd94e71b963d1f45f143ff6f365238489c95814089182e0d9aadb4624  crates/pflow-hosted/vendor/pflow-xyz/catalog.json  public/catalog/catalog.json
 bcad3882a60cdc835720173cd73c04645c5248f6eb7be054b7e6495ea079ca1e  crates/pflow-hosted/vendor/pflow-xyz/syllabus.jsonld  public/catalog/syllabus.jsonld
 7230103e6a86ad423533f89b6d8cebdb44df04c5a5da97039e1c53e8d4d2e225  crates/pflow-hosted/vendor/pflow-xyz/nets/part-approval.jsonld  public/catalog/nets/part-approval.jsonld
 5c5490d04e0bb1d7a56319841c2fe712ed7dfeb38f65b4b29e97cc3038001ac2  crates/pflow-hosted/vendor/pflow-xyz/nets/part-batcher.jsonld  public/catalog/nets/part-batcher.jsonld
@@ -30,6 +30,27 @@ d21f30b60a6bb41e2fe1bbb5b709a856586c97d0a7c6160735d57df81f7f7386  crates/pflow-h
 0c24ea3c449825a26d161d1dce182df8fb9a8c4ff921079038a8be2c1367c0fc  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-breakfast-order.jsonld  public/catalog/nets/teach-breakfast-order.jsonld
 e744128c3c056eb29619ac12657750bdf728785ca0b1908ec9a0cac8e04df9d2  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-two-philosophers.jsonld  public/catalog/nets/teach-two-philosophers.jsonld
 94a1f34a3d8024de8ea338c2b25a41516a545446487ac81e7753b914bef49124  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-vending-machine.jsonld  public/catalog/nets/teach-vending-machine.jsonld
-2adcd20b0ab8599f085a653b250d4d73b19afab63903062f950039e9bf962f36  crates/pflow-hosted/tests/fixtures/native/tutorial_goldens.json  parity/native/tutorial_goldens.json
+5afdea78944c3a6680548f58e06911ebc8a76b15783d64c9a94144fdf50c2201  crates/pflow-hosted/tests/fixtures/native/tutorial_goldens.json  parity/native/tutorial_goldens.json
+78b4c8ade3bf1c13e4f22dcd6ca262b1509383b25dc007d6a201c234f42a4370  crates/pflow-hosted/vendor/pflow-xyz/syllabus-b.jsonld  public/catalog/syllabus-b.jsonld
+d949b4f921574b7233c1409fac90d6cfafa79cebb80f4aac496f3ac8eff3020e  crates/pflow-hosted/vendor/pflow-xyz/syllabus-c.jsonld  public/catalog/syllabus-c.jsonld
+6f98e510f18ae55df1358e55e467a4bb17580256006201c7cb3320d0d129cd09  crates/pflow-hosted/vendor/pflow-xyz/syllabus-d.jsonld  public/catalog/syllabus-d.jsonld
+1d58b6a03f30a4224077984f6793dba1ddfc38f6e1610ac87f1d06b2f3779f3d  crates/pflow-hosted/vendor/pflow-xyz/syllabus-e.jsonld  public/catalog/syllabus-e.jsonld
+dd63c7c3b9d5c11f723babf53ec1fd2d1f41285814da5f7abe98e442c2d5fd4a  crates/pflow-hosted/vendor/pflow-xyz/syllabus-f.jsonld  public/catalog/syllabus-f.jsonld
+10862a1d99c73fc38608419cfa389b79856ad4dfd27de3468da8a917caa23eab  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-guarded-transfer.jsonld  public/catalog/nets/teach-guarded-transfer.jsonld
+dade354cb4ddc08d985f56ea257075a6619b9d7dab0c732f0e24a0f222b9272e  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-lost-outro.jsonld  public/catalog/nets/teach-lost-outro.jsonld
+fb5488d67a9456c8aa18728adafcf3ae20e9768dfa42406d8c633501a5a1fc6c  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-multi-token-supply.jsonld  public/catalog/nets/teach-multi-token-supply.jsonld
+36e26aaaf0771b8456041068cee44ab71396871236e1bde75d4264fa87f81a90  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-order-payment.jsonld  public/catalog/nets/teach-order-payment.jsonld
+db6b97346e8f8625f835d394a86b3eb7531ec080bf331287208cdcf128c73a92  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-repair-shop.jsonld  public/catalog/nets/teach-repair-shop.jsonld
+0b5bb5a0d1cccc81e06a356cb8233074fc96788bf5ac793a262ddbdd372f4c22  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-token-owners.jsonld  public/catalog/nets/teach-token-owners.jsonld
+24f35ebe7b92d65c393c8208bdc811cfe7a44583bd2f79d8820af59f4286c126  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-token-supply.jsonld  public/catalog/nets/teach-token-supply.jsonld
+be8d14d2d36107cddec47cef1cfd17d4d19dd5c453f36569ee6d15e08be63d79  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-vault-shares.jsonld  public/catalog/nets/teach-vault-shares.jsonld
+ac621e034f1206f82e833d05c3c4995d397fc82d8326278f2d2e33248ace8abd  crates/pflow-hosted/vendor/pflow-xyz/nets/teach-vesting-grant.jsonld  public/catalog/nets/teach-vesting-grant.jsonld
+87a6c024b241e6bc26e59b53352c448737f2fe67f93af4444ab5dda6450be348  crates/pflow-hosted/vendor/pflow-xyz/certificates.json  public/catalog/certificates.json
+a0afd25b6bfd74de47f9f292c4195979a9bda2f51b78dc56676d003f4e7e5570  crates/pflow-hosted/vendor/pflow-xyz/plain-answers.json  public/plain-answers.json
+bd5dcc2797309fcf111bde89b4089856a3775115682f1265e7d13fc749c04c31  crates/pflow-hosted/tests/fixtures/native/plain-cases.json  testdata/plain-cases.json
+a222adb3b97ecacd1295894cadbc5989708ad56e49afa524ada9805b898b06cc  crates/pflow-hosted/tests/fixtures/native/landing/producer-consumer.jsonld  examples/landing/producer-consumer.jsonld
+8df085328c314bd0b59382fccc5c1d610736aa6005fe74599bbf06cd830cd750  crates/pflow-hosted/tests/fixtures/native/landing/usdc-bridge.jsonld  examples/landing/usdc-bridge.jsonld
+ab8e6145eef555c63b11278cc96729fdfcf3a714f46b0e268fa6adc10c8f8742  crates/pflow-hosted/tests/fixtures/native/readback.txt  internal/notation/testdata/readback.txt
+20a078aaf381960472c336af4e685c137d442268ab7d3b3ff20e0a2ae67079e2  crates/pflow-hosted/tests/fixtures/native/certs/token-supply.lean  public/catalog/certs/token-supply.lean
 4003edec2bb7b3b0d632a0403c3545870bd191c09a6ff9135c286d2fa0512210  crates/pflow-tokenmodel/tests/fixtures/cid/parity/fixtures/null-before-value.jsonld  parity/fixtures/null-before-value.jsonld
 4ebac76b40bc6eee1e88ec1816050eb953aeecc17e7fac600e1dfc6a8219d2e4  crates/pflow-tokenmodel/tests/fixtures/cid/parity/fixtures/null-before-value-twin.jsonld  parity/fixtures/null-before-value-twin.jsonld

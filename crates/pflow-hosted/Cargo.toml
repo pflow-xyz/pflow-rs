@@ -20,6 +20,7 @@ pflow-tokenmodel = { path = "../pflow-tokenmodel" }
 pflow-verify = { path = "../pflow-verify" }
 pflow-visualization = { path = "../pflow-visualization" }
 serde = { version = "1", features = ["derive"] }
+sha2 = { version = "0.10", optional = true }
 # float_roundtrip: rates and markings arrive as JSON text; the stochastic
 # engines' byte-exact contract needs them read exactly.
 serde_json = { version = "1", features = ["float_roundtrip"] }
@@ -28,8 +29,9 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [features]
 # learn: the tutorial, the catalog's ontology terms and nets, and the
-# provenance record (src/learn, about 230 KB of vendored data). On by default;
+# provenance record (src/learn, about 540 KB of vendored data), and the plain
+# words, glossary and read-back around an answer. On by default;
 # the CID-checked engine (pflow-engine) turns it off, so its module does not
 # move with the lessons.
 default = ["learn"]
-learn = []
+learn = ["dep:sha2"]

@@ -1,15 +1,26 @@
 {
- "_comment": "The pflow.xyz/mcp tools this package answers locally: name (hosted name without pflow_), description and input schema as https://pflow.xyz/mcp tools/list gave them on 2026-11-02, tool names in descriptions made local. server.mjs registers each with pflow-hosted (crates/pflow-hosted) as the engine.",
+ "_comment": "The pflow.xyz/mcp tools this package answers locally: name (hosted name without pflow_), description and input schema as pflow-xyz b28fe66 lists them (tools/list), tool names in descriptions made local. server.mjs registers each with pflow-hosted (crates/pflow-hosted) as the engine.",
  "tools": [
   {
    "name": "check",
    "hosted": "pflow_check",
    "title": "Check a net",
-   "description": "Parse a net with go-pflow (the engines' reader) and report its size, colours and anything it refuses. For the editor's full strict check (what normalisation would repair, with paths), open the net in the editor: Check net.",
+   "description": "Parse a net with go-pflow (the engines' reader) and report its size, colours and anything it refuses. The editor's Check net is the full strict check (what normalisation would repair, with paths).",
    "inputSchema": {
     "properties": {
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      }
     },
@@ -27,7 +38,18 @@
    "inputSchema": {
     "properties": {
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      }
     },
@@ -41,11 +63,22 @@
    "name": "edit",
    "hosted": "pflow_edit",
    "title": "Build or edit a net",
-   "description": "Build or edit a net. Give `net` (omit it to start from an empty net) and an ordered list of `ops`; all are applied or none (an error names the failing op). Returns the changed net, its CID and a size summary. Stores nothing: pass the returned net back in for the next edit, or to pflow.xyz/mcp pflow_save. Ops (each {op, ...}): add_place{id?,label?,initial?,capacity?,x?,y?}, add_transition{id?,label?,rate?,x?,y?}, add_arc{source,target,weight?,inhibit?}, set_arc{source,target,weight?,inhibit?}, delete_arc{source,target}, set_place{id,initial?,capacity?} (capacity 0/null = unbounded), add_tokens{id,delta?,color?}, set_rate{id,rate}, set_label{id,label}, rename{id,new_id}, move{id,x,y}, delete{ids}, set_details{name?,description?}. Ids default to p0,p1,… / t0,t1,…; x,y default to a tidy grid. An arc joins a place and a transition; inhibit on place→transition is an inhibitor arc, on transition→place a read arc.",
+   "description": "Build or edit a net. Give `net` (omit it to start from an empty net) and an ordered list of `ops`; all are applied or none (an error names the failing op). Returns the changed net, its CID, a size summary and `read_back`: what the net now says in plain words, which steps can ever happen, and one replayed run. Those words are the engine's output; comparing them with what was meant is the person's judgment, or their own AI's. Stores nothing: pass the returned net back in for the next edit, or to pflow.xyz/mcp pflow_save. Ops (each {op, ...}): add_place{id?,label?,initial?,capacity?,x?,y?}, add_transition{id?,label?,rate?,x?,y?}, add_arc{source,target,weight?,inhibit?}, set_arc{source,target,weight?,inhibit?}, delete_arc{source,target}, set_place{id,initial?,capacity?} (capacity 0/null = unbounded), add_tokens{id,delta?,color?}, set_rate{id,rate}, set_label{id,label}, rename{id,new_id}, move{id,x,y}, delete{ids}, set_details{name?,description?}. Ids default to p0,p1,… / t0,t1,…; x,y default to a tidy grid. An arc joins a place and a transition; inhibit on place→transition is an inhibitor arc, on transition→place a read arc.",
    "inputSchema": {
     "properties": {
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      },
      "ops": {
@@ -74,11 +107,46 @@
    "name": "info",
    "hosted": "pflow_info",
    "title": "Summarise a net",
-   "description": "Summarise a net: name, colours, every place (initial, capacity), transition (rate) and arc, plus the current marking and which transitions are enabled in it.",
+   "description": "Summarise a net: name, colours, every place (initial, capacity), transition (rate) and arc, plus the current marking and which transitions are enabled in it. With read_back=true also `read_back`: what the net says in plain words, in its own labels, written by code with no language model (the same net always gives the same text); `can_happen`, which transitions some run fires and which none ever does, or unknown when the search stopped first; and one replayed run (`scenario`, or one the engine picks). The words are the engine's output and carry no verdict: comparing them with what was meant is the person's judgment, or their own AI's. With `vocabulary` they use its names for the parts.",
    "inputSchema": {
     "properties": {
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
+      "type": "object"
+     },
+     "read_back": {
+      "description": "also say the net back in plain words (default false)",
+      "type": "boolean"
+     },
+     "scenario": {
+      "description": "a run to replay in the read-back: transition ids in order. A run that stops says where and why. Implies read_back",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 1000,
+      "type": "array"
+     },
+     "vocabulary": {
+      "description": "other names for the net's parts, by id: {places: {id: term | [terms]}, transitions: {id: term | [terms]}}, the shape of bundle_net's `members`. A term \"group/word\" is said as its word. Only the plain words use them, before the net's own labels; no id and no other field changes",
+      "properties": {
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      }
     },
@@ -100,7 +168,18 @@
       "type": "integer"
      },
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      },
      "reachability": {
@@ -118,7 +197,7 @@
    "name": "verify",
    "hosted": "pflow_verify",
    "title": "Verify properties of a net",
-   "description": "Check properties of a net and get proved / refuted / unknown with evidence: a structural proof from an invariant, or a replayable firing sequence for a counterexample (go-pflow verify). `properties` is a list of {kind, ...}: deadlock-free (a marking that drained to empty counts as finished), bounded, live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass), l4-live (from every reachable marking, every transition can still fire), terminating, conserves, reachable{target:{place:n}}, unreachable{target}, invariant{expr:\"a + b == 3\"}, mutual-exclusion{places:[…],bound}. A reachable verdict carries the firing sequence. Unknown means the search hit max_states, not a pass.",
+   "description": "Check properties of a net and get proved / refuted / unknown with evidence: a structural proof from an invariant, or a replayable firing sequence for a counterexample (go-pflow verify). `properties` is a list of {kind, ...}: deadlock-free (a marking that drained to empty counts as finished), bounded, live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass), l4-live (from every reachable marking, every transition can still fire), terminating, conserves, reachable{target:{place:n}}, unreachable{target}, invariant{expr:\"a + b == 3\"}, mutual-exclusion{places:[…],bound}. A reachable verdict carries the firing sequence. Unknown means the search hit max_states, not a pass. `in_plain_words` says the same in short sentences without modelling terms, in the net's own labels or in the names `vocabulary` gives its parts: `answers` and, once, `about`. Code writes them from the fields beside them (no language model), and they claim no more than those fields do.",
    "inputSchema": {
     "properties": {
      "max_states": {
@@ -126,7 +205,18 @@
       "type": "integer"
      },
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      },
      "properties": {
@@ -143,6 +233,18 @@
       },
       "maxItems": 50,
       "type": "array"
+     },
+     "vocabulary": {
+      "description": "other names for the net's parts, by id: {places: {id: term | [terms]}, transitions: {id: term | [terms]}}, the shape of bundle_net's `members`. A term \"group/word\" is said as its word. Only the plain words use them, before the net's own labels; no id and no other field changes",
+      "properties": {
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
+      "type": "object"
      }
     },
     "required": [
@@ -156,7 +258,7 @@
    "name": "invariants",
    "hosted": "pflow_invariants",
    "title": "Find invariants",
-   "description": "Minimal semi-positive P-invariants (conservation laws, valued at the net's marking) and T-invariants (firing multisets that return the net to its marking), by Farkas elimination on the incidence matrix. `kind` is p, t or both (default both). `truncated` is true if the elimination hit its row limit: what is listed is valid, but may be incomplete.",
+   "description": "Minimal semi-positive P-invariants (conservation laws, valued at the net's marking) and T-invariants (firing multisets that return the net to its marking), by Farkas elimination on the incidence matrix. `kind` is p, t or both (default both). `truncated` is true if the elimination hit its row limit: what is listed is valid, but may be incomplete. Unless `kind` is t, `in_plain_words` says the same in short sentences without modelling terms, in the net's own labels or in the names `vocabulary` gives its parts: `answers` and, once, `about`. Code writes them from the fields beside them (no language model), and they claim no more than those fields do.",
    "inputSchema": {
     "properties": {
      "kind": {
@@ -168,7 +270,30 @@
       "type": "string"
      },
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
+      "type": "object"
+     },
+     "vocabulary": {
+      "description": "other names for the net's parts, by id: {places: {id: term | [terms]}, transitions: {id: term | [terms]}}, the shape of bundle_net's `members`. A term \"group/word\" is said as its word. Only the plain words use them, before the net's own labels; no id and no other field changes",
+      "properties": {
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      }
     },
@@ -186,7 +311,18 @@
    "inputSchema": {
     "properties": {
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      }
     },
@@ -219,7 +355,18 @@
       "type": "string"
      },
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      }
     },
@@ -233,7 +380,7 @@
    "name": "sde",
    "hosted": "pflow_sde",
    "title": "Simulate a net (chemical Langevin SDE)",
-   "description": "Chemical Langevin SDE (Euler-Maruyama over the mass-action propensities, 20 steps per sample interval; go-pflow's portable path, seeded) from the net's marking with each transition's rate: continuous state with the net's own firing noise, cheap at large token counts where SSA is slow. With runs > 1 the series are means with a ± std-dev band. The same numbers as pflow-native's sim.sde for the same seed (and the editor's, on a net that lists its transitions in id order). Refuses a net with inhibitor or read arcs, or a capacity on a place some firing adds tokens to, which a diffusion cannot express (use pflow.xyz/mcp pflow_ssa). A value that overflows is null, as native writes it. The answer always fits whole: with the default points the server returns as many of the 101 as fit (and says so in `note`); asking for more points than fit is refused, naming how many do. `places` returns fewer series.",
+   "description": "Chemical Langevin SDE (Euler-Maruyama over the mass-action propensities, 20 steps per sample interval; go-pflow's portable path, seeded) from the net's marking with each transition's rate: continuous state with the net's own firing noise, cheap at large token counts where SSA is slow. With runs > 1 the series are means with a ± std-dev band. The same numbers as pflow-native's sim.sde for the same seed (and the editor's, on a net that lists its transitions in id order). Refuses a net with inhibitor or read arcs, or a capacity on a place some firing adds tokens to, which a diffusion cannot express (pflow.xyz/mcp pflow_ssa runs those). A value that overflows is null, as native writes it. The answer always fits whole: with the default points the server returns as many of the 101 as fit (and says so in `note`); asking for more points than fit is refused, naming how many do. `places` returns fewer series.",
    "inputSchema": {
     "properties": {
      "dt": {
@@ -241,7 +388,18 @@
       "type": "number"
      },
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      },
      "places": {
@@ -291,7 +449,18 @@
       "type": "integer"
      },
      "net": {
-      "description": "a pflow.xyz net (JSON-LD, the editor's format)",
+      "description": "a pflow.xyz net (JSON-LD, the editor's format); JSON Schema: https://pflow.xyz/schema/net.json",
+      "properties": {
+       "arcs": {
+        "type": "array"
+       },
+       "places": {
+        "type": "object"
+       },
+       "transitions": {
+        "type": "object"
+       }
+      },
       "type": "object"
      },
      "place": {
@@ -337,7 +506,7 @@
    "name": "bundle_example",
    "hosted": "pflow_bundle_example",
    "title": "Parts catalog and example composition",
-   "description": "The catalog of parts to snap together and a composition of them to start from: a PetriNetBundle of pattern instances (orders, a bounded queue; workers, a resource pool; payment, a two-step saga with compensation; and the extras payment2, orders2, workers2), built by go-pflow's constructors, joined by the three idioms (an event link each from orders' dequeue to workers' acquire and payment's do:reserve, and from workers' release to payment's commit) or by `links` you give. `instances` picks from the catalog (default orders, workers, payment); a link whose end is not in the composition is dropped and listed; a link Validate refuses fails the call, as bundle_add_link would. Returns `bundle` (pass it to the other pflow.xyz/mcp pflow_bundle_* tools), the `catalog` with the parameters and the reason for each, and the four `scenarios` (scripts for bundle_run with the predicates they expect: commit, refund, charge-fails, second-order). The same catalog, parameters and scenarios as the composition page (pflow.xyz/compose.html).",
+   "description": "The catalog of parts to snap together and a composition of them to start from: a PetriNetBundle of pattern instances (orders, a bounded queue; workers, a resource pool; payment, a two-step saga with compensation; and the extras payment2, orders2, workers2), built by go-pflow's constructors, joined by the three idioms (an event link each from orders' dequeue to workers' acquire and payment's do:reserve, and from workers' release to payment's commit) or by `links` you give. `instances` picks from the catalog (default orders, workers, payment); a link whose end is not in the composition is dropped and listed; a link Validate refuses fails the call, as bundle_add_link would. Returns `bundle` (pass it to the other bundle_* tools), the `catalog` with the parameters and the reason for each, and the four `scenarios` (scripts for bundle_run with the predicates they expect: commit, refund, charge-fails, second-order). The same catalog, parameters and scenarios as the composition page (pflow.xyz/compose.html).",
    "inputSchema": {
     "properties": {
      "instances": {
@@ -413,7 +582,7 @@
    "inputSchema": {
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -451,7 +620,7 @@
    "inputSchema": {
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -523,7 +692,7 @@
    "inputSchema": {
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -584,11 +753,11 @@
    "name": "bundle_flatten",
    "hosted": "pflow_bundle_flatten",
    "title": "Flatten a composition into one net",
-   "description": "Flatten a composition into one net (go-pflow's Bundle.FlattenWithMap): token and data links fuse places (named wire:<canonical member>), event links fuse transitions (named by the link's id, else fused:<members>), a guard link lowers to a read or inhibitor arc; elements are prefixed <subnet>/ unless the bundle sets namespace false. Returns the flat places, transitions (each with the members it came from), arcs and constraints, the wires and fused groups, the place and transition maps (subnet to local id to flat id), the warnings and each transition's enablement at the initial marking with go-pflow's reason. A bundle Validate refuses answers {ok: false, error}, not an error of the call; a flat net whose answer would pass about 2 MB (a fused name is repeated everywhere it is mentioned) is an error of the call. The flat net is not a pflow.xyz net: simulate, fire and the other net tools cannot read it, bundle_run fires it. Give every arc an explicit weight: an arc with none fires as 1, but a lone subnet is returned as written, with weight 0 (a `notes` entry says how many). Two event links that share an id and fuse different transitions merge into one flat transition (the last class by smallest member names its fused group and description).",
+   "description": "Flatten a composition into one net (go-pflow's Bundle.FlattenWithMap): token and data links fuse places (named wire:<canonical member>), event links fuse transitions (named by the link's id, else fused:<members>), a guard link lowers to a read or inhibitor arc; elements are prefixed <subnet>/ unless the bundle sets namespace false. Returns the flat places, transitions (each with the members it came from), arcs and constraints, the wires and fused groups, the place and transition maps (subnet to local id to flat id), the warnings and each transition's enablement at the initial marking with go-pflow's reason. A bundle Validate refuses answers {ok: false, error}, not an error of the call; a flat net whose answer would pass about 2 MB (a fused name is repeated everywhere it is mentioned) is an error of the call. This flat net is not a pflow.xyz net: simulate, fire and the other net tools cannot read it (bundle_net returns the same net in the format they read), bundle_run fires it. An arc with no weight fires as 1, but a lone subnet is returned as written, with weight 0 (a `notes` entry says how many). Two event links that share an id and fuse different transitions merge into one flat transition (the last class by smallest member names its fused group and description).",
    "inputSchema": {
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -626,7 +795,7 @@
    "inputSchema": {
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -701,11 +870,11 @@
    "name": "bundle_incidence",
    "hosted": "pflow_bundle_incidence",
    "title": "Incidence matrix of a composition",
-   "description": "The flat net's incidence matrix C = post − pre (rows: flat places, columns: flat transitions, in the flat net's order; read and inhibitor arcs move nothing), each subnet's own block, and each declared constraint of the form tokens(\"a\") + … == n read as a P-invariant y (1 on each place it names): holds is true when y·C = 0 and y·M₀ = n, which proves the constraint for every reachable marking, false when it does not, and null when the constraint is not such a sum. A bundle Validate refuses answers {ok: false, error}; matrices of more than 50000 cells in all (flat places x flat transitions, plus each subnet's own) are an error of the call. Give every arc an explicit weight: an arc with none counts as 0 in a subnet's own block (and everywhere for a lone subnet) but fires as 1, so that column is wrong (a `notes` entry says how many arcs; pflow-native's matrix does the same). The flat net is not a pflow.xyz net.",
+   "description": "The flat net's incidence matrix C = post − pre (rows: flat places, columns: flat transitions, in the flat net's order; read and inhibitor arcs move nothing), each subnet's own block, and each declared constraint of the form tokens(\"a\") + … == n read as a P-invariant y (1 on each place it names): holds is true when y·C = 0 and y·M₀ = n, which proves the constraint for every reachable marking, false when it does not, and null when the constraint is not such a sum. A bundle Validate refuses answers {ok: false, error}; matrices of more than 50000 cells in all (flat places x flat transitions, plus each subnet's own) are an error of the call. An arc with no weight counts as 0 in a subnet's own block (and everywhere for a lone subnet) but fires as 1, so that column is wrong (a `notes` entry says how many arcs; pflow-native's matrix does the same). The flat net is not a pflow.xyz net.",
    "inputSchema": {
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {

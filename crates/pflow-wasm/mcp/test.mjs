@@ -183,7 +183,8 @@ assert.ok((await call('chyp_rule', { rule: 'nope' })).error);
   r = await call('export', { net: sir, format: 'svg' });
   assert.ok(r.json.svg.startsWith('<svg') || r.json.svg.startsWith('<?xml'), r.text.slice(0, 120));
   r = await call('incidence', { net: sir });
-  assert.deepEqual(r.json, { places: ['I', 'R', 'S'], transitions: ['infect', 'recover'], matrix: [[1, -1], [0, 1], [-1, 0]] });
+  assert.deepEqual(r.json, { places: ['I', 'R', 'S'], transitions: ['infect', 'recover'], matrix: [[1, -1], [0, 1], [-1, 0]],
+    glossary: [{ label: 'Incidence matrix', term: 'https://ontology.pflow.xyz/term/incidence-matrix' }] });
   r = await call('invariants', { net: sir });
   assert.equal(r.json.p_invariants.length, 1);
   assert.equal(r.json.p_invariants[0].value, 100);
