@@ -3,9 +3,8 @@
 //   (copy it next to the built package, or run from here: it resolves the SDK
 //   and n3 through the package's node_modules)
 //
-// 1. The snapshot ships core.ttl + symbols.ttl only (core.ttl already holds
-//    components, glossary, knowledge, legacy and models), stamped by meta.json,
-//    and ontologyInfo() reads that stamp.
+// 1. The snapshot is the ontology's release.ttl alone (what ontology.pflow.xyz
+//    publishes), stamped by meta.json, and ontologyInfo() reads that stamp.
 // 2. The three parts both catalogs share (queue, resource-pool, saga): the
 //    ontology's NetPattern entries (ports, parameters, invariants) against
 //    bundle_parts. Every disagreement gets a stable id. The test fails on a
@@ -26,7 +25,7 @@ const { Parser, Store } = await import(need.resolve('n3'));
 
 // ---- 1. snapshot contents ---------------------------------------------------
 const files = readdirSync(join(dir, 'ontology')).sort();
-assert.deepEqual(files, ['core.ttl', 'meta.json', 'symbols.ttl'], 'snapshot ships core.ttl, symbols.ttl and the stamp, no duplicates of core.ttl');
+assert.deepEqual(files, ['meta.json', 'release.ttl'], 'the snapshot is the published graph and its stamp');
 
 const { ontologyInfo } = await import(pathToFileURL(join(dir, 'ontology.mjs')).href);
 const info = ontologyInfo();
@@ -43,16 +42,16 @@ const call = async (name, args = {}) => {
   assert.ok(!r.isError, `${name}: ${r.content[0].text}`);
   return JSON.parse(r.content[0].text);
 };
-// the tools still see both files: a core term, a glossary concept (core.ttl) and a symbol (symbols.ttl)
+// the tools see all of it: a core term, a glossary concept and a symbol
 assert.deepEqual((await call('ontology_describe', { term: 'pat:queue' })).ontology, info, 'tool answers carry the same stamp');
-assert.ok((await call('ontology_search', { text: 'metamodel.APIRoute' })).matches.length > 0, 'symbols.ttl is loaded');
-assert.ok((await call('ontology_search', { text: 'knowledge' })).matches.length > 0, 'core.ttl content is loaded');
+assert.ok((await call('ontology_search', { text: 'metamodel.APIRoute' })).matches.length > 0, 'the symbols are loaded');
+assert.ok((await call('ontology_search', { text: 'knowledge' })).matches.length > 0, 'the glossary is loaded');
 
 // ---- 2. ontology patterns vs bundle_parts -----------------------------------
 const NS = 'https://ontology.pflow.xyz/ns#';
 const PAT = 'https://ontology.pflow.xyz/pattern/';
 const store = new Store();
-store.addQuads(new Parser({ format: 'text/turtle' }).parse(readFileSync(join(dir, 'ontology', 'core.ttl'), 'utf8')));
+store.addQuads(new Parser({ format: 'text/turtle' }).parse(readFileSync(join(dir, 'ontology', 'release.ttl'), 'utf8')));
 const one = (s, p) => store.getObjects(s, NS + p, null)[0];
 const val = (s, p) => one(s, p)?.value;
 const many = (s, p) => store.getObjects(s, NS + p, null).map((o) => o.value);
