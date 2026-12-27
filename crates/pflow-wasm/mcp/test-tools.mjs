@@ -536,7 +536,7 @@ sec('7. hosted-name tools (check, info, validate, incidence, invariants, verify,
   check('mutex: terminating is refused/unknown for a cyclic net', st && st[7] !== 'proved', JSON.stringify(st));
   v = await V('synthetic/unbounded-source', [{ kind: 'bounded' }], { max_states: 200 });
   check('unbounded source: bounded is not proved (refuted or unknown)', v.json?.verdicts?.[0]?.status !== 'proved', JSON.stringify(v.json?.verdicts?.[0]).slice(0, 250));
-  v = await V('synthetic/mutex', [{ kind: 'bogus' }]); check('unknown property kind is answered as an "unknown" verdict (ok:false), not an isError result', !v.err && v.json?.verdicts?.[0]?.status === 'unknown' && v.json.ok === false, v.text.slice(0, 200));
+  v = await V('synthetic/mutex', [{ kind: 'bogus' }]); check('an unknown property kind is refused, naming the kinds there are (as pflow.xyz/mcp since 699fcec: "unknown" would read as a search that stopped)', v.err && /^properties\[0\]\.kind: "bogus" is not a property kind; the kinds are deadlock-free, /.test(v.text), v.text.slice(0, 200));
   v = await V('synthetic/mutex', []); check('empty properties is a clean error', v.err, v.text);
   v = await V('synthetic/mutex', [{ kind: 'invariant', expr: 'crit1 +' }]); console.log(`   bad expr -> ${v.err ? 'error' : 'ok'}: ${v.text.slice(0, 120).replace(/\s+/g, ' ')}`);
   v = await V('synthetic/mutex', [{ kind: 'reachable', target: { nope: 1 } }]); console.log(`   unknown place in target -> ${v.err ? 'error' : 'ok'}: ${v.text.slice(0, 160).replace(/\s+/g, ' ')}`);

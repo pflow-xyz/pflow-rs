@@ -881,7 +881,7 @@ pub fn shape(#[wasm_bindgen(unchecked_param_type = "ModelInput")] model: JsValue
     to_js(&serde_json::json!({"shape_cid": c.shape_cid, "shape": c.shape}).to_string())
 }
 
-/// Runs one pflow.xyz/mcp tool locally (`pflow_hosted::call`): `tool` is the
+/// Runs one pflow.xyz/mcp tool locally (`pflow_hosted::answer`): `tool` is the
 /// hosted name without `pflow_`, `args` the tool's arguments as JSON text or an
 /// object. Returns the answer as an object; throws the tool's refusal. Only in
 /// the `hosted` build, which @pflow-xyz/pflow-mcp ships.
@@ -894,7 +894,7 @@ pub fn hosted(tool: &str, args: JsValue) -> Result<JsValue, JsError> {
     } else {
         serde_json::from_str(&text).map_err(|e| JsError::new(&format!("arguments: {e}")))?
     };
-    let out = pflow_hosted::call(tool, &args).map_err(|e| JsError::new(&e))?;
+    let out = pflow_hosted::answer(tool, &args).map_err(|e| JsError::new(&e))?;
     to_js(&out.to_string())
 }
 

@@ -46,6 +46,8 @@ for (const f of readdirSync(netsDir).filter((f) => f.endsWith('.json')).sort()) 
   try {
     for (const k of ['states', 'edges', 'complete', 'bounded', 'deadlocks', 'deadlock_free', 'live', 'quasi_live', 'truncated', 'bound'])
       assert.deepEqual(l[k], g[k], k);
+    assert.deepEqual(l.in_plain_words, g.in_plain_words, 'in_plain_words');
+    assert.deepEqual(l.glossary, g.glossary, 'glossary');
     assert.deepEqual(nz(l.first_deadlock), nz(g.first_deadlock), 'first_deadlock');
     assert.deepEqual(sorted(l.not_live), sorted(g.not_live), 'not_live');
     assert.deepEqual(sorted(l.dead_transitions), sorted(g.dead_transitions), 'dead_transitions');

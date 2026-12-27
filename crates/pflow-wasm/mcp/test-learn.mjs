@@ -24,10 +24,14 @@ const golden = JSON.parse(readFileSync(join(here, '../../pflow-hosted/tests/fixt
 const words = JSON.parse(readFileSync(join(here, '../../pflow-hosted/vendor/pflow-xyz/tutorial_lessons.json'), 'utf8'));
 const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
 
+/** Every ontology term an answer named. */
+const named = new Set();
+
 /** The answer without its record, and the record. */
 const call = async (name, args = {}) => {
   const r = await client.callTool({ name, arguments: args });
   const text = r.content[0].text;
+  if (!name.startsWith('ontology_')) for (const [iri] of text.matchAll(/https:\/\/ontology\.pflow\.xyz\/(?:term|part)\/[\w-]+/g)) named.add(iri);
   if (r.isError) { assert.ok(!text.includes('"provenance"')); return { error: text }; }
   const { provenance, ...value } = JSON.parse(text);
   assert.equal(provenance?.call?.name, name, `${name}: every answer carries its record`);
@@ -68,31 +72,87 @@ function same(got, want, path) {
     else { assert.ok(r.value, `${c.name}: ${r.error}`); same(r.value, c.answer, c.name); }
     n += 1;
   }
-  assert.ok(n > 80, `${n} cases replayed`);
+  assert.ok(n > 160, `${n} cases replayed`);
   step(`${n} recorded answers and refusals of pflow.xyz/mcp come back the same (${skipped} are other tools', or refused earlier by the argument types)`);
 }
 
-// Path A from nothing, carrying progress; every engine call quoted re-runs here under its local name.
+// Every path from nothing, carrying progress; every engine call quoted re-runs here under its local name, with only
+// the words added around it. ssa and lean are no tools of this package: their lessons run them inside.
+const bare = ({ in_plain_words: _w, glossary: _g, ...value }) => value;
 {
-  let progress;
-  const engines = [];
-  for (const l of words.lessons) {
-    const asked = (await call('tour', { tutorial: { op: 'lesson', lesson: l.id, ...(progress ? { progress } : {}) } })).value;
-    assert.ok(!('engine' in asked) && !('tour' in asked) && !('answer' in asked), `${l.id}: the question carries no answer`);
-    const prediction = l.ask.choices ? l.ask.choices.find((c) => c.value === l.ask.expect).id : 'a queue at the bakery';
-    const told = (await call('tour', { tutorial: { op: 'predict', lesson: l.id, prediction, ...(progress ? { progress } : {}) } })).value;
-    assert.equal(told.outcome, l.ask.choices ? 'hit' : 'taught', l.id);
-    if (told.engine) engines.push([l.id, told.engine]);
-    if (asked.lesson.net) assert.deepEqual((await call('get', { cid: asked.lesson.net.cid })).value.net, asked.lesson.net.net, `${l.id}: its net's CID reads as the net`);
-    progress = told.tutorial.progress;
+  const inside = [];
+  for (const path of ['A', 'B', 'C', 'D', 'E', 'F']) {
+    let progress;
+    let again = 0;
+    const lessons = words.lessons.filter((l) => l.paths.includes(path));
+    for (const l of lessons) {
+      const at = { path, lesson: l.id, ...(progress ? { progress } : {}) };
+      const asked = (await call('tour', { tutorial: { op: 'lesson', ...at } })).value;
+      assert.ok(!('engine' in asked) && !('tour' in asked) && !('answer' in asked), `${path} ${l.id}: the question carries no answer`);
+      const prediction = l.ask.choices ? l.ask.choices.find((c) => c.value === l.ask.expect).id : 'a queue at the bakery';
+      const { value: told, error } = await call('tour', { tutorial: { op: 'predict', ...at, prediction } });
+      assert.ok(told, `${path} ${l.id}: ${error}`);
+      assert.equal(told.outcome, l.ask.choices ? 'hit' : 'taught', l.id);
+      if (asked.lesson.net) assert.deepEqual((await call('get', { cid: asked.lesson.net.cid })).value.net, asked.lesson.net.net, `${l.id}: its net's CID reads as the net`);
+      for (const e of [told.engine, told.engine?.compared_with, told.engine?.replayed_with]) {
+        if (!e) continue;
+        const name = e.tool.replace('pflow_', '');
+        if (['ssa', 'lean'].includes(name)) { inside.push(`${l.id} (${name})`); continue; }
+        const { value, provenance, error: refused } = await call(name, e.args);
+        assert.ok(value, `${l.id}: ${name}: ${refused}`);
+        same(bare(value), e.result, `${l.id}.result`);
+        if (e.args.net) assert.match(provenance.call.arguments.net.cid, /^z4EBG9j/, `${l.id}: the record names the net by its CID`);
+        again += 1;
+      }
+      progress = told.tutorial.progress;
+    }
+    assert.ok((await call('tour', { tutorial: { path, progress } })).value.tutorial.levels.every((x) => x.reached), `${path}: every level is reached`);
+    step(`path ${path} walks from nothing to its end (${lessons.length} lessons), and its ${again} engine calls re-run`);
   }
-  assert.ok((await call('tour', { tutorial: { progress } })).value.tutorial.levels[0].reached);
-  for (const [id, e] of engines) {
-    const { value, provenance } = await call(e.tool.replace('pflow_', ''), e.args);
-    same(value, e.result, `${id}.result`);
-    assert.match(provenance.call.arguments.net.cid, /^z4EBG9j/, `${id}: the record names the net by its CID`);
+  console.log(`    run inside their lesson only: ${[...new Set(inside)].join(', ')}`);
+}
+
+// The record: hosted's own, call for call, for the tools both have. Before any net is
+// loaded: a call without one is then the hosted call, and not one about the last net loaded.
+{
+  let n = 0;
+  for (const p of golden.provenance) {
+    const name = p.tool.replace('pflow_', '');
+    const r = await call(name, p.arguments);
+    if (r.error) continue;
+    const net = p.arguments.net;
+    const small = !net || (Object.keys(net.places ?? {}).length <= 50 && Object.keys(net.places ?? {}).length + Object.keys(net.transitions ?? {}).length + (net.arcs ?? []).length <= 250);
+    if (small) { assert.deepEqual(r.provenance.call, { ...p.call, name }, p.name); n += 1; } else assert.equal(r.provenance.call.arguments.net.omitted, true, p.name);
   }
-  step(`path A walks from nothing to its first level, and its ${engines.length} engine calls re-run`);
+  assert.ok(n > 0);
+  step(`${n} provenance records are the hosted ones`);
+}
+
+// Plain words and a caller's own names for the parts, on a net of either shape, loaded or given.
+{
+  const jar = { name: 'jar', places: [{ id: 'jar', initial: 2 }, { id: 'eaten' }], transitions: [{ id: 'eat' }], arcs: [{ from: 'jar', to: 'eat' }, { from: 'eat', to: 'eaten' }] };
+  await call('load_net', { model: jar });
+  const vocabulary = { places: { jar: 'kitchen/cookies' }, transitions: { eat: 'have one' } };
+  const properties = [{ kind: 'deadlock-free' }, { kind: 'conserves' }];
+  const said = async (name, args) => (await call(name, args)).value.in_plain_words.answers;
+  assert.match((await said('verify', { properties, vocabulary }))[0], /have one/);
+  assert.match((await said('invariants', { vocabulary }))[0], /eaten \+ cookies = 2/);
+  const forms = [{}, { net: 'jar' }, { model: jar }, { model: JSON.stringify(jar) }, { net: (await call('export', {})).value.net }];
+  const all = await Promise.all(forms.map((f) => said('reachability', f)));
+  assert.match(all[0][0], /3 different situations/);
+  for (const a of all) assert.deepEqual(a, all[0]);
+  assert.equal((await call('invariants', { kind: 't' })).value.in_plain_words, undefined, 'runs that come back have no sentence');
+  await call('fire', { transition: 'eat' });
+  assert.equal((await call('reachability', { from: 'current' })).value.in_plain_words, undefined, 'the words are about the net as it starts');
+  for (const name of ['verify', 'reachability', 'invariants', 'info']) {
+    assert.match((await call(name, { vocabulary: { places: 3 }, ...(name === 'verify' ? { properties } : {}) })).error, /^vocabulary: places: an object/, name);
+  }
+  const info = (await call('info', { scenario: ['eat', 'eat', 'eat'], vocabulary })).value.read_back;
+  assert.match(info.text, /The run you gave stops at step 3: "have one" cannot happen then, because it takes 1 from "cookies", which holds 0\./);
+  assert.equal((await call('info')).value.read_back, undefined);
+  const edited = (await call('edit', { net: 'jar', ops: [{ op: 'add_tokens', id: 'jar', delta: 1 }] })).value;
+  assert.match(edited.read_back.text, /At the start, "jar" holds 3; "eaten" is empty\./);
+  step('a finding is also said in plain words, in the names a vocabulary gives, and a net is read back');
 }
 
 {
@@ -108,21 +168,6 @@ function same(got, want, path) {
   assert.equal((await call('cid', { net: cid })).value.cid, cid, 'a tool that takes net takes a catalog CID, and it seals to it');
   assert.match((await call('get', { cid: 'z4EBG9jNotHere' })).error, /pflow_get at https:\/\/pflow\.xyz\/mcp/);
   step('a part is found by its everyday name, and its CID reads as a net');
-}
-
-// The record: hosted's own, call for call, for the tools both have.
-{
-  let n = 0;
-  for (const p of golden.provenance) {
-    const name = p.tool.replace('pflow_', '');
-    const r = await call(name, p.arguments);
-    if (r.error) continue;
-    const net = p.arguments.net;
-    const small = !net || (Object.keys(net.places ?? {}).length <= 50 && Object.keys(net.places ?? {}).length + Object.keys(net.transitions ?? {}).length + (net.arcs ?? []).length <= 250);
-    if (small) { assert.deepEqual(r.provenance.call, { ...p.call, name }, p.name); n += 1; } else assert.equal(r.provenance.call.arguments.net.omitted, true, p.name);
-  }
-  assert.ok(n > 0);
-  step(`${n} provenance records are the hosted ones`);
 }
 
 // A net given by name, or left out, is recorded by its CID; a model given to load_net by its size.
@@ -154,6 +199,16 @@ function same(got, want, path) {
   assert.equal(r.provenance.call.arguments.net.omitted, true);
   assert.ok(r.provenance.call.arguments.net.bytes > 1000 && performance.now() - t0 < 2000);
   step('a large net is named by its size, not sealed for the record');
+}
+
+// The terms come from pflow-hosted's copy of the ontology's catalog, the lookups from the snapshot beside it: an older
+// snapshot would have a lesson name a term this package then says it knows nothing about.
+{
+  const unknown = [];
+  for (const iri of named) if ((await call('ontology_describe', { term: iri })).value?.label == null) unknown.push(iri);
+  assert.ok(named.size > 30, `${named.size} terms`);
+  assert.deepEqual(unknown, [], 'the ontology snapshot is older than the lessons: build from ontology 0.10.0 or newer');
+  step(`the ${named.size} ontology terms the answers name are all in the bundled snapshot`);
 }
 
 {

@@ -1,12 +1,15 @@
-//! The three hosted net tools this crate did not answer yet, which the
-//! tutorial's lessons run: `fire` (`mcpFire`), `reachability`
-//! (`mcpReachability`) and `simulate` (`mcpSimulate`, continuous runs only).
-//! Arguments, refusals and answer shapes are the hosted ones.
+//! The hosted net tools the tutorial's lessons run and the ungated part of
+//! this crate does not answer: `fire` (`mcpFire`), `reachability`
+//! (`mcpReachability`), `simulate` (`mcpSimulate`, continuous runs only) and
+//! `ssa` (`mcpSSA`); and [`verify`], which is `crate::verify` with what the
+//! server says around it. Arguments, refusals and answer shapes are the hosted
+//! ones.
 
 use std::collections::{BTreeMap, HashMap};
 
 use pflow_metamodel::ArcType;
 use pflow_reachability::{Analyzer, Verdict, WitnessKind};
+use pflow_solver::stochastic::{self, SupplyKind};
 use pflow_solver::{methods, ode};
 use serde_json::{json, Map, Value};
 
@@ -25,6 +28,17 @@ fn sorted_marking<'a>(m: impl IntoIterator<Item = (&'a String, &'a i64)>) -> Val
     int_map(m.into_iter().collect::<BTreeMap<_, _>>())
 }
 
+/// A net's transitions for a refusal about one that is not among them: all of a
+/// small net's, the first twenty of a large one's.
+pub(crate) fn transition_list<'a>(ids: impl Iterator<Item = &'a String>) -> String {
+    let ids: Vec<&str> = ids.map(String::as_str).collect();
+    match ids.len() {
+        0 => "the net has no transitions".to_string(),
+        n if n > 20 => format!("the net has {n}, the first 20 are {}", ids[..20].join(", ")),
+        _ => format!("the net has {}", ids.join(", ")),
+    }
+}
+
 /// Hosted `pflow_fire`: a sequence from the net's marking.
 pub(crate) fn fire(args: &Value) -> Result<Value, String> {
     let doc = net_arg(args)?;
@@ -32,14 +46,7 @@ pub(crate) fn fire(args: &Value) -> Result<Value, String> {
     let model = model_of(&expand(&petri_net(&doc)).0);
     for t in &seq {
         if model.transition_by_id(t).is_none() {
-            let ids: Vec<&str> = model.transitions.iter().map(|t| t.id.as_str()).collect();
-            let has = match ids.len() {
-                0 => "the net has no transitions".to_string(),
-                n if n > 20 => {
-                    format!("the net has {n}, the first 20 are {}", ids[..20].join(", "))
-                }
-                _ => format!("the net has {}", ids.join(", ")),
-            };
+            let has = transition_list(model.transitions.iter().map(|t| &t.id));
             return Err(format!("sequence: {} is not a transition; {has}", quote(t)));
         }
     }
@@ -96,16 +103,62 @@ fn nil_if_empty(l: &[String]) -> Value {
     }
 }
 
+const LOCAL_ENGINES: &str = "the same reachability engine (pflow-rs, a port of go-pflow) runs on your own machine with no state ceiling: \
+@pflow-xyz/engine on npm (https://www.npmjs.com/package/@pflow-xyz/engine; analyze takes any max_states, and holds at most 1000 tokens a place) \
+or the pflow-rs command line, pflow verify --max-states N (https://github.com/pflow-xyz/pflow-rs, built from source)";
+
+/// The note for a search that stopped at `max` states (`stateBudgetNote`).
+fn state_budget_note(max: usize) -> String {
+    let cap = MAX_STATES as usize;
+    if max < cap {
+        format!("state budget reached (max_states {max}); this server takes max_states up to {cap}, and {LOCAL_ENGINES}")
+    } else {
+        format!("state budget reached (max_states {max}, this server's ceiling); {LOCAL_ENGINES}")
+    }
+}
+
+/// The property kinds `verify` reads, in the order its description lists them.
+const KINDS: &str = "deadlock-free, bounded, live, l4-live, terminating, conserves, reachable, unreachable, invariant, mutual-exclusion";
+
+/// Hosted `pflow_verify`: the ungated tool's answer, with the note a stopped
+/// search carries and the hosted refusal of a kind there is none of (go-pflow
+/// answers such a property "unknown", which reads like a search that stopped).
+pub(crate) fn verify(args: &Value) -> Result<Value, String> {
+    let mut out = crate::verify::run(args).map_err(|e| {
+        if e.starts_with("properties: a non-empty list") {
+            format!("properties: a non-empty list of {{kind, …}}; the kinds are {KINDS}")
+        } else {
+            e
+        }
+    })?;
+    for (i, v) in out["verdicts"].as_array().into_iter().flatten().enumerate() {
+        let kind = v["property"]["kind"].as_str().unwrap_or("");
+        if !KINDS.split(", ").any(|k| k == kind) {
+            return Err(format!(
+                "properties[{i}].kind: {} is not a property kind; the kinds are {KINDS}",
+                quote(kind)
+            ));
+        }
+    }
+    if out["truncated"] == true && out["unknown"].as_u64().unwrap_or(0) > 0 {
+        let max = num_arg(args, "max_states", 2000.0, 1.0, MAX_STATES)? as usize;
+        out["state_budget_note"] = json!(state_budget_note(max));
+    }
+    Ok(out)
+}
+
 /// Hosted `pflow_reachability`: the bounded search from the net's marking.
-/// The hosted answer to a stopped search also carries `state_budget_note`,
-/// where to run the engine with a higher budget; neither this nor `verify`
-/// here says that. The verdicts are the same.
 pub(crate) fn reachability(args: &Value) -> Result<Value, String> {
     let doc = net_arg(args)?;
     let max = num_arg(args, "max_states", 2000.0, 1.0, MAX_STATES)? as usize;
     let model = model_of(&expand(&petri_net(&doc)).0);
     let r = Analyzer::new(&model).with_max_states(max).analyze();
     let lv = &r.liveness;
+    // go-pflow notes a place's most tokens when it first exceeds 0, so a place
+    // that never holds one has no entry.
+    let max_tokens = r.max_tokens.iter().filter(|(_, n)| **n > 0);
+    let mut dead_trans = r.dead_trans.clone();
+    dead_trans.sort();
     let witness = lv.witness.as_ref().map(|w| {
         json!({
             "kind": match w.kind { WitnessKind::Deadlock => "deadlock", WitnessKind::Livelock => "livelock" },
@@ -115,9 +168,9 @@ pub(crate) fn reachability(args: &Value) -> Result<Value, String> {
     });
     let mut out = json!({
         "states": r.state_count, "edges": r.edge_count, "complete": r.is_complete, "bounded": r.bounded,
-        "max_tokens": sorted_marking(&r.max_tokens), "deadlocks": r.dead_markings.len(),
+        "max_tokens": sorted_marking(max_tokens), "deadlocks": r.dead_markings.len(),
         "deadlock_free": verdict(lv.deadlock_free), "live": verdict(lv.live), "quasi_live": verdict(lv.quasi_live),
-        "witness": witness, "not_live": nil_if_empty(&lv.not_live), "dead_transitions": nil_if_empty(&r.dead_trans),
+        "witness": witness, "not_live": nil_if_empty(&lv.not_live), "dead_transitions": nil_if_empty(&dead_trans),
         "note": "untimed: rates play no part; a claim about every state holds only when complete is true",
     });
     if r.truncated {
@@ -126,6 +179,7 @@ pub(crate) fn reachability(args: &Value) -> Result<Value, String> {
     }
     if !r.is_complete {
         out["bounded"] = json!("unknown: the search stopped at max_states");
+        out["state_budget_note"] = json!(state_budget_note(max));
     }
     if let Some(first) = r
         .dead_markings
@@ -159,15 +213,8 @@ fn interpolate(ts: &[f64], ys: &[f64], t: f64) -> f64 {
 /// Longest simulated time (`maxMCPTEnd`).
 const MAX_T_END: f64 = 10_000.0;
 
-/// Hosted `pflow_simulate` for a net with no gate: mass-action ODE, Tsit5,
-/// sampled on an even grid. The hosted tool runs a gated net (read arcs,
-/// inhibitors, a capacity a firing can reach) on its stochastic engine; here
-/// that is another tool, so such a net is refused by name.
-pub(crate) fn simulate(args: &Value) -> Result<Value, String> {
-    let doc = net_arg(args)?;
-    let t_end = num_arg(args, "t_end", 10.0, 1e-9, MAX_T_END)?;
-    let n = num_arg(args, "points", 21.0, 2.0, 200.0)? as usize;
-    let net = petri_net(&doc);
+/// The net's rates, with the ones a call sets instead.
+fn rates(doc: &Map<String, Value>, args: &Value) -> Result<HashMap<String, f64>, String> {
     let empty = Map::new();
     let mut rates: HashMap<String, f64> = doc
         .get("transitions")
@@ -185,6 +232,105 @@ pub(crate) fn simulate(args: &Value) -> Result<Value, String> {
             rates.insert(k.clone(), r);
         }
     }
+    Ok(rates)
+}
+
+fn go_map(m: &HashMap<String, f64>) -> Value {
+    m.iter()
+        .map(|(k, v)| (k.clone(), go_f64(*v)))
+        .collect::<Map<_, _>>()
+        .into()
+}
+
+fn go_list(l: &[f64]) -> Value {
+    l.iter().map(|&v| go_f64(v)).collect::<Vec<_>>().into()
+}
+
+/// Hosted `pflow_ssa`: seeded stochastic runs, in go-pflow's result shape
+/// (fields go-pflow leaves out when they are empty are left out).
+pub(crate) fn ssa(args: &Value) -> Result<Value, String> {
+    let doc = net_arg(args)?;
+    let t_end = num_arg(args, "t_end", 10.0, 1e-9, MAX_T_END)?;
+    let seed = num_arg(args, "seed", 1.0, 0.0, (1u64 << 53) as f64)?;
+    let runs = num_arg(args, "runs", 1.0, 1.0, 50.0)?;
+    let points = num_arg(args, "points", 51.0, 2.0, 500.0)?;
+    let rates = rates(&doc, args)?;
+    let model = model_of(&expand(&petri_net(&doc)).0);
+    let start = model
+        .places
+        .iter()
+        .map(|p| (p.id.clone(), p.initial))
+        .collect();
+    let options = stochastic::Options {
+        horizon: t_end,
+        samples: points as usize,
+        rates,
+        seed: seed as u64,
+        realizations: runs as usize,
+        ..Default::default()
+    };
+    let r = stochastic::simulate(&model, &start, &options).map_err(|e| format!("ssa: {e}"))?;
+    let mut out = Map::new();
+    out.insert("method".into(), json!(r.method));
+    out.insert("times".into(), go_list(&r.times));
+    let series = r.series.iter().map(|s| {
+        let mut row = json!({"place": s.place, "values": go_list(&s.values)});
+        if let Some(sd) = s.std_dev.as_ref().filter(|sd| !sd.is_empty()) {
+            row["std_dev"] = go_list(sd);
+        }
+        row
+    });
+    out.insert("series".into(), series.collect::<Vec<_>>().into());
+    out.insert("final".into(), go_map(&r.final_));
+    if !r.depleted.is_empty() {
+        let rows = r.depleted.iter().map(|d| {
+            let mut row = json!({"place": d.place, "at": go_f64(d.at)});
+            if d.recovered {
+                row["recovered"] = json!(true);
+            }
+            row
+        });
+        out.insert("depleted".into(), rows.collect::<Vec<_>>().into());
+    }
+    if !r.contended.is_empty() {
+        let rows = r.contended.iter().map(|c| {
+            let kind = match c.kind {
+                SupplyKind::Conserved => "conserved",
+                SupplyKind::Bounded => "bounded",
+                SupplyKind::Queue => "queue",
+                SupplyKind::State => "state",
+            };
+            json!({"place": c.place, "fraction": go_f64(c.fraction), "kind": kind, "blocking": c.blocking})
+        });
+        out.insert("contended".into(), rows.collect::<Vec<_>>().into());
+    }
+    for (key, list) in [("caveats", &r.caveats), ("assumptions", &r.assumptions)] {
+        if !list.is_empty() {
+            out.insert(key.into(), json!(list));
+        }
+    }
+    if let Some(m) = &r.metrics {
+        let mut row = json!({"throughput": go_map(&m.throughput), "mean": go_map(&m.mean), "p95": go_map(&m.p95)});
+        for (key, map) in [("utilization", &m.utilization), ("inFlight", &m.in_flight)] {
+            if !map.is_empty() {
+                row[key] = go_map(map);
+            }
+        }
+        out.insert("metrics".into(), row);
+    }
+    Ok(Value::Object(out))
+}
+
+/// Hosted `pflow_simulate` for a net with no gate: mass-action ODE, Tsit5,
+/// sampled on an even grid. The hosted tool runs a gated net (read arcs,
+/// inhibitors, a capacity a firing can reach) on its stochastic engine; here
+/// that is another tool, so such a net is refused by name.
+pub(crate) fn simulate(args: &Value) -> Result<Value, String> {
+    let doc = net_arg(args)?;
+    let t_end = num_arg(args, "t_end", 10.0, 1e-9, MAX_T_END)?;
+    let n = num_arg(args, "points", 21.0, 2.0, 200.0)? as usize;
+    let net = petri_net(&doc);
+    let rates = rates(&doc, args)?;
     let model = model_of(&expand(&net).0);
     let gated = model.arcs.iter().any(|a| a.typ != ArcType::Normal)
         || model.places.iter().any(|p| {

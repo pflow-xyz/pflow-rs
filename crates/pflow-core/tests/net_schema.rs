@@ -413,6 +413,10 @@ fn not_a_document(file: &str, ptr: &str) -> bool {
     file.starts_with("crates/pflow-core/tests/fixtures/net-schema/")
         // go-pflow's parsed and colour-unfolded forms beside each golden's input
         || (file.starts_with("crates/pflow-parser/tests/fixtures/editor-shape/") && (ptr == "/parsed" || ptr == "/expanded"))
+        // the hosted tools' JSON Schema of a net argument: it says what arcs are, it has none
+        || (file == "crates/pflow-wasm/mcp/hosted-tools.json"
+            && ptr.starts_with("/tools/")
+            && ptr.ends_with("/inputSchema/properties/net/properties"))
 }
 
 /// Nets kept malformed on purpose, each with its reason. The test fails if one

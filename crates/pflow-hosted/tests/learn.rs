@@ -95,11 +95,15 @@ fn every_recorded_answer_and_refusal_is_the_hosted_one() {
 }
 
 #[test]
-fn the_syllabus_is_the_hosted_net() {
+fn every_syllabus_is_the_hosted_net() {
     let g = goldens();
-    let menu = pflow_hosted::call("tour", &json!({"tutorial": {}})).unwrap();
-    assert_eq!(menu["tutorial"]["syllabus"], g["syllabus"]);
-    assert_eq!(menu["tutorial"]["seal"], g["seal_version"]);
+    let syllabi = g["syllabi"].as_object().unwrap();
+    assert_eq!(syllabi.len(), 6);
+    for (path, cid) in syllabi {
+        let menu = pflow_hosted::call("tour", &json!({"tutorial": {"path": path}})).unwrap();
+        assert_eq!(menu["tutorial"]["syllabus"], *cid, "path {path}");
+        assert_eq!(menu["tutorial"]["seal"], g["seal_version"]);
+    }
 }
 
 /// All four answers, every combination of them.
@@ -177,44 +181,52 @@ fn keys(v: &Value, out: &mut Vec<String>) {
 fn only_predict_reveals() {
     let words: Value =
         serde_json::from_str(include_str!("../vendor/pflow-xyz/tutorial_lessons.json")).unwrap();
-    let mut learned: Vec<String> = vec![];
-    for l in words["lessons"].as_array().unwrap() {
-        let id = l["id"].as_str().unwrap();
-        for shaky in [false, true] {
-            if shaky && l["review"].is_null() {
-                continue;
-            }
-            let mut progress = json!({"learned": learned});
-            if shaky {
-                progress["learned"].as_array_mut().unwrap().push(json!(id));
-                progress["shaky"] = json!([id]);
-            }
-            let q = if shaky { &l["review"] } else { &l["ask"] };
-            for depth in ["outcome", "model", "math"] {
-                let out = pflow_hosted::call(
-                    "tour",
-                    &json!({"tutorial": {"op": "lesson", "lesson": id, "depth": depth, "progress": progress}}),
-                )
-                .unwrap();
-                let mut ks = vec![];
-                keys(&out, &mut ks);
-                for k in [
-                    "engine", "answer", "outcome", "tour", "reveal", "expect", "value", "result",
-                ] {
-                    assert!(!ks.iter().any(|x| x == k), "{id} at {depth} has {k}");
+    let lessons = words["lessons"].as_array().unwrap();
+    let mut seen = 0;
+    for path in ["A", "B", "C", "D", "E", "F"] {
+        let mut learned: Vec<String> = vec![];
+        let on = |l: &&Value| l["paths"].as_array().unwrap().contains(&json!(path));
+        for l in lessons.iter().filter(on) {
+            let id = l["id"].as_str().unwrap();
+            seen += 1;
+            for shaky in [false, true] {
+                if shaky && l["review"].is_null() {
+                    continue;
                 }
-                let text = out.to_string();
-                for d in ["outcome", "model", "math"] {
-                    // the reveal up to its first filled-in number
-                    let said = q["reveal"][d].as_str().unwrap().split('{').next().unwrap();
-                    assert!(
-                        said.len() < 12 || !text.contains(said),
-                        "{id} at {depth}: {said}"
-                    );
+                let mut progress = json!({"learned": learned});
+                if shaky {
+                    progress["learned"].as_array_mut().unwrap().push(json!(id));
+                    progress["shaky"] = json!([id]);
+                }
+                let q = if shaky { &l["review"] } else { &l["ask"] };
+                for depth in ["outcome", "model", "math"] {
+                    let out = pflow_hosted::call(
+                        "tour",
+                        &json!({"tutorial": {"op": "lesson", "path": path, "lesson": id, "depth": depth, "progress": progress}}),
+                    )
+                    .unwrap();
+                    hides_the_answer(&out, q, &format!("{id} at {depth}"));
                 }
             }
+            learned.push(id.to_string());
         }
-        learned.push(id.to_string());
+    }
+    assert!(seen > 24, "{seen} lessons on the six paths");
+}
+
+fn hides_the_answer(out: &Value, q: &Value, name: &str) {
+    let mut ks = vec![];
+    keys(out, &mut ks);
+    for k in [
+        "engine", "answer", "outcome", "tour", "reveal", "expect", "value", "result",
+    ] {
+        assert!(!ks.iter().any(|x| x == k), "{name} has {k}");
+    }
+    let text = out.to_string();
+    for d in ["outcome", "model", "math"] {
+        // the reveal up to its first filled-in number
+        let said = q["reveal"][d].as_str().unwrap().split('{').next().unwrap();
+        assert!(said.len() < 12 || !text.contains(said), "{name}: {said}");
     }
 }
 
@@ -237,15 +249,34 @@ fn page_delivery_is_refused_with_the_next_step() {
 }
 
 /// Every engine block re-runs: the same tool and arguments, called by name,
-/// give the result the reveal quoted.
+/// give the result the reveal quoted, with only the words added around it.
+/// `ssa` and `lean` are not tools here, so those two run inside a lesson only.
 #[test]
 fn an_engine_block_re_runs() {
+    let mut again = 0;
     for c in goldens()["cases"].as_array().unwrap() {
         if c["tool"] != "pflow_tour" || c["answer"].get("engine").is_none() {
             continue;
         }
         let e = &pflow_hosted::call("tour", &c["arguments"]).unwrap()["engine"];
-        let again = pflow_hosted::call(local(e["tool"].as_str().unwrap()), &e["args"]).unwrap();
-        assert_eq!(again, e["result"], "{}", c["name"]);
+        let mut blocks = vec![e];
+        blocks.extend(
+            ["compared_with", "replayed_with"]
+                .iter()
+                .filter_map(|k| e.get(k)),
+        );
+        for b in blocks {
+            let tool = local(b["tool"].as_str().unwrap());
+            if !pflow_hosted::TOOLS.contains(&tool) {
+                assert!(matches!(tool, "ssa" | "lean"), "{tool}");
+                continue;
+            }
+            let mut out = pflow_hosted::answer(tool, &b["args"]).unwrap();
+            let fields = out.as_object_mut().unwrap();
+            fields.retain(|k, _| k != "in_plain_words" && k != "glossary");
+            assert_eq!(out, b["result"], "{}", c["name"]);
+            again += 1;
+        }
     }
+    assert!(again > 80, "{again}");
 }

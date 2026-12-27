@@ -14,8 +14,13 @@ import { z } from 'zod';
 import { learnTools } from './learn.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')).tools;
-// the hosted server's tools, then the ones it had later (compose-tools.json; learn.mjs: tour, get, bundle_parts)
+// the net tools and compositions, then composite nets and proofs, then learn.mjs's: tour, get, bundle_parts
 const tools = [...read('./hosted-tools.json'), ...read('./compose-tools.json'), ...learnTools];
+
+// The hosted words for `in_plain_words` and `vocabulary`, for server.mjs's own reachability.
+const verify = tools.find((t) => t.name === 'verify');
+export const PLAIN = verify.description.slice(verify.description.indexOf('`in_plain_words`'));
+export const VOCABULARY = verify.inputSchema.properties.vocabulary.description;
 
 const LOCAL_NOTE =
   ' Runs locally and offline on pflow-rs (its port of this pflow.xyz/mcp tool, with the same arguments and answer shape); where this says go-pflow, read the pflow-rs port of it.';
@@ -253,7 +258,7 @@ export function register(tool, { hosted, jsonld, last }) {
       sent.args = { ...a, ...(timeout_ms == null ? {} : { timeout_ms }) };
       sent.entry = entry;
       // a loaded net's CID is computed once
-      if (t.name === 'cid' && entry?.cid) return { cid: entry.cid };
+      if (t.name === 'cid' && entry?.cid) return hosted('words_around', { tool: 'cid', args: {}, answer: { cid: entry.cid } });
       let out;
       if (GUARDED.has(t.name)) {
         const ms = timeout_ms ?? DEFAULT_TIMEOUT_MS;

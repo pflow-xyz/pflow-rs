@@ -271,6 +271,23 @@ impl Syllabus {
         }
     }
 
+    /// The part of some progress that is about lessons on this path: what a
+    /// learner brings along from another one. A lesson's prerequisites are on
+    /// every path the lesson is on ([`Syllabus::new`] refuses a path without
+    /// them), so what is left is progress this path could have reached.
+    pub fn shared(&self, p: &Progress) -> Progress {
+        let keep = |ids: &[String]| {
+            ids.iter()
+                .filter(|id| self.lesson(id).is_some())
+                .cloned()
+                .collect()
+        };
+        Progress {
+            learned: keep(&p.learned),
+            shaky: keep(&p.shaky),
+        }
+    }
+
     fn missing(&self, l: &Lesson, m: &Marking) -> Vec<String> {
         l.needs
             .iter()

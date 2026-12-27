@@ -1,16 +1,15 @@
 {
- "_comment": "Tools this package answers that pflow.xyz/mcp did not have when hosted-tools.json was taken (composite nets, glue proofs). Same shape as hosted-tools.json; `hosted` is null: there is nothing to cross-check them against. bundle_parts, tour and get are not here: build.mjs writes learn-tools.json for them from the text vendored in crates/pflow-hosted/vendor/pflow-xyz/tutorial_lessons.json.",
+ "_comment": "The composite-net and glue-proof tools, as pflow-xyz b28fe66 lists them (tools/list), in the shape of hosted-tools.json. bundle_parts, tour and get are not here: build.mjs writes learn-tools.json for them from the text vendored in crates/pflow-hosted/vendor/pflow-xyz/tutorial_lessons.json.",
  "tools": [
   {
    "name": "bundle_net",
-   "hosted": null,
+   "hosted": "pflow_bundle_net",
    "title": "A composition as an ordinary pflow.xyz net",
-   "description": "Write the flattened composition (bundle_flatten's net) in the editor's JSON-LD, so every net tool reads it: fire, simulate, stochastic, reachability, invariants, verify, check, cid, export all work on a composite exactly as on any net. Returns `net` (places and transitions keyed by id, source/target arcs; a read arc is a transition->place arc with inhibitTransition, an inhibitor a place->transition one; a `:` in an id is written `~`, so the CID can be computed; an arc with no weight is written weight 1), `members` (which \"<subnet>/<element>\" each flat place and transition came from, and the declared constraints) and counts. Refuses, naming it, what the editor's format cannot say (a transition guard, a data place) instead of dropping it. Local to this package: the hosted server does not have this tool yet.",
+   "description": "Flatten a composition into an ordinary pflow.xyz net: the same flat net bundle_flatten returns, written in the editor's JSON-LD format (places and transitions keyed by id, source/target arcs; a read arc is a transition-to-place arc with inhibitTransition, an inhibitor a place-to-transition one; weights are at least 1, a place's capacity is its one-colour capacity, a ':' in an id is written '~', laid out one column per subnet). The returned `net` loads in the other net tools: check, info, fire, simulate, reachability, invariants, incidence, verify, validate, cid and export read a composite exactly as they read any net, so you can fire it, verify it, find its conservation laws or open it in the editor. `members` says which <subnet>/<element> each flat place and transition came from (and the declared constraints, subnet order). A bundle Validate refuses answers {ok: false, error}. A flat net the editor's format cannot say (a transition guard, a data place) answers {ok: false, unrepresentable: [...]} and no net: a net that ran differently from the composite would be worse than none. A net whose answer would pass the result limit is an error of the call, not a cut net.",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -36,19 +35,23 @@
     },
     "required": [
      "bundle"
-    ]
+    ],
+    "type": "object"
    }
   },
   {
    "name": "bundle_prove",
-   "hosted": null,
+   "hosted": "pflow_bundle_prove",
    "title": "Does the glue hold? Per-link verdicts and a checkable proof record",
-   "description": "Judge what each link does, beyond its ports. Every conservation law a part carries (its declared constraints, and the part's own minimal P-invariants) is lifted onto the composite and classed preserved (still y.C = 0), extended (it is the part's share of a larger composite law z, named) or changed (the composite moves it; the residual names the transitions); a declared law is also tried on every reachable marking (a counterexample comes with a replayable trace). The composite is judged bounded (an invariant cover, a capacity, or a finished search), deadlock-free and quasi-live: proved, refuted (with a witness) or unknown, and nothing is proved by a search that stopped early. Each link gets ok / explained / warn / fail by taking it out and re-running the analyses (a deadlock, unbounded growth or blocked transition that exists with the link and not without is the link's; a part that finishes by itself, a saga, explains the dead end it brings). Returns a CompositionProof record: laws, claims with certificates, links, verdict, plain-language `says`, and the rules a reader needs to re-check it (bundle_check_proof, or the arithmetic and replay on bundle_net's net). Arguments: bundle; max_states (default 2000, at most 20000), max_tokens, ablate (default true, off past 60 links). Local to this package.",
+   "description": "Do the links of a composition keep their promises? Judges what each link does to the parts it joins, by their behaviour, not only their ports (bundle_validate does ports). Returns a proof record (type \"CompositionProof\"): (1) laws: every conservation law of every part (its declared constraints and the minimal P-invariants of the part alone) lifted onto the composite's places and classified preserved (still y·C = 0), extended (it is the part's share of a larger composite law z, which is named) or changed (the composite moves it; the residual says by which transitions); a declared law is also tried on every reachable marking, with a replayable counterexample trace when it breaks. (2) claims: bounded, deadlock_free and quasi_live for the composite, each proved, refuted (with a replayable witness) or unknown; a search that stopped at max_states never proves anything. (3) links: each link's verdict ok, explained, warn or fail, found by ablation (flatten without the link, search again): a deadlock, unbounded growth or blocked transition that exists with the link and not without it is the link's; a part that finishes on its own (a saga) explains the dead marking it brings. (4) an overall verdict: consistent, consistent_with_notes, needs_attention, inconsistent or inconclusive. `composite.cid` names the flat net bundle_net returns, which loads in the other net tools. Pass the record to bundle_check_proof to re-check it. Limits: max_states (default 2000, at most 20000) bounds every search; max_tokens (default 1000) is the unboundedness cap; ablate:false skips the per-link searches (at most 60 links are judged by ablation). A flat net with a guard or a data place is refused (the analyses do not evaluate them). A record that would pass the result limit is answered by its summary alone (record_omitted), since a cut record cannot be checked: prove a smaller composition or pass ablate:false.",
    "inputSchema": {
-    "type": "object",
     "properties": {
+     "ablate": {
+      "description": "judge each link by taking it out and searching again (default true; at most 60 links)",
+      "type": "boolean"
+     },
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -72,33 +75,33 @@
       "type": "object"
      },
      "max_states": {
-      "type": "integer",
-      "description": "state cap for each reachability search (default 2000, at most 20000)"
+      "description": "state budget of every search (default 2000, ≤ 20000)",
+      "maximum": 20000,
+      "minimum": 1,
+      "type": "integer"
      },
      "max_tokens": {
-      "type": "integer",
-      "description": "per-place token cap (default 1000)"
-     },
-     "ablate": {
-      "type": "boolean",
-      "description": "judge each link by removing it and searching again (default true; skipped past 60 links)"
+      "description": "tokens in one place past which a net counts as unbounded (default 1000)",
+      "maximum": 1000000,
+      "minimum": 1,
+      "type": "integer"
      }
     },
     "required": [
      "bundle"
-    ]
+    ],
+    "type": "object"
    }
   },
   {
    "name": "bundle_check_proof",
-   "hosted": null,
+   "hosted": "pflow_bundle_check_proof",
    "title": "Re-check a bundle_prove record",
-   "description": "Re-check a CompositionProof record against the bundle it claims to be about. Two layers: every certificate is checked by arithmetic or replay on the flat net (y.C, z.C = 0 and z >= 0, bounds, witness traces fired step by step to the stated marking), and the engine's own answers (the exhaustive searches, the per-link verdicts) are recomputed and compared. Returns valid, how many checks ran, the failures and what the check trusts (the flattening, held to go-pflow's goldens, and the firing rule). A record edited by hand, or made for another composition, does not check. Local to this package.",
+   "description": "Re-check a record bundle_prove returned (from this server or another implementation of the tool) against a composition. Every certificate is checked by arithmetic or replay on the flat net: y·C and z·C = 0, z ≥ 0, the bounds, the replay of every counterexample and deadlock witness; the engine's own answers (the composite's CID, searches, link verdicts, the overall verdict) are recomputed and compared. Returns valid, the number of checks, the failed ones and every check with its method and detail. A tampered record, or one for a different composition, is not valid. The flat net loads in the other net tools through bundle_net.",
    "inputSchema": {
-    "type": "object",
     "properties": {
      "bundle": {
-      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. pflow_bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. Give every arc an explicit weight: one with none fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (pflow_bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net it makes are not pflow.xyz nets: pflow_simulate, pflow_fire and the other net tools cannot read them.",
+      "description": "a composition, a PetriNetBundle: {\"@type\": \"PetriNetBundle\", \"name\", \"subnets\": [{\"id\", \"net_type\" (ResourceNet, WorkflowNet, GameNet, ComputationNet, ClassificationNet or omitted), \"model\": {\"places\": [{\"id\", \"initial\", \"exported\", \"capacity\", \"kind\": \"token\"|\"data\"}], \"transitions\": [{\"id\"}], \"arcs\": [{\"from\", \"to\", \"weight\", \"type\": \"read\"|\"inhibitor\"}], \"constraints\": [{\"id\", \"expr\"}]}, \"ports\": [{\"id\", \"kind\": \"in\"|\"out\"|\"inout\"|\"observe\", \"place\"|(\"target\": \"transition\", \"transition\"), \"schema\"}]}], \"links\": [{\"kind\": \"token\"|\"data\"|\"event\"|\"guard\", \"from\": {\"subnet\", \"port\"}, \"to\": {\"subnet\", \"port\"}, \"id\", \"condition\"}], \"namespace\", \"arc_merge\": \"sum\"|\"max\"}. bundle_example returns one to start from. Limits: names (ids) of at most 128 bytes, counts and weights below 2^53, at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints. An arc with no weight fires as 1 but counts as 0 in the incidence matrix (and, for a lone subnet, in the flat arcs). A subnet that declares no ports has one per exported place, named for it (bundle_candidates alone does not derive them); a port on a transition has to be declared. A link in the document may also name {subnet, place} or {subnet, transition} for an end that has no port. Fields not named here are ignored without a word (`tokens` on a place does nothing, it is `initial`; `inhibit: true` on an arc does nothing, it is `type: \"inhibitor\"`); a misspelt net_type, place kind, port kind or target, link kind or arc_merge is refused. A bundle and the flat net bundle_flatten returns are not pflow.xyz nets (simulate, fire and the other net tools cannot read them); bundle_net writes the flat net as one they can read.",
       "properties": {
        "links": {
         "items": {
@@ -122,14 +125,15 @@
       "type": "object"
      },
      "proof": {
-      "type": "object",
-      "description": "the record pflow_bundle_prove returned"
+      "description": "the record bundle_prove returned, whole (type \"CompositionProof\")",
+      "type": "object"
      }
     },
     "required": [
      "bundle",
      "proof"
-    ]
+    ],
+    "type": "object"
    }
   }
  ]

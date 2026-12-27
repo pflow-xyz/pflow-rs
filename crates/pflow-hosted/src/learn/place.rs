@@ -43,6 +43,8 @@ struct Persona {
     entry: String,
     path: String,
     words: String,
+    /// The depth it opens at when the person named none.
+    level: Option<String>,
     example: Option<String>,
     note: Option<String>,
 }
@@ -168,6 +170,7 @@ impl Table {
             persona: self.tie.clone(),
             ..Default::default()
         };
+        let mut asked_depth = false;
         let mut score: BTreeMap<&str, i64> = BTreeMap::new();
         for q in &self.questions {
             let said = given.get(&q.id).and_then(|a| q.answer(a));
@@ -190,6 +193,7 @@ impl Table {
             }
             if let Some(l) = a.level.as_ref().filter(|l| !l.is_empty()) {
                 p.depth = l.clone();
+                asked_depth = said.is_some();
             }
             if let Some(t) = a.toolchain.as_ref().filter(|t| !t.is_empty()) {
                 p.toolchain = t.clone();
@@ -216,6 +220,9 @@ impl Table {
         p.words = who.words.clone();
         p.example = who.example.clone().unwrap_or_default();
         p.note = who.note.clone().unwrap_or_default();
+        if let Some(l) = who.level.as_ref().filter(|l| !asked_depth && !l.is_empty()) {
+            p.depth = l.clone();
+        }
         Ok(p)
     }
 

@@ -9,6 +9,7 @@ use std::sync::OnceLock;
 const NT: &str = include_str!("../../vendor/pflow-xyz/catalog.nt");
 
 const NS: &str = "https://ontology.pflow.xyz/ns#";
+const TERM: &str = "https://ontology.pflow.xyz/term/";
 const SKOS: &str = "http://www.w3.org/2004/02/skos/core#";
 const RDFS: &str = "http://www.w3.org/2000/01/rdf-schema#";
 const SCHEMA: &str = "https://schema.org/";
@@ -33,11 +34,12 @@ pub struct Part {
     pub seal: String,
 }
 
-/// The glossary concept a lesson teaches.
+/// A glossary concept.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Concept {
     pub iri: String,
     pub label: String,
+    /// In the copy only for one a lesson teaches.
     pub definition: String,
 }
 
@@ -80,6 +82,7 @@ pub struct Level {
 pub struct Path {
     pub id: String,
     pub label: String,
+    pub description: String,
 }
 
 /// The vendored copy, read.
@@ -91,9 +94,18 @@ pub struct Catalog {
     pub lessons: Vec<Lesson>,
     pub levels: Vec<Level>,
     pub paths: Vec<Path>,
+    /// Every glossary concept, by IRI.
+    pub concepts: Vec<Concept>,
 }
 
 impl Catalog {
+    /// A glossary concept by the last part of its IRI ("deadlock").
+    pub fn concept(&self, slug: &str) -> Option<&Concept> {
+        let iri = format!("{TERM}{slug}");
+        let i = self.concepts.binary_search_by(|c| c.iri.cmp(&iri)).ok()?;
+        self.concepts.get(i)
+    }
+
     pub fn part(&self, id: &str) -> Option<&Part> {
         self.parts.iter().find(|p| p.id == id)
     }
@@ -223,7 +235,16 @@ fn parse(nt: &str) -> Result<Catalog, String> {
     for iri in &iris {
         let types: BTreeSet<String> = r.all(iri, RDF_TYPE).iter().cloned().collect();
         let is = |class: &str| types.contains(&ns(class));
-        if is("NetPattern") {
+        if iri.starts_with(TERM) {
+            c.concepts.push(Concept {
+                label: r.one(iri, &skos("prefLabel")),
+                definition: match r.all(iri, &skos("definition")) {
+                    [d] => d.clone(),
+                    _ => String::new(),
+                },
+                iri: iri.clone(),
+            });
+        } else if is("NetPattern") {
             let net = r.one(iri, &ns("defaultInstance"));
             let mut laws: Vec<String> = r
                 .all(iri, &ns("hasInvariant"))
@@ -286,6 +307,7 @@ fn parse(nt: &str) -> Result<Catalog, String> {
             c.paths.push(Path {
                 id: r.one(iri, &skos("notation")),
                 label: r.one(iri, &label),
+                description: r.one(iri, &schema("description")),
             });
         }
     }

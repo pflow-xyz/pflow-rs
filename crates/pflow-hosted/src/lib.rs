@@ -8,7 +8,8 @@
 //! them offline. Each tool is stateless: the net (or composition) travels in
 //! the arguments, the answer travels back.
 //!
-//! [`call`] is the whole surface: plain Rust over `serde_json::Value`, tested
+//! [`call`] (and [`answer`], the same with the words the server adds around a
+//! result) is the whole surface: plain Rust over `serde_json::Value`, tested
 //! natively (`cargo test -p pflow-hosted`, including pflow-xyz's native
 //! goldens under `tests/fixtures/`); pflow-wasm's `hosted` feature exposes it
 //! to JavaScript as one function.
@@ -75,6 +76,14 @@ pub const TOOLS: &[&str] = &[
     #[cfg(feature = "learn")]
     "simulate",
 ];
+
+/// Runs one tool as pflow.xyz/mcp answers it: [`call`]'s result with what the
+/// server says around it, the same in plain words (`in_plain_words`), the terms
+/// it uses (`glossary`) and, on `info` and `edit`, the net read back.
+#[cfg(feature = "learn")]
+pub fn answer(tool: &str, args: &Value) -> Result<Value, String> {
+    learn::answer::answer(tool, args)
+}
 
 /// Runs one tool. `Err` is the tool's refusal, worded as the hosted tool's.
 pub fn call(tool: &str, args: &Value) -> Result<Value, String> {
