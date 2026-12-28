@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `sde` and `what_if` read a lone arc weight of 0 as 1, as every other tool here, the editor and pflow.xyz/mcp do; they dropped the arc.
+
 ## 0.5.0 (unreleased)
 
 The offline MCP as the adoption path: one command, and Claude publishes the pages as artifacts.
