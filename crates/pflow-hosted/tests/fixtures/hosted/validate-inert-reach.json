@@ -1,18 +1,19 @@
 {
  "answer": {
-  "errors": [
+  "info": [
    {
-    "category": "structure",
+    "category": "conservation",
     "location": [
-     "R",
      "infect"
     ],
-    "message": "Arc 5 (R → infect) has non-positive weight",
-    "severity": "error",
-    "suggestion": "Set arc weight to positive value"
-   }
-  ],
-  "info": [
+    "message": "Net does not conserve total tokens (transitions with unbalanced flow: [infect])",
+    "severity": "info"
+   },
+   {
+    "category": "conservation",
+    "message": "Found 1 conservation law(s): I + R == 1",
+    "severity": "info"
+   },
    {
     "category": "unbounded",
     "location": [
@@ -20,70 +21,52 @@
     ],
     "message": "Place 'S' is a source (only outputs, no inputs)",
     "severity": "info"
-   },
-   {
-    "category": "conservation",
-    "message": "Net conserves tokens (all transitions have balanced input/output)",
-    "severity": "info"
-   },
-   {
-    "category": "conservation",
-    "message": "Found 1 conservation law(s): I + R + S == 10",
-    "severity": "info"
    }
   ],
   "invariants": [
-   "I + R + S == 10"
+   "I + R == 1"
   ],
   "reachability": {
    "bounded": true,
    "deadlockStates": [
-    "R:1, S:9",
-    "R:10",
-    "R:2, S:8",
-    "R:3, S:7",
-    "R:4, S:6",
-    "R:5, S:5",
-    "R:6, S:4",
-    "R:7, S:3",
-    "R:8, S:2",
-    "R:9, S:1"
+    "R:1, S:9"
    ],
    "hasCycles": false,
-   "maxDepth": 19,
+   "maxDepth": 1,
    "maxTokens": {
-    "I": 10,
-    "R": 10,
+    "I": 1,
+    "R": 1,
     "S": 9
    },
-   "reachable": 65,
+   "reachable": 2,
    "terminalStates": [
-    "R:1, S:9",
-    "R:10",
-    "R:2, S:8",
-    "R:3, S:7",
-    "R:4, S:6",
-    "R:5, S:5",
-    "R:6, S:4",
-    "R:7, S:3",
-    "R:8, S:2",
-    "R:9, S:1"
+    "R:1, S:9"
    ],
    "truncated": false
   },
   "summary": {
    "arcs": 6,
-   "conserved": true,
-   "errors": 1,
+   "conserved": false,
+   "errors": 0,
    "places": 3,
    "transitions": 2,
-   "warnings": 0
+   "warnings": 1
   },
-  "valid": false,
+  "valid": true,
   "warnings": [
    {
+    "category": "deadlock",
+    "location": [
+     "infect",
+     "R"
+    ],
+    "message": "Transition 'infect' cannot fire with initial marking (insufficient tokens in: [R])",
+    "severity": "warning",
+    "suggestion": "Increase initial tokens in input places or adjust arc weights"
+   },
+   {
     "category": "reachability",
-    "message": "Found 10 deadlock states (terminal states that are not goal states)",
+    "message": "Found 1 deadlock states (terminal states that are not goal states)",
     "severity": "warning",
     "suggestion": "Review model structure to ensure all terminal states are valid end states"
    }

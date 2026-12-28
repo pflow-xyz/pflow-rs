@@ -20,6 +20,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
+use super::guards;
 use crate::net::{expand, model_of, net_arg, petri_net};
 
 const LIBRARY: &str = "pflow-lean v0.2.0 (PflowLean.Core, no Mathlib)";
@@ -365,6 +366,9 @@ fn by_witness(n: &Net, space: &Space, l: &Linear, expr: &str) -> Option<(String,
 /// Hosted `pflow_lean` on a server without a Lean kernel, for one `invariant`.
 pub(crate) fn run(args: &Value) -> Result<Value, String> {
     let doc = net_arg(args)?;
+    if guards::refusal(&doc).is_some() {
+        return Err(REFUSED.into());
+    }
     let name = doc.get("name").and_then(Value::as_str).unwrap_or("");
     let property = match args["properties"].as_array().map(Vec::as_slice) {
         Some([p]) if p["kind"] == "invariant" => p,
@@ -461,6 +465,18 @@ mod tests {
         assert_eq!(kept_certificate(&format!("{source}\n")), None);
     }
 
+    /// A lone weight 0 is 1 in the file too (pflow-xyz `internal/leancert/net.go`).
+    #[test]
+    fn a_weight_of_zero_is_written_as_one() {
+        let file = |w: Value| {
+            let mut n = supply();
+            n["arcs"][0]["weight"] = json!([w]);
+            let out = lean(n, "invariant", "alice + bob + carol == total_supply").unwrap();
+            out["lean_source"].clone()
+        };
+        assert_eq!(file(json!(0)), file(json!(1)));
+    }
+
     /// What it cannot write it refuses; it never answers for another shape.
     #[test]
     fn anything_else_is_refused() {
@@ -469,7 +485,26 @@ mod tests {
             n["places"]["alice"]["capacity"] = json!([9]);
             n
         };
+        let guarded = {
+            let mut n = supply();
+            n["transitions"]["alice_pays_bob"]["guard"] = json!("amount <= balance");
+            n
+        };
+        // pflow-xyz #168: a lone 0 on an inhibitor is 1, so the arc is there,
+        // and a file without it would be about another net
+        let inhibited = {
+            let mut n = supply();
+            let arcs = n["arcs"].as_array_mut().unwrap();
+            arcs.push(json!({"source": "bob", "target": "alice_pays_bob", "weight": [0], "inhibitTransition": true}));
+            n
+        };
         for (net, kind, expr) in [
+            (guarded, "invariant", "alice + bob + carol == total_supply"),
+            (
+                inhibited,
+                "invariant",
+                "alice + bob + carol == total_supply",
+            ),
             (supply(), "deadlock-free", ""),
             (supply(), "invariant", "alice != 5"),
             (supply(), "invariant", "nobody == 0"),

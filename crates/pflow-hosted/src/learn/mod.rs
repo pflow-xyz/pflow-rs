@@ -8,7 +8,7 @@
 //! Everything a person reads is data vendored from pflow-xyz under
 //! `vendor/pflow-xyz/` and held by `pflow-xyz-tutorial.lock`: the ontology's
 //! part, lesson and glossary terms (`catalog.nt`), the catalog and its nets,
-//! the placement table, the plain-words table (`plain-answers.json`) and the
+//! what pflow offers (`status.json`, for [`guards`]), the placement table, the plain-words table (`plain-answers.json`) and the
 //! lessons' wording (`tutorial_lessons.json`, which a pflow-xyz test writes
 //! from the server's own Go tables and refuses when it is stale). Nothing here is a second copy to edit: change it in pflow-xyz
 //! and sync. What is code here is the mechanism, and the server's sentences
@@ -21,6 +21,7 @@
 pub(crate) mod answer;
 pub(crate) mod catalog;
 pub(crate) mod engines;
+pub(crate) mod guards;
 pub(crate) mod lean;
 pub mod ontology;
 pub mod place;

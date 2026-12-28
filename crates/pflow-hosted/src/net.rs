@@ -312,13 +312,13 @@ pub(crate) fn start_marking(expanded: &PetriNet) -> BTreeMap<String, i64> {
         .collect()
 }
 
-/// The sum of an arc's weight as the server's go-pflow computes it: 1 when no
-/// weight is declared, and 0 for a lone 0. `Arc::weight_sum` (and go-pflow's
-/// `GetWeightSum`, since 2026-12-26) reads that lone 0 as 1; pflow.xyz/mcp does
-/// not until its go.mod takes that change. The goldens are its recorded
-/// answers, so this follows it: when they are re-recorded, this function goes.
+/// The sum of an arc's weight, 1 when none is declared or it is a lone 0, as
+/// pflow.xyz/mcp reads it since go-pflow v0.37.0. The CID-checked engine, built
+/// without `learn`, is recorded reading that 0 as 0; this goes when it is next.
 pub(crate) fn served_weight_sum(arc: &pflow_core::Arc) -> f64 {
-    if arc.weight.is_empty() {
+    if cfg!(feature = "learn") {
+        arc.weight_sum()
+    } else if arc.weight.is_empty() {
         1.0
     } else {
         arc.weight.iter().sum()

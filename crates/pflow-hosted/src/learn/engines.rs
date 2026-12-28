@@ -124,7 +124,7 @@ const KINDS: &str = "deadlock-free, bounded, live, l4-live, terminating, conserv
 /// search carries and the hosted refusal of a kind there is none of (go-pflow
 /// answers such a property "unknown", which reads like a search that stopped).
 pub(crate) fn verify(args: &Value) -> Result<Value, String> {
-    let mut out = crate::verify::run(args).map_err(|e| {
+    let mut out = crate::call("verify", args).map_err(|e| {
         if e.starts_with("properties: a non-empty list") {
             format!("properties: a non-empty list of {{kind, …}}; the kinds are {KINDS}")
         } else {
@@ -138,6 +138,15 @@ pub(crate) fn verify(args: &Value) -> Result<Value, String> {
                 "properties[{i}].kind: {} is not a property kind; the kinds are {KINDS}",
                 quote(kind)
             ));
+        }
+    }
+    // go-pflow writes an L4 witness at the start as an empty trace, not null
+    for v in out["verdicts"].as_array_mut().into_iter().flatten() {
+        if v["property"]["kind"] == "l4-live"
+            && v["counterexample"].is_object()
+            && v["counterexample"]["trace"].is_null()
+        {
+            v["counterexample"]["trace"] = json!([]);
         }
     }
     if out["truncated"] == true && out["unknown"].as_u64().unwrap_or(0) > 0 {
@@ -350,6 +359,9 @@ pub(crate) fn simulate(args: &Value) -> Result<Value, String> {
     if gated {
         return Err("simulate: this net has a gate (a read arc, an inhibitor or a capacity a step can reach), which a continuous run cannot express: use the stochastic tool on the loaded net".into());
     }
+    // go-pflow's ODE runs each colour as a place of its own and answers with
+    // their sums; pflow-solver's reads a coloured net's totals.
+    let (net, colors) = expand(&net);
     let start = net.set_state(None);
     let all = net.set_rates(Some(&rates));
     let problem =
@@ -357,8 +369,21 @@ pub(crate) fn simulate(args: &Value) -> Result<Value, String> {
     let sol = ode::solve(&problem, &methods::tsit5(), &ode::Options::default_opts());
     let times: Vec<f64> = (0..n).map(|i| t_end * i as f64 / (n - 1) as f64).collect();
     let (mut finals, mut series) = (Map::new(), Map::new());
-    for p in &sol.state_labels {
-        let ys = sol.get_variable(p);
+    let places: BTreeMap<String, Vec<String>> = match colors {
+        Some(cm) => cm.expanded.into_iter().collect(),
+        None => sol
+            .state_labels
+            .iter()
+            .map(|p| (p.clone(), vec![p.clone()]))
+            .collect(),
+    };
+    for (p, parts) in &places {
+        let mut ys = vec![0.0; sol.t.len()];
+        for part in parts {
+            for (y, v) in ys.iter_mut().zip(sol.get_variable(part)) {
+                *y += v;
+            }
+        }
         let vals: Vec<Value> = times
             .iter()
             .map(|&t| go_f64(interpolate(&sol.t, &ys, t)))

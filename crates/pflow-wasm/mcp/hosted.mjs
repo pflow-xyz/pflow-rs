@@ -43,6 +43,11 @@ function zodOf(p = {}) {
   return p.description ? t.describe(p.description) : t;
 }
 
+/** A refusal of a guarded net from a reader with no hosted twin (load_net, an
+ *  array-shape net), with the next step the hosted tools' refusals carry. */
+export const guardNext = (e, hosted) => (/: guards are not (supported|evaluated)/.test(e?.message ?? e)
+  ? new Error(`${e?.message ?? e}. ${hosted('guard_next', {})}`) : e);
+
 /** The pflow.xyz JSON-LD a `net` argument names: an object as is, a string a
  *  loaded net's (load_net writes every loaded net in that form). */
 export function resolveNet(value, { jsonld, last, hosted }) {
@@ -68,7 +73,7 @@ export function resolveNet(value, { jsonld, last, hosted }) {
     if (!hosted) throw new Error('net: an array-shape net needs load_net first here');
     let conv;
     try { conv = hosted('net_to_jsonld', { model: value, name: value.name ?? 'net', cid: false }); }
-    catch (e) { throw new Error(`net: the array-shape net could not be read: ${e?.message ?? e}`); }
+    catch (e) { throw guardNext(new Error(`net: the array-shape net could not be read: ${e?.message ?? e}`), hosted); }
     // Not expressible as a pflow.xyz document (a flattened composite's
     // constraints, data places): the engine's own refusal names the right tool.
     if (!conv?.net) return value;

@@ -552,9 +552,9 @@ impl WbNet {
     }
 }
 
-/// Native's `sim::executable`: an arc whose weights are all zero moves and
-/// tests nothing in pflow.xyz, but the engines read weight 0 as "unset" (1),
-/// so it is dropped. Inhibitor arcs are kept as written.
+/// Native's `sim::executable`: an arc whose weights are all zero is dropped
+/// before an engine reads it as "unset" (1); inhibitors are kept. Not the decided
+/// reading, but the hosted `sde` and `what_if` still do it (docs/net-schema.md).
 fn executable(doc: &Map<String, Value>) -> Map<String, Value> {
     let inert = |a: &Value| -> bool {
         let Some(m) = a.as_object() else {

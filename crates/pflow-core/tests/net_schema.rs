@@ -435,6 +435,10 @@ const EXPECT_INVALID: &[(&str, &str)] = &[
         "a bare scalar weight, the legacy form readers still accept",
     ),
     (
+        "crates/pflow-hosted/tests/fixtures/nets/agreement/guard-not-text.jsonld",
+        "a guard that is a number, for the refusal pflow.xyz/mcp gives it",
+    ),
+    (
         "crates/pflow-hosted/tests/fixtures/nets/local/edge.json",
         "malformed numbers, for the hosted tools' refusals",
     ),
