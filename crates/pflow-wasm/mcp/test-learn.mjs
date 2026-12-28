@@ -207,7 +207,7 @@ const bare = ({ in_plain_words: _w, glossary: _g, ...value }) => value;
   const unknown = [];
   for (const iri of named) if ((await call('ontology_describe', { term: iri })).value?.label == null) unknown.push(iri);
   assert.ok(named.size > 30, `${named.size} terms`);
-  assert.deepEqual(unknown, [], 'the ontology snapshot is older than the lessons: build from ontology 0.10.0 or newer');
+  assert.deepEqual(unknown, [], 'the ontology snapshot is older than the lessons: build from ontology 0.11.0 or newer');
   step(`the ${named.size} ontology terms the answers name are all in the bundled snapshot`);
 }
 
