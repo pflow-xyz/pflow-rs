@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-28)
 
 The offline MCP as the adoption path: one command, and Claude publishes the pages as artifacts.
 
