@@ -10,7 +10,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildPage, readMeta } from './pages.mjs';
-import { register as registerHosted, PLAIN, VOCABULARY, reachabilityGuarded, resolveNet, runGuarded, sequenceArg, timedOutReachability, timeoutArg, withMarking, DEFAULT_TIMEOUT_MS } from './hosted.mjs';
+import { register as registerHosted, guardNext, PLAIN, VOCABULARY, reachabilityGuarded, resolveNet, runGuarded, sequenceArg, timedOutReachability, timeoutArg, withMarking, DEFAULT_TIMEOUT_MS } from './hosted.mjs';
 import { prompt } from './learn.mjs';
 import { viewIds } from './views/index.mjs';
 import { tmpdir } from 'node:os';
@@ -136,8 +136,8 @@ const snapshot = (net) => ({
 function loadNet({ model, name, cid, published }) {
   const obj = typeof model === 'string' ? JSON.parse(model) : model;
   const key = name ?? obj?.name ?? 'net';
-  const net = new Net(model);
-  let conv;
+  let net, conv;
+  try { net = new Net(model); } catch (e) { throw guardNext(e, hosted); }
   try {
     conv = hosted('net_to_jsonld', cid === undefined ? { model: obj, name: key } : { model: obj, name: key, cid });
   } catch (e) { net.free?.(); throw e; }

@@ -39,3 +39,10 @@ and a read arc, a dangling arc), `pump.json` (an unbounded net), `flat.json`
 (the flat net `pflow_bundle_flatten` returns, which the net tools refuse),
 `plan.json` (a `SearchPlan`) and `bare.json` (a composition that is a bare
 wrapper around one net).
+
+`agreement/` holds `weight-zero-*.jsonld` and `guard*.jsonld`, for `make wasm-mcp-crosscheck-tools`:
+an arc weight of 0 on every kind of arc (open, and shut by its inhibitor), on flow
+arcs alone, and in nets of two colours; and a guard, an empty one and one that is
+not text. The two-colour ones are the firing vectors of
+`crates/pflow-core/tests/fixtures/net-schema/cases.json`; the others are the nets of
+pflow-xyz's `cmd/webserver/mcp_editor_agreement_test.go` at `4cefa9c`, written out.

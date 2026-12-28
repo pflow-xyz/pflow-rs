@@ -1,0 +1,64 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "name": "weight 0 on every kind of arc, inhibited",
+  "places": {
+    "p": {
+      "initial": [
+        2
+      ]
+    },
+    "q": {
+      "initial": [
+        0
+      ]
+    },
+    "r": {
+      "initial": [
+        1
+      ]
+    },
+    "b": {
+      "initial": [
+        1
+      ]
+    }
+  },
+  "transitions": {
+    "go": {}
+  },
+  "arcs": [
+    {
+      "source": "p",
+      "target": "go",
+      "weight": [
+        0
+      ],
+      "inhibitTransition": false
+    },
+    {
+      "source": "go",
+      "target": "q",
+      "weight": [
+        0
+      ],
+      "inhibitTransition": false
+    },
+    {
+      "source": "go",
+      "target": "r",
+      "weight": [
+        0
+      ],
+      "inhibitTransition": true
+    },
+    {
+      "source": "b",
+      "target": "go",
+      "weight": [
+        0
+      ],
+      "inhibitTransition": true
+    }
+  ]
+}

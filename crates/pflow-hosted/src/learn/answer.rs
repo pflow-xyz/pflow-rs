@@ -11,7 +11,7 @@
 use serde_json::{json, Map, Value};
 
 use super::plain::{self, Ask, Law, Search, Vocabulary, Words};
-use super::{engines, ontology, readback};
+use super::{engines, guards, ontology, readback};
 use crate::bundle::text::json as go_json;
 use crate::net::net_arg;
 
@@ -93,6 +93,11 @@ pub(crate) fn answer(tool: &str, args: &Value) -> Result<Value, String> {
             &vocab,
             args["answer"].clone(),
         ));
+    }
+    // Not a tool either: where a model with guards goes, for the refusals of the
+    // package's own tools (`load_net`), which read a net without this crate.
+    if tool == "guard_next" {
+        return Ok(guards::token_model_next().into());
     }
     // a vocabulary that cannot be read is refused before the tool runs
     let vocab = vocabulary(tool, args)?;
@@ -229,7 +234,7 @@ fn glossary(tool: &str, args: &Value, out: &Value) -> Option<Value> {
 
 /// `info`, with the net read back when it is asked for.
 fn info(args: &Value, vocab: &Option<Vocabulary>) -> Result<Value, String> {
-    let mut out = crate::info::run(args)?;
+    let mut out = crate::call("info", args)?;
     let asked = match args.get("read_back") {
         None => false,
         Some(v) => v.as_bool().ok_or("read_back: true or false")?,
@@ -273,8 +278,11 @@ fn info(args: &Value, vocab: &Option<Vocabulary>) -> Result<Value, String> {
 
 /// `edit`, with what the net now says.
 fn edit(args: &Value) -> Result<Value, String> {
-    let mut out = crate::edit::edit(args)?;
-    let doc: Option<Map<String, Value>> = net_arg(&json!({"net": out["net"]})).ok();
+    let mut out = crate::call("edit", args)?;
+    // a net the engines refuse has nothing to say, as on the server
+    let doc: Option<Map<String, Value>> = net_arg(&json!({"net": out["net"]}))
+        .ok()
+        .filter(|doc| guards::refusal(doc).is_none());
     if let Some(rb) = doc.and_then(|doc| readback::read(&doc, &readback::Options::default()).ok()) {
         add_read_back(&mut out, rb);
     }

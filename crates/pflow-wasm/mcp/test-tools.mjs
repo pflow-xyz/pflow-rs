@@ -220,6 +220,22 @@ for (const [file, re] of [['guard', /guard/], ['stages', /stage/], ['schedule', 
   check('huge initial marking loads', !r.err, r.text);
   r = await call('reachability', { net: 'huge', max_states: 50 });
   check('...and reachability on it terminates within the budget', !r.err && r.json?.complete === false, r.text);
+  // a guard is refused with the path that evaluates one, whichever way the net comes in
+  const guard = JSON.parse(readFileSync(join(corpusDir, 'refused', 'guard.json'), 'utf8'));
+  const { paths } = JSON.parse(readFileSync(join(corpusDir, '..', '..', '..', 'pflow-hosted', 'vendor', 'pflow-xyz', 'status.json'), 'utf8'));
+  const path = paths.find((p) => p.id === 'contracts').text;
+  const guarded = { '@context': 'https://pflow.xyz/schema', '@type': 'PetriNet', places: { p: { initial: [1] }, q: { initial: [0] } }, transitions: { go: { guard: 'amount <= balance' } }, arcs: [{ source: 'p', target: 'go' }, { source: 'go', target: 'q' }] };
+  for (const [name, args] of [['load_net', { model: guard }], ['load_net', { model: guarded }], ['reachability', { net: guard }], ['reachability', { net: guarded }],
+    ['fire', { net: guarded, sequence: ['go'] }], ['simulate', { net: guarded, t_end: 1 }], ['info', { net: guarded }], ['validate', { net: guarded }], ['verify', { net: guarded, properties: [{ kind: 'bounded' }] }],
+    ['invariants', { net: guarded }], ['incidence', { net: guarded }], ['sde', { net: guarded }], ['what_if', { net: guarded, place: 'p' }]]) {
+    r = await call(name, args);
+    check(`${name} of a net with a guard (${args.net === guard || args.model === guard ? 'array shape' : 'JSON-LD'}) names the transition and the next step`,
+      r.err && /transition "(t|go)"/.test(r.text) && /can be written as an arc weight/.test(r.text) && r.text.endsWith(path), r.text);
+  }
+  r = await call('edit', { net: guarded, ops: [{ op: 'set_label', id: 'go', label: 'pay' }] });
+  check('edit gives a guarded net back, with the next step in its warning and nothing read from it', !r.err && r.json?.warning?.endsWith(path) && !('read_back' in r.json), r.text);
+  r = await call('cid', { net: guarded });
+  check('cid still takes a guarded net', !r.err && /^z4EBG9j/.test(r.json?.cid), r.text);
   // refusing guard must not leave a half-loaded net
   const before = (await call('list_nets')).json.nets.length;
   await call('load_net', { model: JSON.parse(readFileSync(join(corpusDir, 'refused', 'guard.json'), 'utf8')), name: 'g' });

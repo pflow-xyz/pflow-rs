@@ -87,6 +87,23 @@ r = await call('artifact_html', { net: 'coffee', views: ['play', 'nope'], path: 
 assert.ok(r.error && /unknown view "nope"/.test(r.text) && /known views: play/.test(r.text), r.text);
 ok('unknown view refused with the known ones');
 
+// a lone arc weight of 0 is 1 in the page too, on flow, read and inhibitor arcs
+{
+  const written = async (w) => {
+    const arc = (source, target, inhibitTransition = false) => ({ source, target, weight: [w], inhibitTransition });
+    const model = { '@context': 'https://pflow.xyz/schema', '@type': 'PetriNet', name: 'zero',
+      places: { p: { initial: [2] }, q: { initial: [0] }, r: { initial: [1] }, b: { initial: [0] } }, transitions: { go: {} },
+      arcs: [arc('p', 'go'), arc('go', 'q'), arc('go', 'r', true), arc('b', 'go', true)] };
+    const l = await call('load_net', { model, name: 'zero' });
+    assert.deepEqual(l.json?.enabled, ['go'], l.text);
+    const a = await call('artifact_html', { net: 'zero', views: ['play', 'analysis', 'proof'], path: out });
+    assert.ok(!a.error, a.text);
+    return readFileSync(out, 'utf8').replaceAll(l.json.cid, 'CID').replace(/"weight":\s*\[\s*[01]\s*\]/g, '"weight":W');
+  };
+  assert.ok((await written(0)) === (await written(1)), 'the page of a net written with weight 0 is the page of the net written with 1');
+}
+ok('a lone weight of 0 is 1 in the page, its analysis and its proofs');
+
 // a net with no CID says so
 const places = Array.from({ length: 60 }, (_, i) => ({ id: `p${i}`, initial: i === 0 ? 1 : 0 }));
 const big = { name: 'big', places, transitions: places.slice(1).map((p) => ({ id: `t${p.id}` })),

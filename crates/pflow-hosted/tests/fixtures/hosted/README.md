@@ -4,6 +4,14 @@ Answers of the hosted server, `https://pflow.xyz/mcp` (unauthenticated JSON-RPC
 `tools/call`), captured 2026-11-02. The server was then at pflow-xyz
 `origin/main` `5b91835`, which includes `2e57057` (net-shape refusals).
 
+`validate-edge`, `validate-edge-reach` and `validate-inert-reach` were taken
+again on 2026-12-27 from a server built from pflow-xyz `4cefa9c` and run
+locally: since its pull request #168 (go-pflow v0.37.0) an arc of weight 0 moves
+1, so it is no error, and `inert.jsonld` needs a recovered person to infect
+anybody. All 82 were replayed against that server; the other seven that differ
+do so for older upstream changes (`verify`'s `bounded` from declared capacities,
+its refusal of an unknown kind, an SVG) and are left as they are.
+
 Each file is `<tool>-<fixture>[-<variant>].json`:
 
 ```json

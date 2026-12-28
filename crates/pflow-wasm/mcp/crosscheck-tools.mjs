@@ -6,7 +6,7 @@
 // pflow-native's goldens.
 //   node crates/pflow-wasm/mcp/crosscheck-tools.mjs <built pflow-mcp dir> [nets dir] [endpoint]
 import { isDeepStrictEqual } from 'node:util';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -34,6 +34,7 @@ const CALLS = {
   verify: [{ properties: PROPERTIES }, { properties: PROPERTIES, vocabulary: 'net' }, { properties: PROPERTIES, max_states: 3 }, { properties: [{ kind: 'nope' }] }],
   export: [{ format: 'json' }],
   sde: [{ runs: 3, seed: 5, points: 11 }],
+  simulate: [{ t_end: 1, points: 5 }],
 };
 
 const client = new Client({ name: 'crosscheck', version: '0' });
@@ -51,14 +52,19 @@ const canon = (name, a) => {
     for (const k of ['p_invariants', 't_invariants']) if (v[k] === null) v[k] = [];
     return { ...a, value: v };
   }
+  // each engine names itself, and the two solvers' last digits differ
+  if (name === 'simulate') return { ...a, value: JSON.parse(JSON.stringify(a.value, (_, x) => (typeof x === 'number' ? Number(x.toPrecision(9)) : x)).replace('ode (go-pflow', 'ode (pflow-rs')) };
+  if (name === 'edit' && a.value.warning) return { ...a, value: { ...a.value, warning: a.value.warning.replace('go-pflow', 'pflow-rs') } };
   if (name !== 'validate') return a;
   const v = { ...a.value };
   for (const k of ['errors', 'warnings', 'info']) if (Array.isArray(v[k])) v[k] = v[k].map(stable).sort();
   return { ...a, value: v };
 };
 // Documented differences (crates/pflow-hosted): a composition's CID is not
-// computed locally (cid refuses, export leaves cid out).
-const documented = (name, f) => /^bundle-/.test(f) && (name === 'cid' || name === 'export');
+// computed locally (cid refuses, export leaves cid out); and a net with a gate is
+// refused by simulate, where the hosted tool switches engine.
+const documented = (name, f, l) => (/^bundle-/.test(f) && (name === 'cid' || name === 'export'))
+  || (name === 'simulate' && l.error && /this net has a gate/.test(l.value));
 const answer = (r) => {
   if (r.isError) return { error: true, value: r.content[0].text };
   // the record names the server that answered, so it differs; its shape is test-learn.mjs's
@@ -99,16 +105,21 @@ const differs = (h, l, path = '') => {
 };
 
 let failed = 0, passed = 0;
-// golden.json there is the CID contract, not a net.
-for (const f of readdirSync(netsDir).filter((f) => /\.json(ld)?$/.test(f) && f !== 'golden.json').sort()) {
+// golden.json there is the CID contract, not a net; agreement/ has a weight of 0 and a guard.
+const files = ['', 'agreement/'].flatMap((d) => (existsSync(join(netsDir, d)) ? readdirSync(join(netsDir, d)).map((f) => d + f) : []));
+for (const f of files.filter((f) => /\.json(ld)?$/.test(f) && f !== 'golden.json').sort()) {
   const net = JSON.parse(readFileSync(join(netsDir, f), 'utf8'));
   for (const [name, variants] of Object.entries(CALLS)) {
     for (const extra of variants) {
       const args = forNet(net, extra);
       const [h, l] = await Promise.all([hosted(name, args), local(name, args)]);
       const label = `${name}${Object.keys(extra).length ? ' ' + JSON.stringify(extra) : ''} on ${f}`;
+      // Refusals are not compared word for word, but for a guard's: its next step is the hosted text.
+      if (h.error && l.error && /guard/.test(h.value) && h.value.replace('go-pflow', 'pflow-rs') !== l.value) {
+        failed++; console.log(`DIFF ${label}\n${differs(h.value, l.value).join('\n')}`); continue;
+      }
       if (h.error && l.error) { passed++; console.log(`ok   ${label}: both refuse`); continue; }
-      if (documented(name, f)) { console.log(`skip ${label}: documented difference`); continue; }
+      if (documented(name, f, l)) { console.log(`skip ${label}: documented difference`); continue; }
       if (isDeepStrictEqual(canon(name, h), canon(name, l))) { passed++; console.log(`ok   ${label}`); continue; }
       failed++;
       console.log(`DIFF ${label}\n${differs(canon(name, h).value, canon(name, l).value).slice(0, 4).join('\n')}`);

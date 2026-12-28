@@ -20,16 +20,6 @@
     "suggestion": "Reduce initial tokens or increase capacity"
    },
    {
-    "category": "structure",
-    "location": [
-     "a",
-     "t"
-    ],
-    "message": "Arc 0 (a → t) has non-positive weight",
-    "severity": "error",
-    "suggestion": "Set arc weight to positive value"
-   },
-   {
     "category": "unbounded",
     "location": [
      "b.c0"
@@ -100,7 +90,7 @@
   "summary": {
    "arcs": 6,
    "conserved": false,
-   "errors": 5,
+   "errors": 4,
    "places": 10,
    "transitions": 3,
    "warnings": 11

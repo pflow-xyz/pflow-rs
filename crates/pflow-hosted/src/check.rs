@@ -1,8 +1,8 @@
 //! `check`: hosted `pflow_check` (`mcpCheck`). The server's JSON-LD sanity
 //! check (`validateJSONLD`: an `@context`, nesting at most 50 deep, no control
-//! characters in keys) plus the size go-pflow's reader sees. go-pflow's
-//! `parser.FromJSON` refuses only a non-object, which `net` can never be here,
-//! so `parse` is never set, as on the hosted server.
+//! characters in keys) plus the size go-pflow's reader sees. That reader
+//! refuses a non-object, which `net` can never be here, and a guard, which
+//! `learn::guards` answers with `parse`, as the hosted server does.
 
 use serde_json::{json, Map, Value};
 

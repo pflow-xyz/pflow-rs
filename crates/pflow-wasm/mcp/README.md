@@ -207,9 +207,9 @@ with `unknown` after a stopped search, or name the search as its method, where t
 proves it from the capacities; `state_budget_note` names the engines you can run yourself, as
 the hosted note does, and this server's ceiling; `tour` refuses `deliver: "page"` (there is no linked page) and
 says what to do instead; `simulate` refuses a net with a gate (a read arc, an inhibitor, a
-reachable capacity) and names `stochastic`, where the hosted tool switches engine; an arc
-of weight 0 moves 1 in `simulate`, as the net schema says, where the hosted tool still moves 0;
-`edit` warns when the net it returns has a guard, which the engines here do not run. Not
+reachable capacity) and names `stochastic`, where the hosted tool switches engine. A lone arc
+weight of 0 is read as 1 and a net with a guard is refused, both as the hosted tools do;
+`sde` and `what_if` still drop a flow arc of weight 0 instead, also as the hosted ones do. Not
 ported: `ssa` (the local `stochastic` covers it on loaded nets), `lean` and `lean_status` (the
 `lean` lesson has its own), `rewrite`, `rate_scan`, `optimize`,
 `game_value`, `game_move`, `save`, `links`, `canvas`.
