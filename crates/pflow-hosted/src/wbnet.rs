@@ -373,8 +373,7 @@ impl WbNet {
     }
 
     pub fn new(doc: Map<String, Value>) -> Result<Self, String> {
-        let raw = serde_json::to_vec(&Value::Object(executable(&doc)))
-            .map_err(|e| format!("cannot read the net: {e}"))?;
+        let raw = serde_json::to_vec(&doc).map_err(|e| format!("cannot read the net: {e}"))?;
         let (model, colors) = pflow_parser::model_from_json(&raw)
             .map_err(|e| format!("pflow-rs cannot read the net: {e}"))?;
         let short = colors
@@ -550,32 +549,6 @@ impl WbNet {
             })
             .collect()
     }
-}
-
-/// Native's `sim::executable`: an arc whose weights are all zero is dropped
-/// before an engine reads it as "unset" (1); inhibitors are kept. Not the decided
-/// reading, but the hosted `sde` and `what_if` still do it (docs/net-schema.md).
-fn executable(doc: &Map<String, Value>) -> Map<String, Value> {
-    let inert = |a: &Value| -> bool {
-        let Some(m) = a.as_object() else {
-            return false;
-        };
-        if m.get("inhibitTransition") == Some(&Value::Bool(true)) {
-            return false;
-        }
-        match m.get("weight") {
-            Some(Value::Number(w)) => w.as_f64() == Some(0.0),
-            Some(Value::Array(w)) => {
-                !w.is_empty() && w.iter().all(|x| x.as_f64().unwrap_or(0.0) == 0.0)
-            }
-            _ => false,
-        }
-    };
-    let mut out = doc.clone();
-    if let Some(Value::Array(arcs)) = out.get_mut("arcs") {
-        arcs.retain(|a| !inert(a));
-    }
-    out
 }
 
 /// Each transition's `rate` from the editor's format (a finite number ≥ 0).

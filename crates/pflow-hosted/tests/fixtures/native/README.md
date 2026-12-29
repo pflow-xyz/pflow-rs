@@ -4,8 +4,8 @@ Two extracts of pflow-xyz's `parity/native/mcp_goldens.json`, one per tool famil
 
 ## Workbench tools (`sde`, `what_if`)
 
-`workbench_goldens.json` is the `pflow_sde` and `pflow_what_if` subset (16
-cases each, 32 in all) of pflow-xyz's `parity/native/mcp_goldens.json`, the
+`workbench_goldens.json` is the `pflow_sde` and `pflow_what_if` subset (18
+cases each, 36 in all) of pflow-xyz's `parity/native/mcp_goldens.json`, the
 answers pflow-native gives to each hosted /mcp call. The cases are copied
 verbatim (same objects, same doubles); only the other tools' cases and the
 `compositions` block are left out. `tests/workbench_parity.rs` replays them
@@ -16,9 +16,9 @@ through `pflow_hosted::call` with the comparison rules of pflow-xyz's
 |---|---|
 | source repo | `~/Workspace/pflow-xyz` (github.com/pflow-xyz/pflow-xyz) |
 | source file | `parity/native/mcp_goldens.json` |
-| pflow-xyz commit | `25647767ce7052606bc274f42b42604686a3b15c` |
-| sha256 of `mcp_goldens.json` | `d2bb2577a8a45b3471eb4f1f3a8ccbb9d7e2713695fb1fcc323f49bdf58eca5e` |
-| generated from pflow-native | `d0f4a477c0e0e2c861363b7b4c53bc9388b82d84` (its `pflow_native` field) |
+| pflow-xyz commit | `33c9e1c8fbabb81d11950d355f7be9f3df6b8f52` |
+| sha256 of `mcp_goldens.json` | `56338fa866bc78b2c58e34b8aff87b1c8d7ead34bfbea1c8d03ce7d8e25167e5` |
+| generated from pflow-native | `f0d9eab3f5175b9d51400f218700624ab278c123` (its `pflow_native` field) |
 
 `nets/` holds byte-identical copies of the fixtures the cases name. A case's
 `fixture` is its path under pflow-xyz's `parity/`; the copy is
@@ -29,6 +29,8 @@ through `pflow_hosted::call` with the comparison rules of pflow-xyz's
 | `native/fixtures/sir.jsonld` | `f43a06f99555da97e7d932edee84fe9b0009a5179c8813f812781907ae9bbe56` |
 | `native/fixtures/colored.jsonld` | `5cd4e105a99a1c7a384388dd47869cef1e029aede735cf56610356c0d00b4a86` |
 | `native/fixtures/inert.jsonld` | `f64bf88a6b2bf8922f5ebbf81de7db4b82577e93942ac5f5efef7045c56743b0` |
+| `native/fixtures/weight-zero.jsonld` | `3bce9f1bc91295ac9bd26420eef27b1f053629e6db0b9ca5e25d98f1baf36f8a` |
+| `native/fixtures/weight-zero-gates.jsonld` | `6f77de36bba3e319c8c673f2cae43667825b8d86c8f960f4f1663664cf5d24d9` |
 | `native/fixtures/gated.jsonld` | `29e85d111181897ce76c2c22fc9fde768318cdd2db552d3bc96a02c6cfbaf426` |
 | `native/fixtures/explode.jsonld` | `408da6dd4aff510a8b40681e2c5f1734fba3f1f134ae6b070ccf7fb93417bc6c` |
 | `fixtures/knapsack.jsonld` | `7ceb53638f892c798febfd00faeef0fd9e64713618a75f852aa99ba3871509c3` |

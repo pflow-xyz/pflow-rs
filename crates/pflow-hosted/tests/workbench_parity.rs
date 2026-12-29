@@ -43,7 +43,7 @@ fn local(tool: &str) -> &str {
 fn workbench_matches_native() {
     let golden = load(&fixtures().join("workbench_goldens.json"));
     let cases = golden["cases"].as_array().expect("cases");
-    assert_eq!(cases.len(), 32, "16 pflow_sde and 16 pflow_what_if cases");
+    assert_eq!(cases.len(), 36, "18 pflow_sde and 18 pflow_what_if cases");
     let mut failures = vec![];
     let mut answered = std::collections::BTreeSet::new();
     let (mut refusals, mut answers) = (0, 0);
@@ -105,7 +105,7 @@ fn workbench_matches_native() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
-    assert_eq!((answers, refusals), (22, 10), "every case replayed");
+    assert_eq!((answers, refusals), (25, 11), "every case replayed");
 }
 
 /// Integers exact, a number with a fraction within `tol` relative (exact

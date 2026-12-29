@@ -186,16 +186,35 @@ fn simulate_runs_each_colour_by_itself() {
     }
 }
 
-/// Not yet, here as on the server: `sde` and `what_if` drop an all-zero flow
-/// arc before the engine sees it (pflow-xyz `executableDoc`, held to
-/// pflow-native). When the server stops, this fails and the README changes.
+/// `sde` and `what_if` read a lone 0 as 1 too, as the server does since it
+/// stopped dropping the arc (pflow-xyz `executableDoc`, gone with pflow-native
+/// f0d9eab): the answers are those of the net with the 1s written out.
 #[test]
-fn sde_and_what_if_still_drop_an_arc_of_weight_zero() {
-    let mut net = weight_zero(0, 0);
-    net["arcs"].as_array_mut().unwrap().truncate(2);
-    let r = ok("sde", &net, json!({"runs": 1, "seed": 1, "t_end": 1}));
-    assert_eq!(r["final"]["p"], json!(2.0), "{r}");
-    assert_eq!(r["final"]["q"], json!(0.0), "{r}");
+fn sde_and_what_if_read_a_lone_zero_as_one() {
+    let same = |tool: &str, zero: &Value, one: &Value, more: Value| {
+        let [mut z, mut o] = [zero, one].map(|net| ok(tool, net, more.clone()));
+        for answer in [&mut z, &mut o] {
+            // names the net asked about by its CID
+            answer.as_object_mut().unwrap().remove("provenance");
+        }
+        assert_eq!(z, o, "{tool}");
+        z
+    };
+    let [zero, one] = [0, 1].map(|w| {
+        let mut net = weight_zero(0, w);
+        net["arcs"].as_array_mut().unwrap().truncate(2);
+        net
+    });
+    let args = json!({"runs": 2, "seed": 1, "t_end": 1});
+    let r = same("sde", &zero, &one, args);
+    assert!(r["final"]["q"].as_f64().unwrap() > 0.0, "{r}");
+    let args = json!({"place": "p", "runs": 3, "t_end": 1000});
+    let r = same("what_if", &zero, &one, args.clone());
+    assert_eq!(r["finals"][0]["rows"][2][1], json!(2.0), "{r}");
+    for blocked in [0, 1] {
+        let [zero, one] = [0, 1].map(|w| weight_zero(blocked, w));
+        same("what_if", &zero, &one, args.clone());
+    }
 }
 
 /// `TestMCPGuardedNetIsRefusedNotFiredUnguarded`: by every tool that would fire
