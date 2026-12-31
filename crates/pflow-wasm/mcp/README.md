@@ -14,8 +14,8 @@ artifact**. Every page carries the net, its CID and a link to the public editor 
 [pflow.xyz](https://pflow.xyz), so whoever receives it can read the net back out, load it
 and carry on.
 
-> **Version note.** `@pflow-xyz/pflow-mcp` 0.4.0 is the latest on npm. Everything marked
-> *(0.5.0)* below is on `main` and ships with 0.5.0, which is not published yet.
+> **Version note.** `@pflow-xyz/pflow-mcp` 0.5.0 is the latest on npm. Everything marked
+> *(0.5.0)* below is new in 0.5.0.
 
 ## Quickstart
 

@@ -1,10 +1,6 @@
 # Changelog
 
-## Unreleased
-
-- `sde` and `what_if` read a lone arc weight of 0 as 1, as every other tool here, the editor and pflow.xyz/mcp do; they dropped the arc.
-
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-31)
 
 The offline MCP as the adoption path: one command, and Claude publishes the pages as artifacts.
 
@@ -22,7 +18,7 @@ The offline MCP as the adoption path: one command, and Claude publishes the page
 - `bundle_parts` is joined to the ontology: each part's everyday names, term, chapters and net CID, and `find` by plain words. `get` reads a catalog or lesson net by its CID, and tools that take `net` take such a CID.
 - Every answer carries `provenance` (the call and the engine), the record pflow.xyz/mcp's answers carry. A client that compares whole answers will see the new field.
 - `fire` takes a `sequence`, `simulate` takes `t_end` and `points`, and those two and `reachability` take a net as an object, with the hosted tools' answers, so a call quoted by a lesson re-runs here.
-- A lone arc weight of 0 is 1 in every tool that reads a net, on flow, read and inhibitor arcs, as in the editor and on pflow.xyz/mcp (go-pflow v0.37.0); `info`, `incidence`, `invariants`, `validate`, `verify` and `edit`'s read-back dropped the arc. `sde` and `what_if` still drop a flow arc of weight 0, as their hosted twins do.
+- A lone arc weight of 0 is 1 in every tool that reads a net, on flow, read and inhibitor arcs, as in the editor and on pflow.xyz/mcp (go-pflow v0.37.0); `info`, `incidence`, `invariants`, `validate`, `verify` and `edit`'s read-back dropped the arc. `sde` and `what_if` read it the same way; they dropped a flow arc of weight 0.
 - A net with a guard is refused by `info`, `incidence`, `invariants`, `reachability`, `verify`, `fire`, `simulate` and `validate`, which ran it as if unguarded. The refusal is pflow.xyz/mcp's: it names the transition, says a guard that only compares a count can be an arc weight, and names the path that does evaluate guards. `check` answers `ok: false` with it, `edit` puts it in its warning, and `sde`, `what_if` and `load_net` now give that next step too. `cid` and `export` still take the net.
 - `simulate` runs each colour of a coloured net by itself and answers with the sums, as pflow.xyz/mcp does; it ran the totals, so its numbers were off on such a net. `verify` writes an L4 witness at the start marking as an empty trace, not null.
 - CIDs follow sealing contract version 2, as pflow.xyz's do: a null before a value in a list (`capacity: [null, 3]`) keeps its place. Only such nets get a new CID.
