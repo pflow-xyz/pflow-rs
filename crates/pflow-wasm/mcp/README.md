@@ -14,8 +14,8 @@ artifact**. Every page carries the net, its CID and a link to the public editor 
 [pflow.xyz](https://pflow.xyz), so whoever receives it can read the net back out, load it
 and carry on.
 
-> **Version note.** `@pflow-xyz/pflow-mcp` 0.4.0 is the latest on npm. Everything marked
-> *(0.5.0)* below is on `main` and ships with 0.5.0, which is not published yet.
+> **Version note.** `@pflow-xyz/pflow-mcp` 0.5.0 is the latest on npm. Everything marked
+> *(0.5.0)* below is new in 0.5.0.
 
 ## Quickstart
 
@@ -208,8 +208,7 @@ proves it from the capacities; `state_budget_note` names the engines you can run
 the hosted note does, and this server's ceiling; `tour` refuses `deliver: "page"` (there is no linked page) and
 says what to do instead; `simulate` refuses a net with a gate (a read arc, an inhibitor, a
 reachable capacity) and names `stochastic`, where the hosted tool switches engine. A lone arc
-weight of 0 is read as 1 and a net with a guard is refused, both as the hosted tools do;
-`sde` and `what_if` still drop a flow arc of weight 0 instead, also as the hosted ones do. Not
+weight of 0 is read as 1 and a net with a guard is refused, both as the hosted tools do. Not
 ported: `ssa` (the local `stochastic` covers it on loaded nets), `lean` and `lean_status` (the
 `lean` lesson has its own), `rewrite`, `rate_scan`, `optimize`,
 `game_value`, `game_move`, `save`, `links`, `canvas`.
