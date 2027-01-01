@@ -86,7 +86,7 @@ while read -r name version <&3; do
     until cargo publish --locked -p "$name" 2>&1 | tee "$log"; do
         # It may have gone up and only the wait for the index failed.
         if on_crates_io "$name" "$version"; then break; fi
-        grep -qiE 'too many|429' "$log" || die "$name did not publish; fix it and run this again"
+        grep -qiE 'status 429|published too many' "$log" || die "$name did not publish; fix it and run this again"
         echo "crates.io asks for a pause; trying $name again in two minutes"
         sleep 120
     done
