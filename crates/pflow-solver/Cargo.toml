@@ -5,9 +5,15 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "ODE solvers for Petri net simulation using mass-action kinetics"
 keywords = ["ode-solver", "petri-net", "simulation", "runge-kutta"]
 categories = ["simulation", "science", "mathematics"]
+# These read pflow-metamodel's test code, outside this crate.
+exclude = [
+    "/examples/search_*.rs",
+    "/tests/game_ode.rs",
+]
 
 [dependencies]
 pflow-core = { path = "../pflow-core", version = "0.12.1" }

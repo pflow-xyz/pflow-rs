@@ -22,3 +22,8 @@ pub use graph::{Edge, Graph, State};
 pub use invariants::{FarkasResult, Invariant, InvariantAnalyzer, TInvariant};
 pub use marking::Marking;
 pub use spectral::SpectralResult;
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

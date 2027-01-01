@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Arkworks-based ZK prover for Petri nets (Groth16 + Poseidon over BN254)"
 keywords = ["petri-net", "zero-knowledge", "groth16", "arkworks"]
 categories = ["cryptography"]

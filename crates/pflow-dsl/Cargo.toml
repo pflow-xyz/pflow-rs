@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "S-expression DSL for defining token model schemas"
 keywords = ["dsl", "s-expression", "petri-net", "token-model", "parser"]
 categories = ["parsing", "compilers"]

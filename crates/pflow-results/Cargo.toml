@@ -5,13 +5,14 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Structured simulation results (types, analysis, builder, io), ported from go-pflow's results package"
 keywords = ["petri-net", "simulation", "analysis"]
 categories = ["simulation", "data-structures"]
 
 [dependencies]
-pflow-core = { path = "../pflow-core" }
-pflow-solver = { path = "../pflow-solver" }
+pflow-core = { path = "../pflow-core", version = "0.12.1" }
+pflow-solver = { path = "../pflow-solver", version = "0.12.1" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 thiserror = "2"

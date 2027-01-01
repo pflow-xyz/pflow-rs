@@ -94,3 +94,8 @@ pub use saga::{
     Step, StepBuilder, SAGA_COMMIT, SAGA_COMMITTING, SAGA_COMPLETED, SAGA_FAIL_COMMIT,
     SAGA_ROLLED_BACK,
 };
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

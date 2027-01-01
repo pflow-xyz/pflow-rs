@@ -28,3 +28,8 @@ pub enum Error {
     #[error("io error: {0}")]
     Io(String),
 }
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

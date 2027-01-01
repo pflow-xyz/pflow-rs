@@ -1,6 +1,7 @@
 //! Petri net modeling with ODE simulation and token model DSL.
 //!
-//! This crate re-exports the public API from all pflow crates.
+//! Re-exports `pflow-core`, `pflow-dsl`, `pflow-solver` and `pflow-tokenmodel`,
+//! and the ZK, CEL and Solidity crates behind features.
 
 pub use pflow_core as core;
 pub use pflow_dsl as dsl;
@@ -9,9 +10,20 @@ pub use pflow_tokenmodel as tokenmodel;
 
 // Convenient re-exports
 pub use pflow_core::{Builder, PetriNet, State};
-pub use pflow_macros::schema;
+#[doc(hidden)]
+pub use pflow_macros::schema_at as __schema_at;
 pub use pflow_solver::{find_equilibrium, solve, Options, Problem, Solution};
 pub use pflow_solver::{simulate_ssa, SsaModel, SsaOptions, SsaResult};
+
+/// Reads a token model at compile time and builds its
+/// [`Schema`](pflow_tokenmodel::schema::Schema). Same as
+/// `pflow_macros::schema!`, with `pflow` as the only dependency it needs.
+#[macro_export]
+macro_rules! schema {
+    ($dsl:tt) => {
+        $crate::__schema_at!($crate::tokenmodel; $dsl)
+    };
+}
 
 // ZK proof re-exports (behind feature flags)
 #[cfg(feature = "zk")]
@@ -24,6 +36,11 @@ pub use pflow_cel as cel;
 // Solidity smart-contract codegen (behind a feature flag)
 #[cfg(feature = "solidity")]
 pub use pflow_solidity as solidity;
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
 
 #[cfg(test)]
 mod tests {

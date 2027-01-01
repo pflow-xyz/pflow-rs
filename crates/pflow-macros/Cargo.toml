@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Proc macros for pflow token model DSL"
 keywords = ["proc-macro", "dsl", "petri-net", "token-model"]
 categories = ["development-tools::procedural-macro-helpers"]
@@ -17,3 +18,7 @@ pflow-dsl = { path = "../pflow-dsl", version = "0.12.1" }
 proc-macro2 = "1"
 quote = "1"
 syn = "2"
+
+[dev-dependencies]
+# The code schema! writes names it; README.md's example compiles it.
+pflow-tokenmodel = { path = "../pflow-tokenmodel", version = "0.12.1" }

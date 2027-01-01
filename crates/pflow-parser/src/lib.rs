@@ -157,6 +157,11 @@ pub fn model_from_json(data: &[u8]) -> Result<(Model, Option<ColorMap>)> {
     Ok((model, u.color_map))
 }
 
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
+
 #[cfg(test)]
 mod tests {
     use super::*;

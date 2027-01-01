@@ -31,9 +31,40 @@ use quote::quote;
 /// "#);
 /// assert_eq!(s.name, "counter");
 /// ```
+///
+/// The code names `pflow_tokenmodel`, so the calling crate depends on it.
+/// `pflow::schema!` has no such need.
 #[proc_macro]
 pub fn schema(input: TokenStream) -> TokenStream {
     let lit = syn::parse_macro_input!(input as syn::LitStr);
+    expand(&lit, &quote!(pflow_tokenmodel))
+}
+
+/// `schema!` with the path to `pflow_tokenmodel` given: `path; "(schema ...)"`.
+/// `pflow::schema!` passes its own re-export, so a crate that depends on
+/// `pflow` alone can use it.
+#[doc(hidden)]
+#[proc_macro]
+pub fn schema_at(input: TokenStream) -> TokenStream {
+    let At { root, lit } = syn::parse_macro_input!(input as At);
+    expand(&lit, &quote!(#root))
+}
+
+struct At {
+    root: syn::Path,
+    lit: syn::LitStr,
+}
+
+impl syn::parse::Parse for At {
+    fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
+        let root = input.parse()?;
+        input.parse::<syn::Token![;]>()?;
+        Ok(At { root, lit: input.parse()? })
+    }
+}
+
+/// `root` is the path the emitted code finds `pflow_tokenmodel` at.
+fn expand(lit: &syn::LitStr, root: &proc_macro2::TokenStream) -> TokenStream {
     let dsl_text = lit.value();
 
     // Parse at compile time
@@ -54,18 +85,18 @@ pub fn schema(input: TokenStream) -> TokenStream {
     }
 
     // Emit Schema construction code
-    let tokens = emit_schema(&node);
+    let tokens = emit_schema(&node, root);
     tokens.into()
 }
 
-fn emit_schema(node: &SchemaNode) -> proc_macro2::TokenStream {
+fn emit_schema(node: &SchemaNode, root: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
     let name = &node.name;
     let version = &node.version;
 
-    let states = node.states.iter().map(emit_state);
-    let actions = node.actions.iter().map(emit_action);
-    let arcs = node.arcs.iter().map(emit_arc);
-    let constraints = node.constraints.iter().map(emit_constraint);
+    let states = node.states.iter().map(|s| emit_state(s, root));
+    let actions = node.actions.iter().map(|a| emit_action(a, root));
+    let arcs = node.arcs.iter().map(|a| emit_arc(a, root));
+    let constraints = node.constraints.iter().map(|c| emit_constraint(c, root));
 
     let version_stmt = if version.is_empty() {
         quote! {}
@@ -74,7 +105,7 @@ fn emit_schema(node: &SchemaNode) -> proc_macro2::TokenStream {
     };
 
     quote! {{
-        let mut schema = pflow_tokenmodel::schema::Schema::new(#name);
+        let mut schema = #root::schema::Schema::new(#name);
         #version_stmt
         #( schema.add_state(#states); )*
         #( schema.add_action(#actions); )*
@@ -84,14 +115,14 @@ fn emit_schema(node: &SchemaNode) -> proc_macro2::TokenStream {
     }}
 }
 
-fn emit_state(s: &StateNode) -> proc_macro2::TokenStream {
+fn emit_state(s: &StateNode, root: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
     let id = &s.id;
     let exported = s.exported;
 
     let kind = if s.kind == "token" {
-        quote! { pflow_tokenmodel::schema::Kind::Token }
+        quote! { #root::schema::Kind::Token }
     } else {
-        quote! { pflow_tokenmodel::schema::Kind::Data }
+        quote! { #root::schema::Kind::Data }
     };
 
     let typ = if s.typ.is_empty() {
@@ -103,10 +134,10 @@ fn emit_state(s: &StateNode) -> proc_macro2::TokenStream {
 
     let initial = match &s.initial {
         Some(InitialValue::Int(n)) => {
-            quote! { Some(serde_json::Value::Number((#n as i64).into())) }
+            quote! { Some((#n as i64).into()) }
         }
         Some(InitialValue::Str(v)) => {
-            quote! { Some(serde_json::Value::String(#v.into())) }
+            quote! { Some(#v.into()) }
         }
         Some(InitialValue::Nil) | None => {
             quote! { None }
@@ -114,7 +145,7 @@ fn emit_state(s: &StateNode) -> proc_macro2::TokenStream {
     };
 
     quote! {
-        pflow_tokenmodel::schema::State {
+        #root::schema::State {
             id: #id.into(),
             kind: #kind,
             typ: #typ,
@@ -125,7 +156,7 @@ fn emit_state(s: &StateNode) -> proc_macro2::TokenStream {
     }
 }
 
-fn emit_action(a: &ActionNode) -> proc_macro2::TokenStream {
+fn emit_action(a: &ActionNode, root: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
     let id = &a.id;
     let guard = if a.guard.is_empty() {
         quote! { String::new() }
@@ -135,7 +166,7 @@ fn emit_action(a: &ActionNode) -> proc_macro2::TokenStream {
     };
 
     quote! {
-        pflow_tokenmodel::schema::Action {
+        #root::schema::Action {
             id: #id.into(),
             guard: #guard,
             event_id: String::new(),
@@ -145,7 +176,7 @@ fn emit_action(a: &ActionNode) -> proc_macro2::TokenStream {
     }
 }
 
-fn emit_arc(a: &ArcNode) -> proc_macro2::TokenStream {
+fn emit_arc(a: &ArcNode, root: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
     let source = &a.source;
     let target = &a.target;
 
@@ -164,7 +195,7 @@ fn emit_arc(a: &ArcNode) -> proc_macro2::TokenStream {
     };
 
     quote! {
-        pflow_tokenmodel::schema::Arc {
+        #root::schema::Arc {
             source: #source.into(),
             target: #target.into(),
             keys: #keys,
@@ -174,14 +205,19 @@ fn emit_arc(a: &ArcNode) -> proc_macro2::TokenStream {
     }
 }
 
-fn emit_constraint(c: &ConstraintNode) -> proc_macro2::TokenStream {
+fn emit_constraint(c: &ConstraintNode, root: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
     let id = &c.id;
     let expr = &c.expr;
 
     quote! {
-        pflow_tokenmodel::schema::Constraint {
+        #root::schema::Constraint {
             id: #id.into(),
             expr: #expr.into(),
         }
     }
 }
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

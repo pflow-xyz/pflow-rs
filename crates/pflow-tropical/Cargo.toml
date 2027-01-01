@@ -1,16 +1,19 @@
 [package]
 name = "pflow-tropical"
 description = "Tropical semiring (max-plus algebra) for Petri net analysis"
+keywords = ["petri-net", "tropical", "max-plus", "scheduling"]
+categories = ["mathematics", "science"]
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 
 [features]
 default = ["pflow"]
 pflow = ["dep:pflow-core", "dep:pflow-zk"]
 
 [dependencies]
-pflow-zk = { path = "../pflow-zk", optional = true }
-pflow-core = { path = "../pflow-core", optional = true }
+pflow-zk = { path = "../pflow-zk", version = "0.12.1", optional = true }
+pflow-core = { path = "../pflow-core", version = "0.12.1", optional = true }

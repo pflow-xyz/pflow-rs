@@ -1356,6 +1356,7 @@ name = "pflow-macros"
 version = "0.12.1"
 dependencies = [
  "pflow-dsl",
+ "pflow-tokenmodel",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -1500,6 +1501,7 @@ version = "0.12.1"
 dependencies = [
  "pflow-metamodel",
  "pflow-reachability",
+ "serde_json",
 ]
 
 [[package]]

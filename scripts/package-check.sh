@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
-# package-check.sh: can the contract path be built from the packages alone?
+# package-check.sh: can the crates we publish be built from the packages alone?
 #
 #   scripts/package-check.sh          (make package-check)
 #
-# In a throwaway copy of this tree:
-#   1. `cargo package` the five crates of the contract path. cargo builds each
-#      from its own .crate, with the others from a local registry overlay, so
-#      a file read from outside the package fails here;
+# The crates are every workspace member without `publish = false`. In a
+# throwaway copy of this tree:
+#   1. `cargo package` them. cargo builds each from its own .crate, with the
+#      others from a local registry overlay, so a file read from outside the
+#      package fails here;
 #   2. look at what is in each .crate: licence, readme, no Bazel file, size,
 #      and that pflow-solidity carries pflow-cel's conformance vectors;
-#   3. unpack them and run the tests they ship, outside the repository;
-#   4. build a new project (scripts/package-check/main.rs) that depends on them
-#      only as unpacked: Solidity from the ERC-20 net, and every conformance
-#      vector through pflow-cel.
+#   3. unpack them and run the tests they ship, outside the repository. Their
+#      READMEs' examples are among them;
+#   4. build two new projects on them only as unpacked. scripts/package-check/
+#      main.rs: Solidity from the ERC-20 net, and every conformance vector
+#      through pflow-cel. umbrella.rs: `pflow` as the only dependency, as a
+#      reader of its page would add it;
+#   5. run the packaged `pflow` command.
 #
-# It never publishes. Network: the crates.io index, and the third-party crates
-# cargo has not downloaded yet.
+# It never publishes (scripts/publish-crates.sh does). Network: the crates.io
+# index, and the third-party crates cargo has not downloaded yet.
 #
 # cargo prefers a published release to the overlay's crate of the same version,
 # so a version that is already on crates.io cannot be checked. When the tree's
@@ -25,16 +29,19 @@
 #   PACKAGE_CHECK_KEEP=1   keep the scratch directory and print where it is
 #   PACKAGE_MAX_KB=1024    the largest .crate allowed (crates.io refuses 10 MB)
 #
-# The build is a cold one of about 60 small crates, five minutes on workbit. Run
+# The build is a cold one of every crate's dependencies, three times over. Run
 # it on a build host, not on valoper.
 set -euo pipefail
 
-CRATES=(pflow-core pflow-metamodel pflow-tokenmodel pflow-solidity pflow-cel)
 MAX_KB="${PACKAGE_MAX_KB:-1024}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 die() { printf 'package-check: %s\n' "$*" >&2; exit 1; }
 say() { printf '\n== %s\n' "$*"; }
+
+CRATES=()
+while read -r c; do CRATES+=("$c"); done < <("$ROOT/scripts/publish-crates.sh" --list)
+[ "${#CRATES[@]}" -gt 0 ] || die "no crates to publish"
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/pflow-package-check.XXXXXX")"
 if [ -n "${PACKAGE_CHECK_KEEP:-}" ]; then
@@ -120,7 +127,7 @@ for c in "${CRATES[@]}"; do
     kb=$(($(wc -c <"$crate") / 1024))
     raw=$(($(find "$dir" -type f -exec cat {} + | wc -c) / 1024))
     files=$(tar -tzf "$crate" | wc -l)
-    printf '%-18s %5d KB packed, %5d KB unpacked, %3d files\n' "$c" "$kb" "$raw" "$files"
+    printf '%-20s %5d KB packed, %5d KB unpacked, %3d files\n' "$c" "$kb" "$raw" "$files"
     [ "$kb" -le "$MAX_KB" ] || die "$c is $kb KB packed, over $MAX_KB KB"
     cmp "$ROOT/LICENSE" "$dir/LICENSE" || die "$c does not carry the licence"
     [ -s "$dir/README.md" ] || die "$c has no README.md"
@@ -154,25 +161,52 @@ cp "$ROOT/scripts/package-check/main.rs" "$new/src/main.rs"
 {
     printf '[package]\nname = "new-project"\nversion = "0.0.0"\nedition = "2021"\npublish = false\n'
     printf '\n[workspace]\n\n[dependencies]\nserde_json = "1"\n'
-    for c in "${CRATES[@]}"; do printf '%s = "=%s"\n' "$c" "$version"; done
+    for c in pflow-core pflow-metamodel pflow-tokenmodel pflow-solidity pflow-cel; do
+        printf '%s = "=%s"\n' "$c" "$version"
+    done
     patches "../unpacked/"
 } >"$new/Cargo.toml"
+# ---- and one on the umbrella crate alone ----
+umbrella="$WORK/umbrella"
+mkdir -p "$umbrella/src"
+cp "$ROOT/scripts/package-check/umbrella.rs" "$umbrella/src/main.rs"
+{
+    printf '[package]\nname = "umbrella"\nversion = "0.0.0"\nedition = "2021"\npublish = false\n'
+    printf '\n[workspace]\n\n[dependencies]\npflow = "=%s"\n' "$version"
+    patches "../unpacked/"
+} >"$umbrella/Cargo.toml"
+
 new_project() {
-    cd "$new"
+    cd "$1"
     cargo build --target-dir "$WORK/target-new" || return 1
     # A pflow crate with a source came from the registry, not from the packages.
     if grep -A2 '^name = "pflow' Cargo.lock | grep '^source'; then
         echo "the new project took a pflow crate from crates.io"
         return 1
     fi
-    "$WORK/target-new/debug/new-project" out
+    "$WORK/target-new/debug/$2" out
+}
+
+# The command, built from its package, on its README's example.
+command_line() {
+    cd "$WORK"
+    cargo build -p pflow-cli --manifest-path "$UNPACKED/Cargo.toml" --target-dir "$WORK/target-new" || return 1
+    local pflow="$WORK/target-new/debug/pflow"
+    "$pflow" create sir --output sir.json || return 1
+    "$pflow" validate sir.json >validate.json || return 1
+    grep -q '"valid": true' validate.json || return 1
+    "$pflow" simulate sir.json --time 100 --output results.json || return 1
+    "$pflow" plot results.json --output plot.svg || return 1
+    grep -q '<svg' plot.svg || return 1
+    [ "$("$pflow" version)" = "pflow-rs version $version" ]
 }
 
 # Neither needs the other: run both, wait for both, report both.
-say "the tests the packages ship, and a new project on the packages"
+say "the tests the packages ship, and new projects on the packages"
 (packaged_tests) >"$WORK/tests.log" 2>&1 &
 tests_pid=$!
-(new_project) >"$WORK/new.log" 2>&1 &
+{ (new_project "$new" new-project) && (new_project "$umbrella" umbrella) && (command_line) \
+    && echo "pflow: create, validate, simulate and plot run"; } >"$WORK/new.log" 2>&1 &
 new_pid=$!
 failed=""
 if wait "$tests_pid"; then
@@ -182,11 +216,11 @@ else
     failed="$failed the packaged tests failed;"
 fi
 if wait "$new_pid"; then
-    tail -n 2 "$WORK/new.log"
+    grep -E '^(solidity|pflow|umbrella)[^ ]*:|pflow-cel agrees' "$WORK/new.log"
 else
     cat "$WORK/new.log"
-    failed="$failed the new project failed;"
+    failed="$failed a new project failed;"
 fi
 [ -z "$failed" ] || die "$failed"
 
-say "ok: ${CRATES[*]} at $version package, and build and run from the packages"
+say "ok: ${#CRATES[@]} crates at $version package, and build and run from the packages"
