@@ -16,7 +16,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 // The package's own version, independent of the workspace (pflow-wasm's) one:
 // the MCP surface changes on its own schedule. Bump it here; npm refuses a
 // version it already has.
-const version = '0.5.0';
+const version = '0.5.1';
 const engineVersion = JSON.parse(readFileSync(join(wasmPkg, 'package.json'), 'utf8')).version;
 
 rmSync(outDir, { recursive: true, force: true });

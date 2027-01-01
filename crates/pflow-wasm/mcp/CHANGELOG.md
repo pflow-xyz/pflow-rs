@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (unreleased)
 
 - `tour`: five lessons name what they show, as on pflow.xyz: a payment that waits teaches arc weight (it said guard, and its net has none), and the lessons on verdicts, counterexamples, repeatable runs and an unheard part teach verification verdict, counterexample, seeded run and dead transition. Lesson `yours` and level L1 no longer promise a verdict the tutorial does not give. The bundled ontology snapshot has to be 0.11.0 or newer, which has those terms.
 
