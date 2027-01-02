@@ -21,3 +21,8 @@ pub use ssa::{
     simulate as simulate_ssa, ArcKind, SsaArc, SsaModel, SsaOptions, SsaPlace, SsaResult,
     SsaTransition,
 };
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

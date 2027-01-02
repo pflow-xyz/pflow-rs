@@ -6,6 +6,10 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 description = "MCP server for Petri net simulation and analysis"
+# Not on crates.io past 0.3.0: pflow-libpetri, which it needs, comes from a git
+# revision, and crates.io takes no git dependencies. Use it from a checkout, or
+# use the offline server on npm, @pflow-xyz/pflow-mcp.
+publish = false
 
 [[bin]]
 name = "pflow-mcp"

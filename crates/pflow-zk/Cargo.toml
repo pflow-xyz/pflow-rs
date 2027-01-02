@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "ZK proof traits and incidence matrix extraction for Petri nets"
 keywords = ["petri-net", "zero-knowledge", "zk-proof"]
 categories = ["cryptography"]

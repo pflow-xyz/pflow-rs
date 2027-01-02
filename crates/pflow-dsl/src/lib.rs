@@ -13,3 +13,8 @@ pub use codegen::{generate_rust, generate_rust_from_dsl};
 pub use interpret::parse_schema;
 pub use parser::parse;
 pub use sexpr::to_sexpr;
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

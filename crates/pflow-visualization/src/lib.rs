@@ -20,3 +20,8 @@ pub mod plotter;
 
 pub use net::{render_petri_net_svg, save_petri_net_svg};
 pub use plotter::{plot_solution, PlotData, Series, SvgPlotter};
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

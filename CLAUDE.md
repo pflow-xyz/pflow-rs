@@ -75,12 +75,16 @@ cargo test -p pflow-solver          # ODE + SSA (incl. the byte-exact SSA golden
 
 ### Packages
 
-`make package-check` (`scripts/package-check.sh`) answers whether the contract
-path (`pflow-core`, `-metamodel`, `-tokenmodel`, `-solidity`, `-cel`) builds
-from its packages alone: in a throwaway copy it packages the five, runs the
-tests they ship, and builds a new project on them only as packaged. It never
-publishes. Run it on gir or workbit after a version bump or a change to a
-crate's files.
+`make package-check` (`scripts/package-check.sh`) answers whether the crates
+that go to crates.io (every one without `publish = false`) build from their
+packages alone: in a throwaway copy it packages them, runs the tests they ship,
+and builds new projects on them only as packaged. It never publishes. Run it on
+gir or workbit after a version bump or a change to a crate's files.
+
+`scripts/publish-crates.sh` lists what would go up, in dependency order, and
+`--publish` publishes it from a clean tree at the release tag. That cannot be
+undone, so it waits for Matt's word. A published crate needs a version on every
+path dependency, a `README.md` with a tested example, and a `LICENSE` symlink.
 
 A file a crate reads must be inside that crate, or `cargo package` leaves it
 out. `pflow-solidity/testdata/conformance.json` is a symlink to pflow-cel's

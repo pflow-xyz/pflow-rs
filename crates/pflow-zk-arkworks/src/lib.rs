@@ -10,3 +10,8 @@ pub mod solidity_export;
 mod prover;
 
 pub use prover::ArkworksProver;
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

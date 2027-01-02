@@ -5,7 +5,10 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Command-line tool for Petri net modeling and simulation — parity with go-pflow's cmd/pflow"
+keywords = ["petri-net", "simulation", "model-checking", "cli"]
+categories = ["command-line-utilities", "simulation"]
 
 [[bin]]
 name = "pflow"

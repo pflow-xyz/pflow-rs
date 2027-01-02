@@ -5,13 +5,14 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Property verification (deadlock-free, bounded, live, invariants, reachability) for pflow-metamodel nets, ported from go-pflow's verify package"
 keywords = ["petri-net", "model-checking", "verification"]
 categories = ["simulation", "data-structures"]
 
 [dependencies]
-pflow-metamodel = { path = "../pflow-metamodel" }
-pflow-reachability = { path = "../pflow-reachability" }
+pflow-metamodel = { path = "../pflow-metamodel", version = "0.12.1" }
+pflow-reachability = { path = "../pflow-reachability", version = "0.12.1" }
 # go-pflow's Marking.Hash, the tie-break for which violating marking an
 # exhaustive refutation reports.
 sha2 = "0.10"

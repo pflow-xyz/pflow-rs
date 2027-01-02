@@ -35,3 +35,8 @@ pub use heuristic::{
     mine as mine_heuristic, top_edges, DependencyEdge, DependencyGraph, HeuristicMinerOptions,
 };
 pub use timing::{extract_timing, learn_rates_from_log, TimingStatistics};
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
