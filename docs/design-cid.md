@@ -43,6 +43,11 @@ normalises them. A missing rate is `1`, a missing role `"default"`, a missing
 Guards and labels are trimmed; an empty one, or a label that repeats the id, is
 none. Guard text is compared as text: `x>1` and `x > 1` are two designs.
 
+Parallel arcs are not added together. Two weight-1 arcs from a place and one
+weight-2 arc take the same tokens when fired (go-pflow `reachability`), but the
+ODE engines multiply the rate by the place once per arc whatever its weight, so
+the first runs at `k·x²` and the second at `k·x`. They are two designs.
+
 Refused: whatever has no shape (a composition, a plan, an arc to no node), and
 a non-string `label`, a non-numeric `rate` or a `token` that is not a list of
 strings.
