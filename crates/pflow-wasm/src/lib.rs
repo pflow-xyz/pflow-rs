@@ -641,6 +641,11 @@ export interface ShapeResult {
   shape_cid: string;
   shape: string;
 }
+/** `design(model)`: the canonical design text that `design_cid` hashes. */
+export interface DesignResult {
+  design_cid: string;
+  design: string;
+}
 export interface SimulateOptions {
   /** End time; default 100. */
   tEnd?: number;
@@ -879,6 +884,23 @@ pub fn shape_cid(#[wasm_bindgen(unchecked_param_type = "ModelInput")] model: JsV
 pub fn shape(#[wasm_bindgen(unchecked_param_type = "ModelInput")] model: JsValue) -> Result<JsValue, JsError> {
     let c = pflow_canon::canonicalize_json(&to_text(&model)?).map_err(|e| JsError::new(&e.0))?;
     to_js(&serde_json::json!({"shape_cid": c.shape_cid, "shape": c.shape}).to_string())
+}
+
+/// The `design_cid` of a Shape A net: names, rates and guards kept, layout and
+/// listing order left out, so it is the one to compare a rebuilt net by
+/// (`pflow_canon`, docs/design-cid.md). Throws why a document has no design.
+#[cfg(feature = "bindings")]
+#[wasm_bindgen(js_name = designCid)]
+pub fn design_cid(#[wasm_bindgen(unchecked_param_type = "ModelInput")] model: JsValue) -> Result<String, JsError> {
+    pflow_canon::design_cid(&to_text(&model)?).map_err(|e| JsError::new(&e.0))
+}
+
+/// The canonical design text and its `design_cid` (see [`design_cid`]).
+#[cfg(feature = "bindings")]
+#[wasm_bindgen(unchecked_return_type = "DesignResult")]
+pub fn design(#[wasm_bindgen(unchecked_param_type = "ModelInput")] model: JsValue) -> Result<JsValue, JsError> {
+    let d = pflow_canon::design_json(&to_text(&model)?).map_err(|e| JsError::new(&e.0))?;
+    to_js(&serde_json::json!({"design_cid": d.design_cid, "design": d.design}).to_string())
 }
 
 /// Runs one pflow.xyz/mcp tool locally (`pflow_hosted::answer`): `tool` is the
