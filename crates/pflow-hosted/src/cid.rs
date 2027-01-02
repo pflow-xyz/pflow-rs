@@ -28,31 +28,7 @@ const TYPE_COMPOSITION: &str = "PetriNetBundle";
 const TYPE_PLAN: &str = "SearchPlan";
 
 pub(crate) fn run(args: &Value) -> Result<Value, String> {
-    let doc = net_arg(args)?;
-    let out = identify(&doc)?;
-    #[cfg(feature = "design")]
-    let out = with_design(out, doc);
-    Ok(out)
-}
-
-/// A net's answer with its `design_cid` (`pflow_canon`, docs/design-cid.md), as
-/// hosted: only for a net given as itself (an answer with a `kind` is a
-/// composition's, a plan's or a wrapper's), and left out when it has no design.
-#[cfg(feature = "design")]
-fn with_design(mut out: Value, doc: Map<String, Value>) -> Value {
-    if out.get("kind").is_none() {
-        if let Ok(d) = pflow_canon::design(&Value::Object(doc)) {
-            out["design_cid"] = json!(d.design_cid);
-        }
-    }
-    out
-}
-
-/// `{design_cid}` of a net, or `{}` when it has none: what the local server adds
-/// to a CID it already holds, without sealing the net again.
-#[cfg(feature = "design")]
-pub(crate) fn design_only(args: &Value) -> Result<Value, String> {
-    Ok(with_design(json!({}), net_arg(args)?))
+    identify(&net_arg(args)?)
 }
 
 /// `model.Identify`: the CID of a net, a composition or a plan, already
