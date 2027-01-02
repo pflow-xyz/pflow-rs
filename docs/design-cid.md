@@ -78,6 +78,16 @@ shape, where its colours were already sorted); two listings of one two-colour
 net agree; and
 the corpus is pinned in `tests/fixtures/design-goldens.json`.
 
+## Where it is
+
+* `crates/pflow-canon`: `design_cid` / `design_json` / `design`; `cargo run -p
+  pflow-canon --example shape -- net.jsonld` prints it beside `shape_cid`.
+* `crates/pflow-wasm`: `designCid(model)` and `design(model)` in
+  `@pflow-xyz/pflow-wasm`, from the first release after 0.12.1.
+* pflow-xyz: a Go port held to `tests/fixtures/design-goldens.json`, and the
+  server's `/api/shape`.
+
 ## Not done
 
-No WASM export, no Go port, and no server or MCP tool gives a `design_cid` yet.
+The offline `cid` tool in `pflow-hosted` does not give a `design_cid`, and the
+ontology has no term for it.
