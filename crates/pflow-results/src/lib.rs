@@ -10,3 +10,8 @@
 //! them (see ROADMAP.md, *Not ported, on purpose*).
 
 pub mod results;
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

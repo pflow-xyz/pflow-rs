@@ -30,3 +30,8 @@ pub use invariants::{p_invariants_from_dense, t_invariants_from_dense, support, 
 pub use extract::to_incidence_matrix;
 #[cfg(feature = "pflow")]
 pub use invariants::{dense_incidence, p_invariants, t_invariants};
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

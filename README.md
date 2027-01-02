@@ -45,7 +45,7 @@ held to go-pflow's goldens, and runs in the browser as
 | `pflow-zk` | ZK proof traits (`PetriProver`), `IncidenceMatrix` extraction, `fire_transition()` |
 | `pflow-zk-arkworks` | Groth16 prover over BN254 with Poseidon hashing (structural R1CS) |
 | `pflow-cli` | `pflow` command-line binary, modelled on go-pflow's `cmd/pflow` |
-| `pflow-mcp` | MCP server exposing Petri net tools (`petri_*`, plus `pflow_*` extras) |
+| `pflow-mcp` | MCP server exposing Petri net tools (`petri_*`, plus `pflow_*` extras). Use it from a checkout: it needs `pflow-libpetri`, so crates.io stays at 0.3.0 |
 | `pflow-wasm` | The browser build, on npm as [`@pflow-xyz/pflow-wasm`](crates/pflow-wasm/npm/README.md): fire a net, run the ODE and the portable SSA, explore its reachable states, from one self-contained ES module. The same engine is a local MCP server, [`@pflow-xyz/pflow-mcp`](crates/pflow-wasm/mcp/README.md) (`npx -y @pflow-xyz/pflow-mcp`), which also answers the pflow.xyz/mcp tools offline |
 | `pflow-engine` | The CID-checked engine: one reproducible wasm32 module that takes a model's JSON-LD bytes and the CID you expect, refuses a mismatch, and runs check, validate, verify, invariants, incidence, sde, simulate, ssa, reachability or fire with a re-derivable `verdict_sha256`. Built bit for bit the same on any host by `scripts/build-wasm-repro.sh` ([docs/reproducible-engine.md](docs/reproducible-engine.md)); not on crates.io |
 | `pflow-hosted` | The pflow.xyz/mcp tools (check, cid, edit, export, info, incidence, invariants, validate, verify, sde, what_if, bundle_*) with the hosted names, arguments and answer shapes, over pflow-rs engines; built into `@pflow-xyz/pflow-mcp`, not on crates.io |
@@ -57,10 +57,18 @@ Status table.
 
 Every crate has one version, the workspace's, and it follows the git tags: the
 tree tagged `v0.12.1` is version 0.12.1 (`scripts/check-version.sh` holds the
-two together). crates.io is behind, at 0.3.0, and has only `pflow`, `pflow-core`,
-`pflow-dsl`, `pflow-macros`, `pflow-mcp`, `pflow-metamodel`, `pflow-solver`,
-`pflow-tokenmodel`, `pflow-zk` and `pflow-zk-arkworks`. Use the others from a
-checkout.
+two together). The libraries and the `pflow` command are on
+[crates.io](https://crates.io/crates/pflow) at that version:
+
+```sh
+cargo add pflow
+cargo install pflow-cli
+```
+
+The crates that are not there say so in the table. 0.3.0 was the release before;
+moving from it can need changes to your code. `make package-check` tries every
+package out without publishing, and `scripts/publish-crates.sh` publishes them in
+order.
 
 ## Quick Start
 
@@ -345,14 +353,12 @@ let code = generate_rust_from_dsl(dsl_input, "mymodule", "make_schema").unwrap()
 
 ## Smart Contracts
 
-Compile a token-model schema straight to a Solidity contract, from a checkout of
-this repository. `pflow-solidity` and `pflow-cel` are not on crates.io yet, and
-the `pflow` crate there (0.3.0) has no `solidity` or `cel` feature. In your
-`Cargo.toml`, name the checkout:
+Compile a token-model schema straight to a Solidity contract. In your
+`Cargo.toml`:
 
 ```toml
-pflow-solidity = { path = "../pflow-rs/crates/pflow-solidity" }
-pflow-tokenmodel = { path = "../pflow-rs/crates/pflow-tokenmodel" }
+pflow-solidity = "0.12"
+pflow-tokenmodel = "0.12"
 ```
 
 ```rust

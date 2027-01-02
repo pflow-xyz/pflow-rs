@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Parameter fitting, sensitivities, and gradient/derivative-free optimizers for Petri net ODEs"
 keywords = ["ode-solver", "petri-net", "optimization", "sensitivity-analysis"]
 categories = ["simulation", "science", "mathematics"]

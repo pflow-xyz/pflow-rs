@@ -69,3 +69,8 @@ pub use ratefunc::{
 };
 pub use sensitivity::{solve_with_sensitivities, Sensitivities};
 pub use tied::TiedScalar;
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

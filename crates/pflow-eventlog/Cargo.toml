@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
+readme = "README.md"
 description = "Process event log types plus CSV/JSONL readers, ported from go-pflow's eventlog package"
 keywords = ["petri-net", "process-mining", "event-log"]
 categories = ["simulation", "data-structures"]

@@ -13,3 +13,8 @@ pub use property::{
 };
 pub use pflow_reachability::{L4Status, L4Witness, TransitionL4};
 pub use verify::{Verifier, DEFAULT_MAX_STATES};
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

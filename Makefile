@@ -269,11 +269,11 @@ mutants-cel:
 	cargo test -q --release -p pflow-cel --test mutants -- --include-ignored --nocapture
 
 # ---- Packages ----
-# Packages the contract path's five crates (pflow-core, -metamodel,
-# -tokenmodel, -solidity, -cel) in a throwaway copy, runs the tests they ship,
-# and builds a new project on them only as packaged: Solidity from the ERC-20
-# net, and the conformance vectors through pflow-cel. Publishes nothing. Rerun
-# it after a version bump. A cold build: run it on gir or workbit.
+# Packages every crate that goes to crates.io in a throwaway copy, runs the
+# tests they ship, and builds new projects on them only as packaged: Solidity
+# from the ERC-20 net, the conformance vectors through pflow-cel, and `pflow`
+# as the only dependency. Publishes nothing. Rerun it after a version bump. A
+# cold build: run it on gir or workbit. scripts/publish-crates.sh publishes.
 .PHONY: package-check
 package-check:
 	scripts/package-check.sh

@@ -42,3 +42,8 @@ pub mod checks;
 pub mod types;
 
 pub use types::{Issue, Severity, Summary, ValidationResult, Validator};
+
+/// Compiles and runs README.md's example as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
