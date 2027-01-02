@@ -175,6 +175,34 @@ fn what_changes_the_design() {
     differs("place added", &|d| d["places"]["refunded"] = json!({}));
 }
 
+/// Two colours, listed in either order, every vector written to match.
+fn two_colours(flip: bool) -> Value {
+    let v = |red: u32, blue: u32| {
+        if flip {
+            json!([blue, red])
+        } else {
+            json!([red, blue])
+        }
+    };
+    json!({
+        "token": if flip { json!(["blue", "red"]) } else { json!(["red", "blue"]) },
+        "places": {"p": {"initial": v(2, 5), "capacity": v(0, 9)}},
+        "transitions": {"t": {}},
+        "arcs": [{"source": "p", "target": "t", "weight": v(1, 0)},
+                 {"source": "p", "target": "t", "weight": v(0, 3)}],
+    })
+}
+
+#[test]
+fn the_order_colours_are_listed_in_is_not_the_design() {
+    let (a, b) = (two_colours(false), two_colours(true));
+    assert_eq!(design(&a).unwrap(), design(&b).unwrap());
+    // Relisting the names without moving the numbers is another net.
+    let mut c = a.clone();
+    c["token"] = b["token"].clone();
+    assert_ne!(dcid(&a), dcid(&c));
+}
+
 #[test]
 fn malformed_names_and_numbers_are_refused() {
     for (at, v) in [
@@ -278,16 +306,24 @@ fn net_of_design(d: &str) -> Value {
 fn the_canonical_design_reads_back_as_the_same_net() {
     // Nothing in the definition is lost on the way in: the text alone
     // rebuilds a net with the same design and the same shape.
-    let mut n = 0;
+    let (mut n, mut shapes) = (0, 0);
     for (name, text) in corpus() {
         let doc: Value = serde_json::from_str(&text).unwrap();
         let Ok(d) = design(&doc) else { continue };
         let back = net_of_design(&d.design);
         assert_eq!(design(&back).unwrap(), d, "{name}");
-        assert_eq!(scid(&back), scid(&doc), "{name}");
+        // shape_cid reads colours by position, so it can only be compared when
+        // sorting the colours moved nothing.
+        if doc
+            .get("token")
+            .is_none_or(|t| t.is_null() || *t == back["token"])
+        {
+            assert_eq!(scid(&back), scid(&doc), "{name}");
+            shapes += 1;
+        }
         n += 1;
     }
-    assert!(n >= 40, "{n} nets");
+    assert!(n >= 40 && shapes >= 30, "{n} nets, {shapes} shapes");
 }
 
 /// Pinned like `goldens.json`: a mismatch is a bug, never a reason to

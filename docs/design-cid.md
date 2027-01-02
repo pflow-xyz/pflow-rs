@@ -6,6 +6,7 @@
 | A net that differs by | `cid` | `design_cid` | `shape_cid` |
 |---|---|---|---|
 | order of `arcs` | changes | same | same |
+| order of `token`, vectors rewritten to match | changes | same | **can change** |
 | layout (`x`, `y`, `offset`) | changes | same | same |
 | title, description, author, `parents` | changes | same | same |
 | ids, labels, role names, colour names | changes | **changes** | same |
@@ -17,8 +18,9 @@ the same design?": swap the names `sell` and `release` in a ticket net and the
 shape is unchanged, but the net now sells a ticket when asked to release it.
 `design_cid` keeps the names, so it is the one to compare a rebuild against.
 
-Equal `design_cid`s imply equal `shape_cid`s: both are read by
-`ShapeNet::from_shape_a` (up to a SHA-256 collision). Nothing is claimed about
+Equal `design_cid`s imply equal `shape_cid`s (up to a SHA-256 collision) for
+nets that list their colours in the same order. `shape_cid` has no colour names
+to sort by and reads colours by position. Nothing is claimed about
 equal `cid`s: the document CID goes through JSON-LD, which reads numbers its own
 way.
 
@@ -27,7 +29,9 @@ way.
 * **Places**, by id: initial marking, capacity, label.
 * **Transitions**, by id: guard, label, rate, role.
 * **Arcs**, a multiset: source, target, inhibitor, weight.
-* **Colours**, the `token` list in order.
+* **Colours**, the `token` list sorted by name; entry `i` of every vector moves
+  with its colour. Entries past the named colours keep their place, and colours
+  that share a name keep their listed order.
 
 Left out: layout, `@id`, `@context`, `@type`, `@version`, `name`,
 `description` (the net's and its nodes'), `author`, `parents`, `goals`,
@@ -54,7 +58,7 @@ strings.
 ```
 
 Canonical JSON text, as for `shape_cid`. Ids are sorted by code point, arcs by
-(source, target, inhibit, weight). Names make that order canonical by
+(source, target, inhibit, weight), colours by name. Names make that order canonical by
 themselves, so there is no graph search. `design_cid` is the CIDv1 of those
 bytes (dag-json, sha2-256, base58btc). It looks like any other pflow CID, so
 always give it as a field named `design_cid`.
@@ -64,7 +68,9 @@ always give it as a field named `design_cid`.
 `cargo test -p pflow-canon --test design`: the canonical text of one net is
 pinned; each row of the table above is checked; 400 random nets keep their
 `design_cid` when re-listed and moved, and lose it when renamed; every corpus
-net's canonical text reads back as a net with the same design and shape; and
+net's canonical text reads back as a net with the same design (and the same
+shape, where its colours were already sorted); two listings of one two-colour
+net agree; and
 the corpus is pinned in `tests/fixtures/design-goldens.json`.
 
 ## Not done

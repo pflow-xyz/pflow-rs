@@ -10,14 +10,15 @@
 //! roles, rates, labels and colours (up to a SHA-256 collision).
 //!
 //! With names kept there is nothing to search for: sorting by id is already a
-//! canonical order. The net is read by [`ShapeNet::from_shape_a`], so both
-//! identities read a document the same way, and equal `design_cid`s imply
-//! equal `shape_cid`s. The definition is `docs/design-cid.md`.
+//! canonical order. Colours are named too, so they are sorted as well, and every
+//! vector's entries move with them. The net is read by
+//! [`ShapeNet::from_shape_a`], so both identities read a document the same way.
+//! The definition is `docs/design-cid.md`.
 
 use serde_json::Value;
 
 use crate::encode::{cid_of, cmp_vec, json_string, num, num_vec};
-use crate::net::{number, section, Node, ShapeNet};
+use crate::net::{normalize, number, section, Node, ShapeNet};
 use crate::{Error, Result};
 
 /// The version of the design definition, written into the canonical form as
@@ -60,7 +61,8 @@ pub fn design_json(json: &str) -> Result<Design> {
 /// ```
 ///
 /// Ids are sorted by code point; `arcs` by (source, target, inhibit, weight),
-/// parallel arcs kept. Refused: whatever has no shape, and a `label`, `rate`
+/// parallel arcs kept; `token` by name, entry `i` of every vector counting
+/// colour `i` of the sorted list. Refused: whatever has no shape, and a `label`, `rate`
 /// or `token` that is not what the net schema says it is.
 pub fn design(doc: &Value) -> Result<Design> {
     let net = ShapeNet::from_shape_a(doc).map_err(|e| {
@@ -71,6 +73,21 @@ pub fn design(doc: &Value) -> Result<Design> {
     // The reader numbers nodes in the order `section` lists them.
     let places = section(obj, "places")?;
     let transitions = section(obj, "transitions")?;
+    let listed = tokens(obj.get("token"))?;
+    // by_name[i]: where the i-th colour by name was listed. The sort is stable,
+    // so colours that share a name keep their listed order.
+    let mut by_name: Vec<usize> = (0..listed.len()).collect();
+    by_name.sort_by_key(|&i| listed[i]);
+    let recolour = |v: &[f64]| -> Vec<f64> {
+        // Entries past the named colours have no name to sort by: they stay.
+        let from = |i: usize| by_name.get(i).copied().unwrap_or(i);
+        let n = v.len().max(by_name.len());
+        normalize(
+            (0..n)
+                .map(|i| v.get(from(i)).copied().unwrap_or(0.0))
+                .collect(),
+        )
+    };
 
     let mut ps = Vec::with_capacity(places.len());
     for ((id, p), read) in places.iter().zip(&net.places) {
@@ -79,8 +96,8 @@ pub fn design(doc: &Value) -> Result<Design> {
             format!(
                 "{}:{{\"capacity\":{},\"initial\":{},\"label\":{}}}",
                 json_string(id),
-                num_vec(&read.capacity),
-                num_vec(&read.initial),
+                num_vec(&recolour(&read.capacity)),
+                num_vec(&recolour(&read.initial)),
                 label("place", id, p)?,
             ),
         ));
@@ -111,7 +128,7 @@ pub fn design(doc: &Value) -> Result<Design> {
         Node::Place(p) => places[p].0.as_str(),
         Node::Transition(t) => transitions[t].0.as_str(),
     };
-    let mut arcs: Vec<(&str, &str, u8, &[f64])> = net
+    let mut arcs: Vec<(&str, &str, u8, Vec<f64>)> = net
         .arcs
         .iter()
         .map(|a| {
@@ -119,14 +136,14 @@ pub fn design(doc: &Value) -> Result<Design> {
                 name(a.source),
                 name(a.target),
                 a.inhibit as u8,
-                &a.weight[..],
+                recolour(&a.weight),
             )
         })
         .collect();
     arcs.sort_by(|a, b| {
         (a.0, a.1, a.2)
             .cmp(&(b.0, b.1, b.2))
-            .then_with(|| cmp_vec(a.3, b.3))
+            .then_with(|| cmp_vec(&a.3, &b.3))
     });
     let arcs: Vec<String> = arcs
         .iter()
@@ -136,14 +153,11 @@ pub fn design(doc: &Value) -> Result<Design> {
                 json_string(a.0),
                 json_string(a.1),
                 a.2,
-                num_vec(a.3)
+                num_vec(&a.3)
             )
         })
         .collect();
-    let token: Vec<String> = tokens(obj.get("token"))?
-        .into_iter()
-        .map(json_string)
-        .collect();
+    let token: Vec<String> = by_name.iter().map(|&i| json_string(listed[i])).collect();
     let join = |v: Vec<(&str, String)>| v.into_iter().map(|(_, s)| s).collect::<Vec<_>>().join(",");
 
     let design = format!(
@@ -180,7 +194,7 @@ fn rate(id: &str, t: &Value) -> Result<f64> {
     }
 }
 
-/// The colours, in order (entry `i` of every vector counts colour `i`).
+/// The colours as listed (entry `i` of every vector counts colour `i`).
 /// Missing means one black token; an empty list is kept as one.
 fn tokens(v: Option<&Value>) -> Result<Vec<&str>> {
     match v {

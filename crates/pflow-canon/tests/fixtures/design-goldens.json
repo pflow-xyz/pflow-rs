@@ -6,7 +6,7 @@
       "design_cid": "z4EBG9izNFfJppVuqwyxN3swJCK8xKSXjzi5Zwoi61XTCiRQKmW"
     },
     "corpus/docs__notation__examples__coffee-shop.jsonld": {
-      "design_cid": "z4EBG9j89r1rirEo2VxNsTd7Q7FiX4BzBAjfTwKjNYmPAEFZ8N9"
+      "design_cid": "z4EBG9j4K1WH7CpHpZV8hGXGw7EMNtUjHfWMTX2cLHm35cMce3x"
     },
     "corpus/docs__notation__examples__knapsack.jsonld": {
       "design_cid": "z4EBG9jAWw7qXGExz7THWq1bij4aDk9UMVQMBeq8jsB7a2RwMwK"
@@ -21,10 +21,10 @@
       "design_cid": "z4EBG9j2ueW9nRcnYx2i6UhmTVjR2Peo9j7SHQiqhwGGTgXQbTG"
     },
     "corpus/examples__landing__coffee-shop.jsonld": {
-      "design_cid": "z4EBG9izRSeA5Mv2xdeepYtvoLzJ7D6JC5XhxZW2b8yxWxbUm6R"
+      "design_cid": "z4EBG9j4C8PTTj4rvSG2EV2Y5k9mt3ZtyMR6PdBia7Gos9qsM4A"
     },
     "corpus/examples__landing__enzyme-kinetics.jsonld": {
-      "design_cid": "z4EBG9jEU6uietCnAFrXSsZr4YTn615c3vaMdybp123t9W2DSn1"
+      "design_cid": "z4EBG9jFc4to4DBwtqWpu8xWU9weDBVcxxxLSgiMASwVahbgbGZ"
     },
     "corpus/examples__landing__predator-prey.jsonld": {
       "design_cid": "z4EBG9jBmoFVJt9htzceVNMFbtLNTo1dZjHiXbsMrXTZzu2XU2W"
@@ -39,19 +39,19 @@
       "design_cid": "z4EBG9j6Zd3TgyfcVNSELMfddssuGURgMfXD2daxZcaRZ7v3EAp"
     },
     "corpus/examples__showcase__cafe.jsonld": {
-      "design_cid": "z4EBG9izvoSNZaa6bE1az6KQnYeMDuKrhkVZpMWDgrTMGBGePRj"
+      "design_cid": "z4EBG9j19gmzfLHkXCSYwveP8U3mugNK2SBda7KB34LRoTa851S"
     },
     "corpus/examples__z4EBG9j4KsBV5WWdHXkpBM6jKMEm13ZiW53oXY5BpYxi2SxWAJj.jsonld": {
       "design_cid": "z4EBG9jGUYdUJsDyRiLr5e8LssmbdQCWTJS3saXpmb4TgsymtHU"
     },
     "corpus/examples__z4EBG9jDsuUdvVN4bUXRHxoDG3p274FfhcJd8BiruRcE1jLCHi8.jsonld": {
-      "design_cid": "z4EBG9izRSeA5Mv2xdeepYtvoLzJ7D6JC5XhxZW2b8yxWxbUm6R"
+      "design_cid": "z4EBG9j4C8PTTj4rvSG2EV2Y5k9mt3ZtyMR6PdBia7Gos9qsM4A"
     },
     "corpus/examples__z4EBG9jGDZ27fhNuuxmc1HpUZRKZtCrfHzCTP8h4stbsA6u24Qx.jsonld": {
       "design_cid": "z4EBG9jAzNLusFSb4jjADLWedgmrbo99FVcMJzgYGNzLZfyvoDA"
     },
     "corpus/parity__fixtures__coffee-shop.jsonld": {
-      "design_cid": "z4EBG9izRSeA5Mv2xdeepYtvoLzJ7D6JC5XhxZW2b8yxWxbUm6R"
+      "design_cid": "z4EBG9j4C8PTTj4rvSG2EV2Y5k9mt3ZtyMR6PdBia7Gos9qsM4A"
     },
     "corpus/parity__fixtures__knapsack.jsonld": {
       "design_cid": "z4EBG9jAWw7qXGExz7THWq1bij4aDk9UMVQMBeq8jsB7a2RwMwK"
@@ -63,16 +63,16 @@
       "design_cid": "z4EBG9jGUYdUJsDyRiLr5e8LssmbdQCWTJS3saXpmb4TgsymtHU"
     },
     "corpus/parity__fixtures__null-before-value-twin.jsonld": {
-      "design_cid": "z4EBG9j977unHjfdcq1L99DyKbhHD2DQmd76jmrhqSLWgjrJHMX"
+      "design_cid": "z4EBG9j63tUBECbK9EU9gnMro4RvCYJcj89wgDJtZ7rLAbauXyB"
     },
     "corpus/parity__fixtures__null-before-value.jsonld": {
-      "design_cid": "z4EBG9j1Hu7bC1me3ypi46ZqYKxnZQRk7aFh4sZMnuK5qbhQ2iU"
+      "design_cid": "z4EBG9jBmp6uDh3766Zap9ystcK6ciBx1FS82udyvy11m5hmCKq"
     },
     "corpus/parity__fixtures__with-parents.jsonld": {
       "design_cid": "z4EBG9jAWw7qXGExz7THWq1bij4aDk9UMVQMBeq8jsB7a2RwMwK"
     },
     "corpus/parity__fixtures__with-rates.jsonld": {
-      "design_cid": "z4EBG9j89r1rirEo2VxNsTd7Q7FiX4BzBAjfTwKjNYmPAEFZ8N9"
+      "design_cid": "z4EBG9j4K1WH7CpHpZV8hGXGw7EMNtUjHfWMTX2cLHm35cMce3x"
     },
     "corpus/parity__model__fixtures__compose-handoff-relinked.jsonld": {
       "error": "a composition (PetriNetBundle) has no design: design_cid is defined for a net"
@@ -111,7 +111,7 @@
       "error": "a composition (PetriNetBundle) has no design: design_cid is defined for a net"
     },
     "corpus/parity__native__fixtures__colored.jsonld": {
-      "design_cid": "z4EBG9jCFNxxbfxqEhxdjMtefgGcdZxKSm9PArXtvxzMUaBNbRE"
+      "design_cid": "z4EBG9j2fkaMRFjCKUEKtkXqQC7Y4NM8wwBkGFeSmqE7VUpcRWq"
     },
     "corpus/parity__native__fixtures__explode.jsonld": {
       "design_cid": "z4EBG9j25MQaX6jAZCyHuiLMrys3ckeTJrANwA9Dx24WK298CK8"
@@ -120,13 +120,13 @@
       "design_cid": "z4EBG9j5mzzcT8BFzTTn7S875ELKQ9xiZYq8SgNDUftGWXHTPic"
     },
     "corpus/parity__native__fixtures__game-colored-nim.jsonld": {
-      "design_cid": "z4EBG9j1UUserpx7ccM5VAVDu7osrdsTsieUpS4Cy9c6tUP4bEo"
+      "design_cid": "z4EBG9j7pBDVhqd9hPbhkWTEZpzLqmg14YY4cE2ySngwAXL6h1e"
     },
     "corpus/parity__native__fixtures__game-colored-nim3.jsonld": {
-      "design_cid": "z4EBG9j2A6pNfAnbQXkSJ1h2sssKFB7P53SjN5gW872Lipvsq3W"
+      "design_cid": "z4EBG9jDiTFywjh4Gmg7BKyQAkPNWvfyPEAN1s6fZvFAJpUAWhB"
     },
     "corpus/parity__native__fixtures__game-colored-spare.jsonld": {
-      "design_cid": "z4EBG9j4JMzBuumEQkXM2TE7ZUeZ4wRRcvsN3AwBa8nmLaUMQBp"
+      "design_cid": "z4EBG9izPDi7pb63uEJTMjQHyv6F7WPuHLqUFXBESxP6b7LrtGV"
     },
     "corpus/parity__native__fixtures__game-connect-3.jsonld": {
       "design_cid": "z4EBG9jDKtQxh3hGTmLZXJNaBAdhmioLUNCVmzpcG5JJYRamJG1"
@@ -180,7 +180,7 @@
       "error": "transition \"t\": role is not a string"
     },
     "edge/colors-fractional.jsonld": {
-      "design_cid": "z4EBG9jCHJ7WR3CJgWpKxXxT1Ug8acMqKZNFSrWpzA583XSeYDt"
+      "design_cid": "z4EBG9j2Kkj5QqnqK99Tt9QiCRjj6U9pKZgwSGUo3NYqzLoq6Zu"
     },
     "edge/empty.jsonld": {
       "design_cid": "z4EBG9jAUMRKST2yXyHWKDFJ1EjqAWhyHPEQZYz1ThFSTVACWgp"
