@@ -16,7 +16,10 @@
 //! `FNet.canon_eq_of_iso`, `FNet.canon_eq_iff`, `FNet.cid_eq_iff` and, for
 //! why refinement alone is not enough, `wl_not_complete`.
 //!
-//! The pipeline:
+//! [`design_cid`] is the identity in between: names kept, layout and the order
+//! of the arcs left out (`docs/design-cid.md`).
+//!
+//! The pipeline for `shape_cid`:
 //!
 //! 1. [`ShapeNet::from_shape_a`] reads a Shape A document (the editor's
 //!    JSON-LD) into a [`ShapeNet`], names dropped;
@@ -31,12 +34,14 @@
 //! 4. [`cid_of`] wraps its SHA-256 as a CIDv1 (dag-json codec, sha2-256,
 //!    base58btc), the encoding the document CID uses.
 
+mod design;
 mod encode;
 mod graph;
 mod net;
 mod search;
 mod sha256;
 
+pub use design::{design, design_cid, design_json, Design, DESIGN_VERSION};
 pub use encode::{canonical_json_string, cid_of};
 pub use net::{ArcDir, Node, ShapeArc, ShapeNet, ShapePlace, ShapeTransition};
 pub use search::SearchStats;

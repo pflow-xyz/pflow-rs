@@ -47,7 +47,7 @@ pub(crate) fn num_vec(v: &[f64]) -> String {
 }
 
 /// Element-wise numeric order, a proper prefix first.
-fn cmp_vec(a: &[f64], b: &[f64]) -> std::cmp::Ordering {
+pub(crate) fn cmp_vec(a: &[f64], b: &[f64]) -> std::cmp::Ordering {
     for (x, y) in a.iter().zip(b) {
         match x.partial_cmp(y).expect("finite") {
             std::cmp::Ordering::Equal => {}

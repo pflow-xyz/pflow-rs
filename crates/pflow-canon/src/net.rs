@@ -272,7 +272,7 @@ impl ShapeNet {
     }
 }
 
-fn section<'a>(
+pub(crate) fn section<'a>(
     obj: &'a serde_json::Map<String, Value>,
     key: &str,
 ) -> Result<Vec<(&'a String, &'a Value)>> {
@@ -298,7 +298,7 @@ fn read_vec(v: Option<&Value>, absent: &[f64]) -> Vec<f64> {
 
 /// A finite number, from a JSON number or a decimal string
 /// (`[+-]?(digits[.digits?]|.digits)([eE][+-]?digits)?`, nothing else).
-fn number(v: &Value) -> Option<f64> {
+pub(crate) fn number(v: &Value) -> Option<f64> {
     let f = match v {
         Value::Number(n) => n.as_f64()?,
         Value::String(s) if is_decimal(s) => s.parse::<f64>().ok()?,
