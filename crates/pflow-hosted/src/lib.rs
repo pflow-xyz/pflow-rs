@@ -117,6 +117,9 @@ pub fn call(tool: &str, args: &Value) -> Result<Value, String> {
         "simulate" => learn::engines::simulate(args),
         // Not a pflow.xyz tool, so not in TOOLS: load_net's converter (convert.rs).
         "net_to_jsonld" => convert::run(args),
+        // Nor is this: `cid` for a loaded net whose CID is known (cid.rs).
+        #[cfg(feature = "design")]
+        "design_cid" => cid::design_only(args),
         _ => Err(format!("unknown tool {tool:?}")),
     }
 }

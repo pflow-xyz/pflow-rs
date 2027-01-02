@@ -12,6 +12,10 @@ anybody. All 82 were replayed against that server; the other seven that differ
 do so for older upstream changes (`verify`'s `bounded` from declared capacities,
 its refusal of an unknown kind, an SVG) and are left as they are.
 
+The `cid-*` answers were taken again on 2027-01-02 from https://pflow.xyz/mcp at
+pflow-xyz `c4f9518`, which adds `design_cid` to a net's answer. Nothing else in
+them changed.
+
 Each file is `<tool>-<fixture>[-<variant>].json`:
 
 ```json

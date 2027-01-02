@@ -85,9 +85,9 @@ the corpus is pinned in `tests/fixtures/design-goldens.json`.
 * `crates/pflow-wasm`: `designCid(model)` and `design(model)` in
   `@pflow-xyz/pflow-wasm`, from the first release after 0.12.1.
 * pflow-xyz: a Go port held to `tests/fixtures/design-goldens.json`, and the
-  server's `/api/shape`.
+  server's `/api/shape`, `/api/save`, `X-Design-CID` on `/o/<cid>` and `pflow_cid`.
 
-## Not done
-
-The offline `cid` tool in `pflow-hosted` does not give a `design_cid`, and the
-ontology has no term for it.
+* `crates/pflow-hosted`: the offline `cid` tool of `@pflow-xyz/pflow-mcp`, held to
+  pflow.xyz/mcp's `pflow_cid` answers. The `design` feature; `pflow-engine` leaves
+  it off.
+* ontology-pflow-xyz: the term `ns:designCID`, not yet in a release.

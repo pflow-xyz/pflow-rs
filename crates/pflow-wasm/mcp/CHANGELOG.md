@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `cid` also gives a net's `design_cid`, as pflow.xyz/mcp's does: it stays the same when nodes are moved or arcs are listed in another order, and changes when a name, count, rate or guard does. Compare a rebuilt net by that one. No `cid` changes.
+
 ## 0.5.0 (2026-12-31)
 
 The offline MCP as the adoption path: one command, and Claude publishes the pages as artifacts.

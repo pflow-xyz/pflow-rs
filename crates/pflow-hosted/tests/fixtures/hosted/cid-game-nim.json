@@ -1,6 +1,7 @@
 {
  "answer": {
-  "cid": "z4EBG9j9Ua69pfbPrSjQvCTVQvtrgiJius2JyVvRRThznAyE7AG"
+  "cid": "z4EBG9j9Ua69pfbPrSjQvCTVQvtrgiJius2JyVvRRThznAyE7AG",
+  "design_cid": "z4EBG9j9bNUEmPa4WAS6fZBa5xYsqKTvRdivEm8KwnWcX9Hqfg7"
  },
  "arguments": {},
  "net": "game-nim.jsonld",

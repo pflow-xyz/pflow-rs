@@ -262,8 +262,11 @@ export function register(tool, { hosted, jsonld, last }) {
       // what the engine is asked, for the provenance record
       sent.args = { ...a, ...(timeout_ms == null ? {} : { timeout_ms }) };
       sent.entry = entry;
-      // a loaded net's CID is computed once
-      if (t.name === 'cid' && entry?.cid) return hosted('words_around', { tool: 'cid', args: {}, answer: { cid: entry.cid } });
+      // a loaded net's CID is computed once; its design_cid needs no seal
+      if (t.name === 'cid' && entry?.cid) {
+        const { design_cid } = hosted('design_cid', { net: a.net });
+        return hosted('words_around', { tool: 'cid', args: {}, answer: { cid: entry.cid, ...(design_cid ? { design_cid } : {}) } });
+      }
       let out;
       if (GUARDED.has(t.name)) {
         const ms = timeout_ms ?? DEFAULT_TIMEOUT_MS;
