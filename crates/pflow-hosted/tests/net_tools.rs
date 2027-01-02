@@ -169,7 +169,7 @@ fn cid_matches_pflow_xyz_golden() {
             continue;
         }
         let got = ok("cid", &with_net(fixture, json!({})));
-        assert_eq!(got, json!({"cid": cid}), "{fixture}");
+        assert_eq!(got["cid"], *cid, "{fixture}");
         // The top-level @id is not part of the seal.
         let mut args = with_net(fixture, json!({}));
         args["net"]["@id"] = json!("zSomethingElse");
@@ -177,6 +177,31 @@ fn cid_matches_pflow_xyz_golden() {
         n += 1;
     }
     assert_eq!(n, 6);
+}
+
+/// design_cid is in a net's answer, holds when the net is moved and its arcs are
+/// listed backwards, and is left out for a net that seals and has no design.
+/// Its values are held to the hosted server's by the captured answers.
+#[test]
+fn cid_gives_the_design_cid_of_a_net() {
+    let args = with_net("coffee-shop.jsonld", json!({}));
+    let first = ok("cid", &args);
+    let d = first["design_cid"].as_str().expect("design_cid");
+    assert_eq!(ok("design_cid", &args), json!({"design_cid": d}));
+
+    let mut moved = args.clone();
+    moved["net"]["arcs"].as_array_mut().unwrap().reverse();
+    for p in moved["net"]["places"].as_object_mut().unwrap().values_mut() {
+        p["x"] = json!(7);
+    }
+    let moved = ok("cid", &moved);
+    assert_ne!(moved["cid"], first["cid"]);
+    assert_eq!(moved["design_cid"], d);
+
+    let odd = json!({"net": {"@context": "https://pflow.xyz/schema", "@type": "PetriNet",
+        "places": {"p": {"label": 7}}, "transitions": {}, "arcs": []}});
+    let odd = ok("cid", &odd);
+    assert!(odd["cid"].is_string() && odd.get("design_cid").is_none(), "{odd}");
 }
 
 #[test]

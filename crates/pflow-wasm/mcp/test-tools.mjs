@@ -573,9 +573,14 @@ sec('7. hosted-name tools (check, info, validate, incidence, invariants, verify,
   check('export json returns net + cid', r.json?.cid?.startsWith('z') && r.json.net?.['@context'], r.text.slice(0, 100));
   const cidA = (await call('cid', { net: ld })).json;
   check('cid == export.cid', cidA?.cid === r.json?.cid, JSON.stringify(cidA));
+  check('cid gives a design_cid', /^z4EBG9j/.test(cidA?.design_cid ?? ''), JSON.stringify(cidA));
+  await call('load_net', { model: ld, name: 'design-held' });
+  const held = (await call('cid', { net: 'design-held' })).json;
+  check('cid of a loaded net, whose CID is already known, gives the same design_cid', held?.cid === cidA?.cid && held?.design_cid === cidA?.design_cid, JSON.stringify(held));
   // reorder places/transitions/arcs: CID must be invariant
   const ld2 = JSON.parse(JSON.stringify(ld)); ld2.arcs.reverse(); ld2.places = Object.fromEntries(Object.entries(ld2.places).reverse());
   check('cid is invariant under place/transition key reordering', (await call('cid', { net: { ...ld, places: Object.fromEntries(Object.entries(ld.places).reverse()), transitions: Object.fromEntries(Object.entries(ld.transitions).reverse()) } })).json?.cid === cidA.cid);
+  check('design_cid is invariant under arc list reordering', (await call('cid', { net: ld2 })).json?.design_cid === cidA.design_cid);
   check('cid is invariant under ARC LIST reordering (same net, same CID)', (await call('cid', { net: ld2 })).json?.cid === cidA.cid, 'reversing the arc list changes the CID: it identifies the document, not the net', { known: true });
   const ldN = JSON.parse(JSON.stringify(ld)); ldN.name = 'renamed';
   check('cid is invariant under a rename', (await call('cid', { net: ldN })).json?.cid === cidA.cid, 'name is part of the sealed document', { known: true });

@@ -1,6 +1,7 @@
 {
  "answer": {
-  "cid": "z4EBG9jDsuUdvVN4bUXRHxoDG3p274FfhcJd8BiruRcE1jLCHi8"
+  "cid": "z4EBG9jDsuUdvVN4bUXRHxoDG3p274FfhcJd8BiruRcE1jLCHi8",
+  "design_cid": "z4EBG9j4C8PTTj4rvSG2EV2Y5k9mt3ZtyMR6PdBia7Gos9qsM4A"
  },
  "arguments": {},
  "net": "coffee-shop.jsonld",

@@ -1,6 +1,7 @@
 {
  "answer": {
-  "cid": "z4EBG9j6jqhifnw1Z8GGFqwPT1TN4Q4o47CbqMVUcxEHbi29vJ3"
+  "cid": "z4EBG9j6jqhifnw1Z8GGFqwPT1TN4Q4o47CbqMVUcxEHbi29vJ3",
+  "design_cid": "z4EBG9j56GXDfmJSioFLG3reUZbo7ZgJy8zUTwVQqry6Ht7P4G4"
  },
  "arguments": {},
  "net": "tie.jsonld",

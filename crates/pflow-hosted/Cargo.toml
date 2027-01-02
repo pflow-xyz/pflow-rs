@@ -10,6 +10,7 @@ description = "The pflow.xyz/mcp tools' semantics and answer shapes over pflow-r
 publish = false
 
 [dependencies]
+pflow-canon = { path = "../pflow-canon", optional = true }
 pflow-compose = { path = "../pflow-compose" }
 pflow-core = { path = "../pflow-core" }
 pflow-metamodel = { path = "../pflow-metamodel" }
@@ -33,5 +34,8 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 # words, glossary and read-back around an answer. On by default;
 # the CID-checked engine (pflow-engine) turns it off, so its module does not
 # move with the lessons.
-default = ["learn"]
+default = ["learn", "design"]
 learn = ["dep:sha2"]
+# design: design_cid in `cid`'s answer (docs/design-cid.md). On by default; off
+# in pflow-engine, which wants only the CID, so its module does not move with it.
+design = ["dep:pflow-canon"]

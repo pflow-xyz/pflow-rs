@@ -34,7 +34,7 @@
    "name": "cid",
    "hosted": "pflow_cid",
    "title": "Compute a net's CID",
-   "description": "The CID a net seals to: URDNA2015 canonical N-Quads, sha256, CIDv1 base58btc. The same as /api/save, the editor and pflow-native (top-level @id ignored).",
+   "description": "The CID a net seals to: URDNA2015 canonical N-Quads, sha256, CIDv1 base58btc. The same as /api/save, the editor and pflow-native (top-level @id ignored). A net's answer also has design_cid, which stays the same when nodes are moved or arcs are listed in another order and changes when a name, count, rate or guard does: compare a rebuilt net by that one.",
    "inputSchema": {
     "properties": {
      "net": {

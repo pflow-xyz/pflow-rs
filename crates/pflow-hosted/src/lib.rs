@@ -27,6 +27,8 @@ pub mod what_if;
 mod check;
 mod cid;
 mod convert;
+#[cfg(feature = "design")]
+mod design;
 mod export;
 mod incidence;
 mod info;
@@ -98,6 +100,9 @@ pub fn call(tool: &str, args: &Value) -> Result<Value, String> {
         "bundle_example" | "bundle_validate" | "bundle_add_link" | "bundle_candidates"
         | "bundle_flatten" | "bundle_run" | "bundle_incidence" | "bundle_net" | "bundle_parts" | "bundle_prove" | "bundle_check_proof" => bundle::call(tool, args),
         "check" => check::run(args),
+        #[cfg(feature = "design")]
+        "cid" => design::cid(args),
+        #[cfg(not(feature = "design"))]
         "cid" => cid::run(args),
         "incidence" => incidence::run(args),
         "invariants" => invariants::run(args),
@@ -117,6 +122,9 @@ pub fn call(tool: &str, args: &Value) -> Result<Value, String> {
         "simulate" => learn::engines::simulate(args),
         // Not a pflow.xyz tool, so not in TOOLS: load_net's converter (convert.rs).
         "net_to_jsonld" => convert::run(args),
+        // Nor is this: `cid` for a loaded net whose CID is known (design.rs).
+        #[cfg(feature = "design")]
+        "design_cid" => design::only(args),
         _ => Err(format!("unknown tool {tool:?}")),
     }
 }

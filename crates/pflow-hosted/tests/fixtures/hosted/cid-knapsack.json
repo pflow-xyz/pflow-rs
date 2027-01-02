@@ -1,6 +1,7 @@
 {
  "answer": {
-  "cid": "z4EBG9jAJRwz8xUfq4ELvGPvUNfD13DqHERooMvJaqkb8bUHKaQ"
+  "cid": "z4EBG9jAJRwz8xUfq4ELvGPvUNfD13DqHERooMvJaqkb8bUHKaQ",
+  "design_cid": "z4EBG9jAWw7qXGExz7THWq1bij4aDk9UMVQMBeq8jsB7a2RwMwK"
  },
  "arguments": {},
  "net": "knapsack.jsonld",
