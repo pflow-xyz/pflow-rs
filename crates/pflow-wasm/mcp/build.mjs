@@ -16,7 +16,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 // The package's own version, independent of the workspace (pflow-wasm's) one:
 // the MCP surface changes on its own schedule. Bump it here; npm refuses a
 // version it already has.
-const version = '0.5.0';
+const version = '0.5.1';
 const engineVersion = JSON.parse(readFileSync(join(wasmPkg, 'package.json'), 'utf8')).version;
 
 rmSync(outDir, { recursive: true, force: true });
@@ -41,7 +41,7 @@ for (const f of ['chyp_rs.js', 'chyp_rs_bg.wasm', 'LICENSE', 'NOTICE', 'THIRD-PA
 // release and its audit holds that line; build/core.ttl is its authoring build,
 // with modules it has not released (0.10.0's contract graph alone is 9 MB).
 const onto = process.env.ONTOLOGY_DIR ?? join(here, '..', '..', '..', '..', 'ontology-pflow-xyz');
-if (!existsSync(join(onto, 'build', 'release.ttl'))) throw new Error(`no ontology release at ${onto}: run \`make build/release.ttl\` in ontology-pflow-xyz (0.10.0 or newer: the lessons name terms older ones lack)`);
+if (!existsSync(join(onto, 'build', 'release.ttl'))) throw new Error(`no ontology release at ${onto}: run \`make build/release.ttl\` in ontology-pflow-xyz (0.11.0 or newer: the lessons name terms older ones lack)`);
 mkdirSync(join(outDir, 'ontology'));
 copyFileSync(join(onto, 'build', 'release.ttl'), join(outDir, 'ontology', 'release.ttl'));
 const git = (...a) => { try { return execFileSync('git', ['-C', onto, ...a], { encoding: 'utf8' }).trim(); } catch { return null; } };
